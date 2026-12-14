@@ -1,5 +1,15 @@
 # Battery control investigation — 2026-09-18
 
+## 0.3.4 — macOS gauging and adapter recovery, 2026-12-14
+
+On an M4 Pro running macOS 27.2.1, the app and helper retained 65% upper, 60% lower, sailing enabled and both discharge flags off across earlier upgrades. After 21.2 days since the previous full charge, powerd requested a full charge for gauging. PowerUIAgent reported ChargingUpForGauging, MCL target 65%, effective target 100%, override disallowed. A live ChargeInhibit assertion coexisted with +1187 mA at 100%. Later the battery was full with zero current while the system still reported gauging. [Apple documents occasional full charges](https://support.apple.com/102338).
+
+On this build, currentChargeLimit returned the desktop limit (100) while getMCLLimitWithError and the manual target both returned 65. Use the manual getter for readback and OFF verification. Sub-80 requests go directly to the helper without first setting 100. The macOS 27 probe requires UI state 18, effective target 100 and no permitted override. A higher SOC alone does not identify gauging. These private selectors and state numbers need validation on other releases.
+
+Auto discharge is an independent opt-in. The app retains the requested setting, withholds the adapter-cut request while gauging or when its macOS 27 query fails, and checks again every 30 seconds while connected. Keep the app running for this handoff. The helper retains its last accepted policy if the app quits. It independently gates adapter cutoff above the upper target and restores inflow at target or when the lid closes unless closed-lid discharge is explicitly enabled. The positive clamshell adapter switch inverts the existing saved flag without migrating it. Never infer automatic discharge from negative current alone.
+
+Grouped tests cover gauging, unknown results, disconnect, completion, overshoot, upper/lower limits and the lid gate. A stable stop at 100% does not verify a lower target. Physical return to target, adapter restoration on lid closure, wake, and OFF/ON transitions still require observation. No new helper build is required.
+
 ## 0.3.1 — Apple Silicon compatibility
 
 Only an internal IOPS battery or the AppleSmartBattery service enables battery features. An external UPS alone cannot enable them. Hardware visibility is independent of saved feature choices and limits. A basic build can show battery information. The combined native and helper policy requires a successful helper control probe before edits, since the native setter alone cannot enforce the entire policy. PowerUI also needs the expected selectors and a successful status query.

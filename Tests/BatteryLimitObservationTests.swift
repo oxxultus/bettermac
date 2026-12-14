@@ -4,9 +4,9 @@ import Foundation
     static func main() {
         var observation = BatteryLimitObservation()
         func sample(_ time: Double, level: Int = 71, connected: Bool? = true,
-                    charging: Bool = false, current: Int = 0, valid: Bool = true) {
+                    charging: Bool = false, current: Int = 0, valid: Bool = true, gauging: Int? = nil) {
             observation.observe(level: level, connected: connected, charging: charging,
-                                current: current, valid: valid, now: time)
+                                current: current, valid: valid, now: time, gaugingLimit: gauging)
         }
         observation.begin(target: 70, now: 0)
         sample(0, charging: true, current: 5700)
@@ -58,6 +58,30 @@ import Foundation
         precondition(observation.state == .waiting)
         sample(410)
         precondition(observation.state == .observed)
-        print("Battery observation: 4 grouped scenarios passed")
+        // A temporary system override must match this target and clear on unplug or completion.
+        precondition(!BatteryGauging(reading: 65).permitsDischarge(requested: true))
+        precondition(!BatteryGauging(reading: -1).permitsDischarge(requested: true))
+        precondition(!BatteryGauging(reading: 0).permitsDischarge(requested: false))
+        precondition(BatteryGauging(reading: 0).permitsDischarge(requested: true))
+        observation.begin(target: 65, now: 500)
+        sample(500, level: 77, charging: true, current: 1200, gauging: 65)
+        sample(631, level: 100, charging: true, current: 525, gauging: 65)
+        precondition(observation.state == .systemGauging && observation.target == 65)
+        sample(632, level: 100, connected: false, gauging: 65)
+        precondition(observation.state == .unavailable)
+        sample(633, level: 100, gauging: 65)
+        sample(634, level: 100, gauging: 75)
+        precondition(observation.state == .waiting)
+        sample(639, level: 100)
+        precondition(observation.state == .aboveLimit)
+        sample(640, level: 65, charging: true, current: 450)
+        sample(641, level: 65)
+        sample(646, level: 65)
+        precondition(observation.state == .observed)
+        observation.begin(target: 99, now: 650)
+        sample(650, level: 100)
+        sample(655, level: 100)
+        precondition(observation.state == .aboveLimit)
+        print("Battery observation: 5 grouped scenarios passed")
     }
 }

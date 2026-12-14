@@ -4,7 +4,9 @@
 @protocol BMCPowerUISmartChargeClient <NSObject>
 - (instancetype)initWithClientName:(NSString *)name;
 - (NSArray<NSNumber *> *)availableChargeLimitsWithError:(NSError **)error;
-- (NSUInteger)currentChargeLimit:(NSError **)error;
+- (uint8_t)getMCLLimitWithError:(NSError **)error;
+- (BOOL)smartChargingUIState:(NSUInteger *)state chargeLimit:(NSUInteger *)limit
+     chargingOverrideAllowed:(BOOL *)allowed withError:(NSError **)error;
 - (NSUInteger)isMCLCurrentlyEnabled:(NSError **)error;
 - (BOOL)enableMCL:(NSError **)error;
 - (BOOL)setMCLLimit:(uint8_t)limit error:(NSError **)error;
@@ -21,7 +23,7 @@ static NSString *_lastErrorMessage;
     });
     Class cls = NSClassFromString(@"PowerUISmartChargeClient");
     if (![cls instancesRespondToSelector:@selector(initWithClientName:)] ||
-        ![cls instancesRespondToSelector:@selector(currentChargeLimit:)] ||
+        ![cls instancesRespondToSelector:@selector(getMCLLimitWithError:)] ||
         ![cls instancesRespondToSelector:@selector(availableChargeLimitsWithError:)] ||
         ![cls instancesRespondToSelector:@selector(isMCLCurrentlyEnabled:)] ||
         ![cls instancesRespondToSelector:@selector(enableMCL:)] ||
@@ -45,7 +47,26 @@ static NSString *_lastErrorMessage;
         if (error) *error = [NSError errorWithDomain:@"BetterMac.PowerUI" code:1 userInfo:@{NSLocalizedDescriptionKey: @"PowerUI 충전 제어를 사용할 수 없습니다."}];
         return 0;
     }
-    return (NSInteger)[client currentChargeLimit:error];
+    // currentChargeLimit: reports the desktop (DEoC) limit, not the manual target.
+    return (NSInteger)[client getMCLLimitWithError:error];
+}
+
++ (NSInteger)gaugingLimit {
+    if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion != 27) return 0;
+    id<BMCPowerUISmartChargeClient> client = [self client];
+    if (![client respondsToSelector:@selector(smartChargingUIState:chargeLimit:chargingOverrideAllowed:withError:)]) return -1;
+    NSError *error = nil;
+    NSUInteger state = 0, effective = 0;
+    BOOL allowed = YES;
+    BOOL ok = [client smartChargingUIState:&state chargeLimit:&effective
+                  chargingOverrideAllowed:&allowed withError:&error];
+    // Correlated with PowerUIAgent's ChargingUpForGauging on macOS 27.2.1.
+    // A high battery level or a 100% effective limit alone is not evidence of gauging.
+    const NSUInteger chargingUpForGauging = 18;
+    if (!ok || error) return -1;
+    if (state != chargingUpForGauging || effective != 100 || allowed) return 0;
+    NSInteger manual = [client getMCLLimitWithError:&error];
+    return !error && manual > 0 && manual <= 100 ? manual : -1;
 }
 
 + (BOOL)setLimit:(NSInteger)limit error:(NSError **)error {
@@ -68,6 +89,11 @@ static NSString *_lastErrorMessage;
     if (error) {
         _lastErrorMessage = error.localizedDescription;
         return NO;
+    }
+    if (enabled != 0) {
+        NSInteger configured = [client getMCLLimitWithError:&error];
+        if (!error && configured == limit) return YES;
+        error = nil;
     }
     if (enabled == 0) {
         BOOL activated = [client enableMCL:&error];

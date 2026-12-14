@@ -470,7 +470,7 @@ private struct BatteryView: View {
                         .onChange(of: model.allowChargeLimitsBelow80) { _, enabled in
                             if !enabled, model.chargeLimit < 80 { model.chargeLimit = 80 }
                         }
-                        Text("자동 방전 · 현재 잔량이 한도보다 높으면 시스템 제어에 따라 낮아질 수 있습니다. 별도 어댑터 차단 없이 적용하며 실제 전원 상태는 배터리 개요에서 확인하세요.")
+                        Text("충전 상한은 새로 충전할 양을 제한합니다. 이미 상한을 초과한 잔량을 줄이려면 아래에서 자동 방전을 켜세요.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -478,23 +478,23 @@ private struct BatteryView: View {
                 }
 
                 DashboardCard(
-                    title: "어댑터 전원 차단",
+                    title: "상한 초과 시 자동 방전",
                     symbol: "powerplug",
                     minimumHeight: 150,
                     isEnabled: $model.autoDischarge,
-                    helpText: "기본 꺼짐. 일반 자동 방전과 별개로 어댑터 공급을 차단해 배터리를 사용합니다. 충전 상한에 도달하면 해제합니다."
+                    helpText: "설정한 상한을 초과한 동안 어댑터 공급을 차단해 배터리를 사용합니다. 상한에 도달하면 어댑터 공급을 복구합니다."
                 ) {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("충전 상한보다 높을 때만 어댑터 공급을 차단합니다. 외장 화면이 꺼질 수 있으므로 일반 충전 제한에는 켤 필요가 없습니다.")
+                        Text("잔량이 \(Int(model.chargeLimit))%를 넘으면 배터리로 전환하고 \(Int(model.chargeLimit))%에 도달하면 어댑터 전원을 복구합니다. 전환 시 외장 화면이 꺼질 수 있습니다.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Divider()
                         HStack(spacing: 12) {
                             Label {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("클램쉘에서도 차단 허용")
+                                    Text("클램쉘에서 어댑터 사용")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("기본 꺼짐 · 덮개를 닫으면 앱의 어댑터 차단을 막습니다. 시스템에 의한 방전은 별개입니다.")
+                                    Text("덮개를 닫으면 자동 방전을 멈추고 어댑터 전원을 복구합니다. 덮개를 다시 열면 상한 초과분만 방전합니다.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -504,19 +504,21 @@ private struct BatteryView: View {
                                     .foregroundStyle(.purple)
                             }
                             Spacer(minLength: 24)
-                            Toggle("클램쉘에서도 차단 허용", isOn: $model.clamshellDischarge)
+                            Toggle("클램쉘에서 어댑터 사용", isOn: Binding(
+                                get: { !model.clamshellDischarge },
+                                set: { model.clamshellDischarge = !$0 }
+                            ))
                                 .labelsHidden()
                                 .toggleStyle(.switch)
                                 .disabled(model.batteryHelperUpdateAvailable || !model.autoDischarge)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(model.batteryHelperUpdateAvailable
-                             ? "이 옵션을 사용하려면 Battery Helper를 업데이트하세요."
-                             : "클램쉘 차단을 허용하면 차단 중 시스템 잠자기(수동 포함)를 일시 제한합니다. 잠자기 전 차단을 끄세요. 목표 도달·해제 시 복구하며 졸피뎀 설정은 유지합니다. 클램쉘 화면 유지는 실기 미검증입니다.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                        if model.batteryHelperUpdateAvailable {
+                            Text("이 옵션을 사용하려면 Battery Helper를 업데이트하세요.").font(.caption)
+                        } else if model.autoDischarge && model.clamshellDischarge {
+                            Text("덮개를 닫아도 어댑터 전원을 차단하고 잠자기를 일시 제한합니다. 외장 화면이 꺼질 수 있습니다.")
+                                .font(.caption).foregroundStyle(.orange)
+                        }
                         if model.batteryHelperDiagnostic.contains("클램쉘") {
                             Label(model.batteryHelperDiagnostic, systemImage: "laptopcomputer")
                                 .font(.caption)
@@ -882,6 +884,9 @@ private struct BatteryOverview: View {
     }
 
     private var powerDetail: String {
+        if model.batteryLimitObservation.state == .systemGauging {
+            return model.autoDischarge ? "macOS 잔량 보정 · 자동 방전 대기" : "macOS 잔량 보정 중"
+        }
         switch powerStatus {
         case "자동 방전 중":
             let source = model.batteryHelperDiagnostic.contains("어댑터 차단 확인") ? "어댑터 차단 확인" : "충전 한도 적용 중 · 어댑터 연결"
@@ -946,8 +951,15 @@ private struct BatteryOverview: View {
                 if let message = model.batteryLimitObservation.message {
                     Text(message)
                         .font(.caption)
-                        .foregroundStyle(model.batteryLimitObservation.state == .delayed ? Color.orange : Color.secondary)
+                        .foregroundStyle(model.batteryLimitObservation.state == .delayed || model.batteryLimitObservation.state == .aboveLimit
+                                         ? Color.orange : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if model.autoDischarge && model.batteryLimitObservation.state == .systemGauging {
+                    Text(model.clamshellDischarge
+                         ? "보정이 끝나면 상한을 초과한 만큼 자동 방전합니다."
+                         : "보정이 끝나면 덮개가 열려 있을 때만 상한까지 자동 방전합니다.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 if model.batteryLimitObservation.state == .delayed {
                     Button("충전 설정 다시 적용") { model.applyBatteryPolicy() }

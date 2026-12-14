@@ -259,7 +259,9 @@ final class AppModel: ObservableObject {
     private var batteryDeactivationStartedAt: Date?
     private var hasPersistedFanControl: Bool { UserDefaults.standard.object(forKey: "FanManualModes") != nil }
     private var batteryPolicyApplyTask: Task<Void, Never>?
-    private var lastAppliedNativeChargeLimit: Int?
+    private var gaugingCheckStarted: TimeInterval?
+    private var systemGauging: BatteryGauging = .unknown
+    private var helperAutoDischarge: Bool?
     private var preventSleepTask: Task<Void, Never>?
     private var speedTestTask: Task<Void, Never>?
     private var previousNetworkCounters: (received: UInt64, sent: UInt64, date: Date)?
@@ -374,11 +376,6 @@ final class AppModel: ObservableObject {
             if MacHardware.current.hasInternalBattery, HelperTrust.team != nil, ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 {
                 let nativeChargeLimitAvailable = BMCPowerUIChargeClient.isSupported()
                 if self.nativeChargeLimitAvailable != nativeChargeLimitAvailable { self.nativeChargeLimitAvailable = nativeChargeLimitAvailable }
-                if nativeChargeLimitAvailable, lastAppliedNativeChargeLimit == nil {
-                    var error: NSError?
-                    let current = BMCPowerUIChargeClient.currentLimitWithError(&error)
-                    if error == nil, (1...100).contains(current) { lastAppliedNativeChargeLimit = current }
-                }
             } else { nativeChargeLimitAvailable = false }
             if !batteryHelperUpdateInProgress {
                 let state = BatteryHelperClient.shared.state
@@ -1031,7 +1028,6 @@ final class AppModel: ObservableObject {
         batteryDeactivationAttempt = 0
         batteryDeactivationStartedAt = .now
         let nativeSuccess = !nativeChargeLimitAvailable || BMCPowerUIChargeClient.applyLimit(100)
-        if nativeSuccess { lastAppliedNativeChargeLimit = 100 }
         guard batteryHelperState == .enabled else {
             finishBatteryFeatureDeactivation(nativeSuccess: nativeSuccess, helperSuccess: true, message: "")
             return
@@ -1140,7 +1136,6 @@ final class AppModel: ObservableObject {
             batteryFeatureDisabling = false
             batteryDeactivationAttempt = 0
             batteryDeactivationStartedAt = nil
-            lastAppliedNativeChargeLimit = nil
             let detail = error?.localizedDescription ?? "현재 제한 \(currentLimit)%"
             systemMessage = "충전 기본 상태 복구 확인 실패 · 볼트 기능을 유지합니다: \(detail)"
             return
@@ -1413,7 +1408,6 @@ final class AppModel: ObservableObject {
             systemMessage = "macOS 충전 설정 복구 실패 · 기존 헬퍼 유지"
             return
         }
-        lastAppliedNativeChargeLimit = 100
         BatteryHelperClient.shared.restore { [weak self] success, message in
             Task { @MainActor in
                 guard let self else { return }
@@ -1470,25 +1464,25 @@ final class AppModel: ObservableObject {
             completion?(false, "배터리 Helper 설치가 필요합니다.")
             return
         }
+        let wantsDischarge = autoDischarge && batteryProtection && !calibrationMode
+        if wantsDischarge {
+            // A saved opt-in must not interrupt macOS gauging on relaunch.
+            gaugingCheckStarted = ProcessInfo.processInfo.systemUptime
+            systemGauging = BatteryGauging(reading: BMCPowerUIChargeClient.gaugingLimit())
+        }
+        let discharge = systemGauging.permitsDischarge(requested: wantsDischarge)
         if nativeChargeLimitAvailable {
             let requestedLimit = batteryProtection && !calibrationMode ? Int(chargeLimit.rounded()) : 100
             let limit = requestedLimit < 80 && !allowChargeLimitsBelow80 ? 80 : requestedLimit
-            // Sub-80 limits use the helper; PowerUI can reject these values.
-            let nativeLimit = limit < 80 ? 100 : limit
-            let nativeSuccess: Bool
-            if lastAppliedNativeChargeLimit == nativeLimit {
-                nativeSuccess = true
-            } else {
-                nativeSuccess = BMCPowerUIChargeClient.applyLimit(nativeLimit)
-                if nativeSuccess { lastAppliedNativeChargeLimit = nativeLimit }
-            }
+            // The helper owns custom limits. Never replace one with a native 100% request.
+            let nativeSuccess = limit < 80 || BMCPowerUIChargeClient.applyLimit(limit)
             let lower = min(limit - 5, max(20, Int(chargeLimit - (sailingMode ? sailingRange : 5))))
             BatteryHelperClient.shared.updatePolicy(
                 enabled: batteryProtection || thermalProtection || calibrationMode,
                 upper: limit,
                 lower: lower,
                 temperature: thermalProtection && (thermalControlAvailable || recoveringRemoval) ? thermalLimit : 0,
-                autoDischarge: autoDischarge && batteryProtection,
+                autoDischarge: discharge,
                 calibrationMode: calibrationMode,
                 clamshellDischarge: clamshellDischarge,
                 sailingMode: sailingMode && batteryProtection
@@ -1506,6 +1500,7 @@ final class AppModel: ObservableObject {
                         if reportResult { self.systemMessage = message }
                         completion?(false, message)
                     } else {
+                        self.helperAutoDischarge = discharge
                         self.beginBatteryLimitObservation(limit: limit)
                         let message = self.calibrationMode
                             ? "배터리 교정을 시작했습니다."
@@ -1524,7 +1519,7 @@ final class AppModel: ObservableObject {
             upper: upper,
             lower: lower,
             temperature: thermalProtection && (thermalControlAvailable || recoveringRemoval) ? thermalLimit : 0,
-            autoDischarge: autoDischarge && batteryProtection,
+            autoDischarge: discharge,
             calibrationMode: calibrationMode,
             clamshellDischarge: clamshellDischarge,
             sailingMode: sailingMode && batteryProtection
@@ -1532,6 +1527,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 if success {
+                    self.helperAutoDischarge = discharge
                     self.beginBatteryLimitObservation(limit: upper)
                     if reportResult { self.recordNotification(message, kind: .success) }
                     self.refresh(refreshDisplays: false)
@@ -1570,10 +1566,30 @@ final class AppModel: ObservableObject {
 
     private func observeBatteryLimit(_ battery: BatterySnapshot) {
         guard isFeatureEnabled(.battery), !batteryFeatureDisabling else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if battery.externalConnected != true || batteryLimitObservation.target == nil || ProcessInfo.processInfo.operatingSystemVersion.majorVersion != 27 {
+            gaugingCheckStarted = nil
+            if systemGauging != .unknown { systemGauging = .unknown }
+        } else if now - (gaugingCheckStarted ?? -.infinity) >= 30 {
+            gaugingCheckStarted = now
+            Task { @MainActor [weak self] in
+                let limit = await Task.detached(priority: .utility) { BMCPowerUIChargeClient.gaugingLimit() }.value
+                guard let self, self.gaugingCheckStarted == now else { return }
+                let updated = BatteryGauging(reading: limit)
+                if self.systemGauging != updated {
+                    self.systemGauging = updated
+                    self.observeBatteryLimit(SystemServices.battery())
+                }
+                guard self.autoDischarge, self.batteryProtection, !self.calibrationMode,
+                      self.batteryLimitObservation.target != nil, !self.batteryFeatureTransitioning,
+                      self.helperAutoDischarge != updated.permitsDischarge(requested: true) else { return }
+                self.applyBatteryPolicy(reportResult: false)
+            }
+        }
         let previous = batteryLimitObservation.state
         batteryLimitObservation.observe(level: battery.level, connected: battery.externalConnected,
             charging: battery.isCharging, current: battery.currentMilliAmps,
-            valid: battery.hasChargingTelemetry, now: ProcessInfo.processInfo.systemUptime)
+            valid: battery.hasChargingTelemetry, now: now, gaugingLimit: systemGauging.target)
         if previous != .delayed, batteryLimitObservation.state == .delayed,
            let message = batteryLimitObservation.message {
             recordNotification(message, kind: .warning)

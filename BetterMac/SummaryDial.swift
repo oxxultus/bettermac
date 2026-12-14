@@ -427,7 +427,20 @@ struct SummaryBatteryCard: View {
         Text(hasReading ? "\(model.batteryLevel)%" : "—")
             .font(.system(size: compact ? 29 : 37, weight: .semibold, design: .rounded))
             .monospacedDigit().accessibilityLabel(hasReading ? "현재 잔량 \(model.batteryLevel)%" : "잔량 확인 중")
-        Text(model.batteryPowerStatus).font(compact ? .caption : .callout).foregroundStyle(.secondary)
+        Text(compactStatus).font(compact ? .caption : .callout).foregroundStyle(.secondary)
+            .help(model.batteryLimitObservation.message ?? model.batteryPowerStatus)
+    }
+
+    private var compactStatus: String {
+        if model.batteryPowerStatus == "자동 방전 중" { return model.batteryPowerStatus }
+        if compact {
+            switch model.batteryLimitObservation.state {
+            case .systemGauging: return "보정 중"
+            case .aboveLimit: return "상한 초과"
+            default: break
+            }
+        }
+        return model.batteryPowerStatus
     }
 
     private var batteryScale: some View {
@@ -450,8 +463,11 @@ struct SummaryBatteryCard: View {
 
     private var observation: String {
         if model.batteryHelperUpdateAvailable { return "헬퍼 업데이트 필요" }
+        if model.batteryPowerStatus == "자동 방전 중" { return "목표 \(Int(model.chargeLimit))%에서 어댑터 복구" }
         switch model.batteryLimitObservation.state {
-        case .observed: return "상한에서 충전 중지 관측됨"
+        case .systemGauging: return model.autoDischarge ? "macOS 잔량 보정 중 · 자동 방전 대기" : "macOS 잔량 보정 중 · 임시 목표 100%"
+        case .aboveLimit: return "상한 초과 · 현재 충전 중지"
+        case .observed: return "상한 부근에서 충전 중지 관측됨"
         case .waiting: return "충전 중지 확인 중"
         case .delayed: return "충전 중지 확인 지연 · 설정 유지 중"
         case .belowLimit: return "설정 상한에 도달하면 충전 상태를 확인합니다"

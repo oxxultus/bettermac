@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import IOKit.graphics
 
 struct DisplaySize: Hashable {
     let width: Int
@@ -7,7 +8,9 @@ struct DisplaySize: Hashable {
     var title: String { "\(width) × \(height)" }
     var doubled: Self { Self(width: width * 2, height: height * 2) }
 
-    // Bound both dimensions and total backing-store area before allocating a virtual screen.
+    func fits(_ panel: Self) -> Bool { width <= panel.width && height <= panel.height }
+
+    // Limit backing-store area for custom requests.
     func scaled(to requestedWidth: Int) -> Self? {
         guard width > 0, height > 0, (600...3072).contains(requestedWidth) else { return nil }
         let h = (Double(requestedWidth) * Double(height) / Double(width)).rounded()
@@ -28,7 +31,7 @@ struct DisplayModeOption: Identifiable, Hashable {
         if milliHz % 1000 == 0 { return "\(milliHz / 1000) Hz" }
         return String(format: "%.2f Hz", Double(milliHz) / 1000)
     }
-    func matchesVirtualSize(_ size: DisplaySize) -> Bool {
+    func matchesHiDPI(_ size: DisplaySize) -> Bool {
         logical == size && pixels == size.doubled
     }
 }
@@ -89,6 +92,14 @@ struct DisplayIdentity: Equatable {
 }
 
 enum DisplayModes {
+    static func panelSize(in modes: [CGDisplayMode]) -> DisplaySize? {
+        // A 1920x1080 panel can have a 3840x2160 backing store. Only trust native timings.
+        let native = modes.filter { $0.ioFlags & UInt32(kDisplayModeNativeFlag) != 0 }
+        let sizes = Set(native.map { DisplaySize(width: $0.pixelWidth, height: $0.pixelHeight) })
+        guard sizes.count == 1 else { return nil }
+        return sizes.first
+    }
+
     static func available(_ id: CGDirectDisplayID) -> [CGDisplayMode] {
         let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
         let modes = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] ?? []

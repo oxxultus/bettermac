@@ -35,7 +35,7 @@ struct DisplayPreview: Identifiable {
             return CGDisplayIsInMirrorSet(identity.id) == 0 && DisplayModes.current(identity.id) == mode
         case .virtual(let id, let size):
             return CGDisplayMirrorsDisplay(identity.id) == id && CGDisplayIsActive(id) != 0
-                && DisplayModes.current(id)?.matchesVirtualSize(size) == true
+                && DisplayModes.current(id)?.matchesHiDPI(size) == true
         }
     }
 }
@@ -48,6 +48,24 @@ private extension DisplayModes {
         }
         guard CGDisplaySetDisplayMode(display.id, mode, nil) == .success else {
             throw ServiceError("macOS에서 화면 모드 변경을 거부했습니다.")
+        }
+    }
+
+    static func saveConfirmedMode(_ option: DisplayModeOption, on display: DisplayIdentity) throws {
+        guard display.connected, CGDisplayIsInMirrorSet(display.id) == 0,
+              let current = CGDisplayCopyDisplayMode(display.id), DisplayModeOption(current) == option else {
+            throw ServiceError("화면 모드가 변경되어 저장하지 않았습니다.")
+        }
+        var config: CGDisplayConfigRef?
+        guard CGBeginDisplayConfiguration(&config) == .success, let config else {
+            throw ServiceError("화면 설정 저장을 시작하지 못했습니다.")
+        }
+        guard CGConfigureDisplayWithDisplayMode(config, display.id, current, nil) == .success else {
+            CGCancelDisplayConfiguration(config)
+            throw ServiceError("화면 모드를 저장할 수 없습니다.")
+        }
+        guard CGCompleteDisplayConfiguration(config, .permanently) == .success else {
+            throw ServiceError("현재 화면 모드는 적용됐지만 macOS 설정에 저장하지 못했습니다.")
         }
     }
 
@@ -72,16 +90,17 @@ extension AppModel {
         startDisplayPreview(display, native: mode, virtual: nil)
     }
 
-    func previewHiDPI(_ display: DisplaySnapshot, width: Int) {
-        guard let catalog = display.catalog, let size = catalog.current.logical.scaled(to: width) else {
+    func previewVirtualHiDPI(_ display: DisplaySnapshot, width: Int) {
+        guard let catalog = display.catalog, let size = (display.panelSize ?? catalog.current.logical).scaled(to: width) else {
             systemMessage = "화면 비율과 렌더링 크기를 확인하세요."
             return
         }
-        startDisplayPreview(display, native: catalog.nativeHiDPI(for: size), virtual: size)
+        guard catalog.nativeHiDPI(for: size) == nil else { return }
+        startDisplayPreview(display, native: nil, virtual: size)
     }
 
     private func startDisplayPreview(_ display: DisplaySnapshot, native: DisplayModeOption?, virtual: DisplaySize?) {
-        guard displayFeatureEnabled, displayPreview == nil, let previous = display.catalog?.current,
+        guard displayFeatureEnabled, !changingDisplayProfile, displayPreview == nil, let previous = display.catalog?.current,
               let identity = display.identity, identity.connected, CGDisplayIsActive(identity.id) != 0,
               CGDisplayIsInMirrorSet(identity.id) == 0, DisplayModes.current(identity.id) == previous else {
             systemMessage = "기존 미러링을 종료하거나 변경된 디스플레이를 다시 검색하세요."
@@ -119,7 +138,7 @@ extension AppModel {
                 case .virtual(let source, let size):
                     // WindowServer publishes a newly registered screen asynchronously.
                     for _ in 0..<20 {
-                        if CGDisplayIsActive(source) != 0, DisplayModes.current(source)?.matchesVirtualSize(size) == true { break }
+                        if CGDisplayIsActive(source) != 0, DisplayModes.current(source)?.matchesHiDPI(size) == true { break }
                         try await Task.sleep(for: .milliseconds(100))
                     }
                     try Task.checkCancellation()
@@ -127,7 +146,7 @@ extension AppModel {
                           self.virtualScreen?.displayID == source, identity.connected,
                           CGDisplayIsActive(source) != 0, CGDisplayIsInMirrorSet(source) == 0,
                           CGDisplayIsInMirrorSet(identity.id) == 0, DisplayModes.current(identity.id) == previous,
-                          DisplayModes.current(source)?.matchesVirtualSize(size) == true else {
+                          DisplayModes.current(source)?.matchesHiDPI(size) == true else {
                         throw ServiceError("2배 HiDPI 렌더링을 확인할 수 없어 미러링을 중단했습니다.")
                     }
                     try DisplayModes.mirror(identity, from: source)
@@ -160,8 +179,14 @@ extension AppModel {
         }
         displayPreviewTask?.cancel()
         displayPreviewTask = nil
-        if trial.source == nil { displayPreview = nil }
-        else { displayPreview?.phase = .retained }
+        if case .native(let mode) = trial.target {
+            do {
+                try DisplayModes.saveConfirmedMode(mode, on: trial.identity)
+            } catch {
+                systemMessage = error.localizedDescription
+            }
+            displayPreview = nil
+        } else { displayPreview?.phase = .retained }
         reloadDisplays()
     }
 
@@ -217,7 +242,7 @@ extension AppModel {
         if let trial = displayPreview, let source = trial.source, trial.matches,
            let active = DisplayModes.current(source) {
             var physical = trial.original
-            physical.resolution = active.pixels.title
+            physical.resolution = active.logical.title
             physical.refreshRate = Int((Double(active.milliHz) / 1000).rounded())
             physical.catalog = DisplayModeCatalog(current: active, available: [])
             physical.hdrCapable = false

@@ -74,8 +74,13 @@ enum HelperInstallation {
         guard Self.verifiedInfo(at: Bundle.main.bundleURL, requirement: appRule) != nil else {
             throw Self.failure("앱 서명 확인에 실패했습니다. 앱을 다시 설치하세요.")
         }
-        let command = (["/bin/sh", "-c", script, "maintain-helper"] + arguments)
-            .map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }.joined(separator: " ")
+        try AdministratorCommand.run(["/bin/sh", "-c", script, "maintain-helper"] + arguments)
+    }
+}
+
+enum AdministratorCommand {
+    static func run(_ arguments: [String]) throws {
+        let command = arguments.map { "'" + $0.replacingOccurrences(of: "'", with: "'\\''") + "'" }.joined(separator: " ")
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
@@ -96,7 +101,7 @@ enum HelperInstallation {
         process.waitUntilExit()
         if output == "cancelled" { throw CocoaError(.userCancelled) }
         guard process.terminationStatus == 0 else {
-            throw Self.failure(output.isEmpty ? "관리자 작업을 완료하지 못했습니다." : output)
+            throw ServiceError(output.isEmpty ? "관리자 작업을 완료하지 못했습니다." : output)
         }
     }
 }

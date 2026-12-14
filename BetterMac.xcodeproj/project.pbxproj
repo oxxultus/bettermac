@@ -32,6 +32,7 @@
 		551F7F41D89FB742D36DBBAA /* HelperTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */; };
 		5BD4B8D3AD7151CF649AE08C /* SummaryDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858CCADBACDAE8C0DC2C0B92 /* SummaryDial.swift */; };
 		5E28F1D694DF3EB8D4809E76 /* BetterMacBatteryHelper in Resources */ = {isa = PBXBuildFile; fileRef = 217EC29BF17920D0F9A3E84F /* BetterMacBatteryHelper */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6505DC9BEC1C165EDF754075 /* NativeHiDPIControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 202DC4F081336B04EF6C1182 /* NativeHiDPIControls.swift */; };
 		703F3580EB7A83D253FF7D2D /* com.bettermac.battery-helper-v3.plist in Resources */ = {isa = PBXBuildFile; fileRef = 42FEF7251E2E277D5D86E7FA /* com.bettermac.battery-helper-v3.plist */; };
 		7A48690BD693BA9F4BB1721F /* HelperTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */; };
 		7BA302808C8C1C9B1B17453D /* BatteryHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */; };
@@ -43,6 +44,7 @@
 		9546C4F3AB05F33C00BDCEC3 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E485A497B1D4D5C8DF53CC /* OverviewView.swift */; };
 		9777A105A69CE9187082DF3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FBEF632998CEE08AB39C8C88 /* Assets.xcassets */; };
 		9DD3D43F55DE734A4BB0C3DD /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA4A3939558CB03211E506E2 /* main.swift */; };
+		9E148A010DEC0D57A0DA88B3 /* NativeHiDPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC499353680D7D615CA0AF94 /* NativeHiDPI.swift */; };
 		9EA33FD64A0475AC89CA8C98 /* DisplayModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58B110781AB28ECB666F1EB /* DisplayModes.swift */; };
 		A072DCBC2F1DA2842DA6561C /* com.bettermac.fan-helper-v11.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9823C7A60705119936881823 /* com.bettermac.fan-helper-v11.plist */; };
 		A9244D02F75B1DC688691E9D /* FanHelperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC697F88A4630E47DFA4FAF /* FanHelperService.swift */; };
@@ -86,6 +88,7 @@
 		0B1020CACA5AA4DC5813486A /* PowerUIChargeClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PowerUIChargeClient.m; sourceTree = "<group>"; };
 		13A0275553F4989C6115D0EA /* SMCController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCController.swift; sourceTree = "<group>"; };
 		1DDDA69055891E3D251BDCC9 /* HIDTemperatureReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDTemperatureReader.swift; sourceTree = "<group>"; };
+		202DC4F081336B04EF6C1182 /* NativeHiDPIControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPIControls.swift; sourceTree = "<group>"; };
 		217EC29BF17920D0F9A3E84F /* BetterMacBatteryHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = BetterMacBatteryHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		2C26B696E837227B38BB175B /* com.bettermac.fan-helper-v4.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v4.plist"; sourceTree = "<group>"; };
 		3006650EB48C8122DBF5F49E /* com.bettermac.battery-helper-v5.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v5.plist"; sourceTree = "<group>"; };
@@ -128,6 +131,7 @@
 		D042B25FD6E2D8ED338DB488 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		D06B1CB74A63C487E7464F42 /* BetterMac-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BetterMac-Bridging-Header.h"; sourceTree = "<group>"; };
 		DA0A89DD99E368E609A78773 /* PowerUIChargeClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PowerUIChargeClient.h; sourceTree = "<group>"; };
+		DC499353680D7D615CA0AF94 /* NativeHiDPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPI.swift; sourceTree = "<group>"; };
 		E070DE710DD859F9AD71F984 /* com.bettermac.fan-helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper.plist"; sourceTree = "<group>"; };
 		EAB011D84E7909890EC075D1 /* com.bettermac.battery-helper-v2.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v2.plist"; sourceTree = "<group>"; };
 		EC98F34B129521F376D48865 /* com.bettermac.fan-helper-v3.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v3.plist"; sourceTree = "<group>"; };
@@ -194,6 +198,8 @@
 				A9779866A50A24CB2D276785 /* maintain-helper.sh */,
 				99CF9B864646B3A3AAA1520E /* MenuBarConfiguration.swift */,
 				ED2CFB413ECC9965F305DCE9 /* MenuBarView.swift */,
+				DC499353680D7D615CA0AF94 /* NativeHiDPI.swift */,
+				202DC4F081336B04EF6C1182 /* NativeHiDPIControls.swift */,
 				A2E485A497B1D4D5C8DF53CC /* OverviewView.swift */,
 				DA0A89DD99E368E609A78773 /* PowerUIChargeClient.h */,
 				0B1020CACA5AA4DC5813486A /* PowerUIChargeClient.m */,
@@ -469,6 +475,8 @@
 				0B2D2679CBD7EB727A744750 /* MacHardware.swift in Sources */,
 				838F77F0B7178CDCC60536CC /* MenuBarConfiguration.swift in Sources */,
 				3DA015895FAE3B87B3CB8E8B /* MenuBarView.swift in Sources */,
+				9E148A010DEC0D57A0DA88B3 /* NativeHiDPI.swift in Sources */,
+				6505DC9BEC1C165EDF754075 /* NativeHiDPIControls.swift in Sources */,
 				9546C4F3AB05F33C00BDCEC3 /* OverviewView.swift in Sources */,
 				B7EB43A904DC6D3204987B6E /* PowerUIChargeClient.m in Sources */,
 				06C1958293F9335188DA0CC3 /* SettingsView.swift in Sources */,
@@ -528,7 +536,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -536,7 +544,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
 				SDKROOT = macosx;
@@ -570,7 +578,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -578,7 +586,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3.2;
+				MARKETING_VERSION = 0.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
 				SDKROOT = macosx;

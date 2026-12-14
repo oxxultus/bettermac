@@ -1204,6 +1204,8 @@ private struct DisplayConfirmation: View {
             Image(systemName: "display").font(.largeTitle).foregroundStyle(.tint)
             Text("이 화면 설정을 유지할까요?").font(.title2.bold())
             Text(trial.original.name + " · " + trial.title).multilineTextAlignment(.center)
+            Text(trial.source == nil ? "유지하면 macOS에 화면 모드를 저장합니다." : "앱을 종료하면 가상 미러링이 해제됩니다.")
+                .font(.callout).foregroundStyle(.secondary)
             if case .confirming(let deadline) = trial.phase {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let seconds = max(0, Int(ceil(deadline.timeIntervalSince(context.date))))
@@ -1227,15 +1229,9 @@ private struct DisplayModeControls: View {
     let display: DisplaySnapshot
     let catalog: DisplayModeCatalog
     @State private var hiDPIOnly = false
-    @State private var expanded = false
-    @State private var width = "2560"
 
     private var hiDPI: [DisplayModeOption] { catalog.resolutions.filter(\.isHiDPI) }
     private var standard: [DisplayModeOption] { catalog.resolutions.filter { !$0.isHiDPI } }
-    private var requested: DisplaySize? {
-        guard let value = Int(width) else { return nil }
-        return catalog.current.logical.scaled(to: value)
-    }
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 265), spacing: 12)], spacing: 12) {
@@ -1280,55 +1276,8 @@ private struct DisplayModeControls: View {
         if display.isMirrored {
             Label("미러링을 종료한 뒤 화면 모드를 변경하세요.", systemImage: "rectangle.on.rectangle")
                 .font(.callout).foregroundStyle(.secondary)
-        } else if display.allowsVirtual && model.displayPreview?.identity.id != display.id {
-            DisclosureGroup(isExpanded: $expanded) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("가로 크기를 입력하면 현재 화면 비율에 맞춰 세로 크기를 계산합니다.")
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        TextField("가로", text: $width)
-                            .frame(width: 72).multilineTextAlignment(.trailing).accessibilityLabel("가로 해상도")
-                        Text(verbatim: requested.map { "× \($0.height)" } ?? "× —").monospacedDigit()
-                        Menu("추천 크기") {
-                            ForEach([1280, 1440, 1600, 1680, 1920, 2048, 2304, 2560, 2880, 3008, 3072], id: \.self) { w in
-                                if let size = catalog.current.logical.scaled(to: w) {
-                                    Button(size.title) { width = String(w) }
-                                }
-                            }
-                        }
-                        .fixedSize()
-                        Spacer(minLength: 0)
-                    }
-                    if let size = requested {
-                        if let native = catalog.nativeHiDPI(for: size) {
-                            Text("macOS 지원 모드 · \(native.pixels.title) 렌더링 · \(native.rateTitle)")
-                            Button(native == catalog.current ? "사용 중" : "HiDPI 미리보기") {
-                                model.previewDisplay(display, mode: native)
-                            }
-                            .disabled(native == catalog.current)
-                        } else {
-                            Text("가상 화면 · \(size.doubled.title) 렌더링 · 60 Hz 요청")
-                            Text("이 크기는 가상 화면을 미러링합니다. 창 위치가 바뀌거나 HDR과 고주사율이 제한될 수 있습니다. 한 번에 외장 화면 한 대만 지원하며 앱을 종료하면 해제됩니다.")
-                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                            Button("15초 미러링 미리보기") {
-                                model.previewHiDPI(display, width: size.width)
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                    } else {
-                        Text("각 변은 600~3072, 전체 크기는 3072 × 1728 픽셀 이내로 입력하세요.")
-                            .font(.callout).foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
-            } label: {
-                HStack(spacing: 8) {
-                    Label("사용자 지정 HiDPI", systemImage: "rectangle.on.rectangle").font(.headline)
-                    Text("실험 기능").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .padding(12)
-            .background(Color(nsColor: .controlBackgroundColor).opacity(0.7), in: RoundedRectangle(cornerRadius: 9))
+        } else if (display.nativeModel != nil || display.allowsVirtual) && model.displayPreview?.identity.id != display.id {
+            NativeHiDPIControls(display: display, catalog: catalog)
         }
     }
 
@@ -1382,13 +1331,16 @@ private struct DisplayView: View {
                     DashboardCard(title: display.name, symbol: "display", minimumHeight: 0, helpText: "상단에서 현재 출력을 확인하고, 아래 메뉴에서 해상도·주사율을 선택하거나 밝기 슬라이더를 조절합니다.") {
                         if let catalog = display.catalog {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 144), spacing: 14)], spacing: 12) {
+                                if let panel = display.panelSize {
+                                    MetricValue(title: "패널 해상도", value: panel.title, symbol: "display")
+                                }
                                 MetricValue(title: "렌더링 해상도", value: catalog.current.pixels.title, symbol: "rectangle.inset.filled")
                                 MetricValue(title: "화면 배율", value: catalog.current.isHiDPI ? "HiDPI" : "일반", symbol: "sparkles.rectangle.stack")
                                 MetricValue(title: "HDR", value: display.hdrCapable ? "지원" : "미지원", symbol: "sun.max")
                             }
                             Divider()
                             DisplayModeControls(display: display, catalog: catalog)
-                                .disabled(model.displayPreview != nil || display.isMirrored)
+                                .disabled(model.displayPreview != nil || display.isMirrored || model.changingDisplayProfile)
                         }
                         DisplayControlPanel(title: "밝기", symbol: "sun.max", helpText: "내장 화면, DDC/CI 외부 모니터, 소프트웨어 디밍을 자동으로 선택합니다.") {
                             if let brightness = display.brightness {

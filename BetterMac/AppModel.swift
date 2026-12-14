@@ -174,6 +174,7 @@ final class AppModel: ObservableObject {
     @Published var displayID: CGDirectDisplayID = 0
     @Published var displays: [DisplaySnapshot] = []
     @Published var displayPreview: DisplayPreview?
+    @Published private(set) var changingDisplayProfile = false
     var virtualScreen: BMCVirtualScreen?
     var displayPreviewTask: Task<Void, Never>?
     @Published var hdrCapable = false
@@ -907,6 +908,56 @@ final class AppModel: ObservableObject {
         audioDeviceID = device
         perform { try SystemServices.setOutputDevice(device) }
         refresh()
+    }
+
+    func changeDisplayProfile(_ display: DisplaySnapshot, size: DisplaySize, action: NativeDisplayModel.Action) {
+        guard !changingDisplayProfile, displayPreview == nil, displayFeatureEnabled,
+              let identity = display.identity, identity.connected,
+              CGDisplayIsBuiltin(identity.id) == 0, CGDisplayRotation(identity.id) == 0,
+              CGDisplayIsInMirrorSet(identity.id) == 0, let device = display.nativeModel,
+              device == NativeDisplayModel(vendor: identity.vendor, product: identity.model),
+              let script = device.maintenanceScript(action, size: size) else {
+            systemMessage = "화면 연결이 바뀌었습니다. 디스플레이를 다시 확인하세요."
+            return
+        }
+        let available = DisplayModes.available(identity.id)
+        if action == .install {
+            guard let panel = DisplayModes.panelSize(in: available), size.fits(panel),
+                  !available.contains(where: { DisplayModeOption($0).matchesHiDPI(size) }),
+                  device.registration() == .absent else {
+                systemMessage = "현재 패널 크기와 등록된 모드를 다시 확인하세요."
+                reloadDisplays()
+                return
+            }
+        } else if device.registration() != .managed(size) {
+            systemMessage = "설정 파일이 변경되어 제거할 수 없습니다."
+            reloadDisplays()
+            return
+        }
+        changingDisplayProfile = true
+        Task { @MainActor [weak self] in
+            let result = await Task.detached(priority: .userInitiated) {
+                Result { try AdministratorCommand.run(["/bin/sh", "-c", script, "bettermac-hidpi"]) }
+            }.value
+            guard let self else { return }
+            self.changingDisplayProfile = false
+            self.reloadDisplays()
+            switch result {
+            case .success:
+                let expected: NativeDisplayModel.Registration = action == .install ? .managed(size) : .absent
+                guard device.registration() == expected else {
+                    self.systemMessage = "네이티브 HiDPI 설정 파일을 확인할 수 없습니다."
+                    return
+                }
+                let message = action == .install ? "모드를 등록했습니다. 모니터 재연결 후 지원 목록을 확인하세요." :
+                    "등록 파일을 제거했습니다. 모니터 재연결 또는 Mac 재시동 후 반영됩니다."
+                self.recordNotification(message, kind: .success)
+            case .failure(let error):
+                if (error as? CocoaError)?.code != .userCancelled {
+                    self.systemMessage = error.localizedDescription
+                }
+            }
+        }
     }
 
     func setDisplayBrightness(displayID: CGDirectDisplayID, percent: Double) {

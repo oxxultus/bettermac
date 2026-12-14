@@ -36,6 +36,9 @@ struct DisplaySnapshot: Identifiable {
     var catalog: DisplayModeCatalog?
     var isMirrored = false
     var allowsVirtual = false
+    var panelSize: DisplaySize?
+    var nativeModel: NativeDisplayModel?
+    var registration: NativeDisplayModel.Registration = .absent
     var brightness: Double?
     var brightnessMethod = "소프트웨어 디밍"
     var hdrCapable = false
@@ -303,16 +306,24 @@ enum SystemServices {
                   let mode = DisplayModes.current(number.uint32Value) else { return nil }
             let id = number.uint32Value
             let brightness = DisplayBrightnessController.valueAndMethod(for: id)
-            let catalog = DisplayModeCatalog(current: mode, available: DisplayModes.available(id).map(DisplayModeOption.init))
+            let available = DisplayModes.available(id)
+            let catalog = DisplayModeCatalog(current: mode, available: available.map(DisplayModeOption.init))
+            let identity = DisplayIdentity(id)
+            let external = CGDisplayIsBuiltin(id) == 0 && CGDisplayRotation(id) == 0 && CGDisplayIsInMirrorSet(id) == 0
+            let panel = DisplayModes.panelSize(in: available)
+            let model = external ? NativeDisplayModel(vendor: identity.vendor, product: identity.model) : nil
             return DisplaySnapshot(
                 name: screen.localizedName,
-                resolution: mode.pixels.title,
+                resolution: mode.logical.title,
                 refreshRate: Int((Double(mode.milliHz) / 1000).rounded()),
                 displayID: id,
-                identity: DisplayIdentity(id),
+                identity: identity,
                 catalog: catalog,
                 isMirrored: CGDisplayIsInMirrorSet(id) != 0,
-                allowsVirtual: CGDisplayIsBuiltin(id) == 0 && CGDisplayRotation(id) == 0 && BMCVirtualScreen.isAvailable(),
+                allowsVirtual: external && BMCVirtualScreen.isAvailable(),
+                panelSize: panel,
+                nativeModel: model,
+                registration: model?.registration() ?? .absent,
                 brightness: brightness.0, brightnessMethod: brightness.1,
                 hdrCapable: screen.maximumPotentialExtendedDynamicRangeColorComponentValue > 1
             )

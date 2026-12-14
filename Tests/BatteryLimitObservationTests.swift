@@ -59,10 +59,19 @@ import Foundation
         sample(410)
         precondition(observation.state == .observed)
         // A temporary system override must match this target and clear on unplug or completion.
-        precondition(!BatteryGauging(reading: 65).permitsDischarge(requested: true))
-        precondition(!BatteryGauging(reading: -1).permitsDischarge(requested: true))
-        precondition(!BatteryGauging(reading: 0).permitsDischarge(requested: false))
-        precondition(BatteryGauging(reading: 0).permitsDischarge(requested: true))
+        var cycle = DischargeCycle()
+        func request(_ now: Double, _ level: Int = 100, _ gauging: BatteryGauging = .active(65),
+                     plugged: Bool = true, full: Bool = true, charging: Bool = false, current: Int = 0) -> Bool {
+            cycle.request(gauging: gauging, level: level, upper: 65, pluggedIn: plugged, valid: true,
+                          full: full, charging: charging, current: current, now: now)
+        }
+        precondition(!request(0, full: false) && !request(12, charging: true) && !request(20, current: 100))
+        precondition(!request(30) && !request(39) && !request(40, plugged: false))
+        precondition(!request(41) && request(51))
+        precondition(request(56, 99, full: false, current: -2050))
+        precondition(!request(61, 98, .unknown) && request(66, 66))
+        precondition(!request(71, 65) && !request(80) && !request(95))
+        precondition(request(100, 66, .inactive) && !request(105, 65, .inactive))
         observation.begin(target: 65, now: 500)
         sample(500, level: 77, charging: true, current: 1200, gauging: 65)
         sample(631, level: 100, charging: true, current: 525, gauging: 65)

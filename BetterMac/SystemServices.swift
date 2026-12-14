@@ -17,6 +17,8 @@ struct AudioDeviceOption: Identifiable, Hashable {
 struct BatterySnapshot {
     var externalConnected: Bool?
     var hasChargingTelemetry = false
+    var fullyCharged = false
+    var adapterPresent = false
     var level = 0
     var state = "알 수 없음"
     var cycleCount: Int?
@@ -214,6 +216,9 @@ enum SystemServices {
             defer { IOObjectRelease(service) }
             let properties = registryProperties(service: service)
             result.externalConnected = properties["ExternalConnected"] as? Bool
+            result.fullyCharged = properties["FullyCharged"] as? Bool == true
+            // Inflow control can change ExternalConnected while the plug remains attached.
+            result.adapterPresent = (properties["AppleRawExternalConnected"] as? Bool) ?? (result.externalConnected == true)
             result.hasChargingTelemetry = properties["IsCharging"] is Bool
                 && (properties["InstantAmperage"] is NSNumber || properties["Amperage"] is NSNumber)
             result.isCharging = (properties["IsCharging"] as? Bool) ?? false
@@ -297,6 +302,15 @@ enum SystemServices {
             }
         }
         return nil
+    }
+
+    static func hasActiveExternalDisplay(excluding virtualID: CGDirectDisplayID?) -> Bool {
+        NSScreen.screens.contains { screen in
+            guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
+            let id = number.uint32Value
+            return id != virtualID && CGDisplayIsBuiltin(id) == 0 && CGDisplayIsActive(id) != 0
+                && CGDisplayIsAsleep(id) == 0 && CGDisplayVendorNumber(id) != 0
+        }
     }
 
     static func displays(excluding virtualID: CGDirectDisplayID? = nil) -> [DisplaySnapshot] {

@@ -40,6 +40,15 @@ final class BatteryHelperService: NSObject, BatteryHelperProtocol, NSXPCListener
         }
     }
 
+    func renewDischarge(active: Bool, externalDisplay: Bool, reply: @escaping (Bool, String) -> Void) {
+        do {
+            let message = try BatteryPolicyController.shared.renewDischarge(active: active, externalDisplay: externalDisplay)
+            reply(true, message)
+        } catch {
+            reply(false, error.localizedDescription)
+        }
+    }
+
     func restoreCharging(reply: @escaping (Bool, String) -> Void) {
         do {
             try BatteryPolicyController.shared.restore()

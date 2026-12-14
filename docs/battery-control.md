@@ -1,5 +1,13 @@
 # Battery control investigation — 2026-09-18
 
+## 0.3.6 — return from full and protected clamshell discharge, 2026-12-14
+
+Revision 6 waited for the macOS 27 gauging signal to disappear. On the M4 Pro the signal remained present more than 15 minutes after FullyCharged=true, IsCharging=false, 100% and non-positive current were observed. The manual target remained 65%. A display of 100% by itself is insufficient. With automatic discharge selected, require at least ten seconds of consistent full and stopped readings before starting one descent while this signal persists. Do not restart at the lower sailing threshold. A fresh inactive gauging signal returns to normal policy.
+
+Revision 7 stores the opt-in independently from a 15-second discharge permit renewed by the signed app. The helper checks the limit independently every five seconds. During automatic discharge, an opted-in active external screen requires a timed display assertion and the journaled sleep override before inhibiting adapter inflow. This covers closing the lid mid-discharge and temporarily affects manual sleep as well. An unknown lid fails closed. Loss of the display while closed, a missed renewal, a control failure, or reaching the upper limit restores adapter access before releasing sleep protection. The user's timer and charge-only hold are independent. Firmware calibration, charging hold and external-display stability cannot be inferred from an XPC acknowledgment.
+
+Tests cover the full-charge delay, a 100% reading while still charging, one descent, lost telemetry, unplug, expired permission, lid transitions, removal of sleep inhibition and the upper target. Physical lid closure, monitor continuity, cable removal and arrival at the upper threshold require separate observation.
+
 ## 0.3.5 — clamshell priority and status colors, 2026-12-14
 
 The requested settings on this Mac are 65% upper, 60% resume, automatic discharge on and clamshell display protection on. While macOS still reported gauging at 100%, the app kept that opt-in and the helper received autoDischarge=false and clamshellDischarge=false. External power remained available. Both checked builds used the installed revision 6 battery helper. No fan service changes were needed.

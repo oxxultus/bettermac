@@ -269,7 +269,9 @@ final class AppModel: ObservableObject {
     private var batteryPolicyApplyTask: Task<Void, Never>?
     private var gaugingCheckStarted: TimeInterval?
     private var systemGauging: BatteryGauging = .unknown
-    private var helperAutoDischarge: Bool?
+    private var dischargeCycle = DischargeCycle()
+    private var dischargeRequested = false
+    private var dischargeGeneration = 0
     private var preventSleepTask: Task<Void, Never>?
     private var speedTestTask: Task<Void, Never>?
     private var previousNetworkCounters: (received: UInt64, sent: UInt64, date: Date)?
@@ -327,14 +329,22 @@ final class AppModel: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.displayConfigurationChanged() }
+            Task { @MainActor in
+                self?.displayConfigurationChanged()
+                if self?.dischargeRequested == true { self?.observeBatteryLimit(SystemServices.battery()) }
+            }
         }
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.pollTick += 1
                 let hasVisibleWindow = NSApplication.shared.windows.contains { $0.isVisible && $0.canBecomeKey }
-                guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else { return }
+                guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {
+                    if self.autoDischarge && self.batteryLimitObservation.target != nil {
+                        self.observeBatteryLimit(SystemServices.battery())
+                    }
+                    return
+                }
                 self.refresh(refreshDisplays: false, periodic: true)
             }
         }
@@ -1029,6 +1039,7 @@ final class AppModel: ObservableObject {
 
     private func beginBatteryFeatureDeactivation() {
         guard !batteryFeatureTransitioning else { return }
+        renewDischarge(active: false)
         batteryLimitObservation.begin(target: nil, now: ProcessInfo.processInfo.systemUptime)
         batteryPolicyApplyTask?.cancel()
         batteryFeatureTransitioning = true
@@ -1472,13 +1483,8 @@ final class AppModel: ObservableObject {
             completion?(false, "배터리 Helper 설치가 필요합니다.")
             return
         }
-        let wantsDischarge = autoDischarge && batteryProtection && !calibrationMode
-        if wantsDischarge {
-            // A saved opt-in must not interrupt macOS gauging on relaunch.
-            gaugingCheckStarted = ProcessInfo.processInfo.systemUptime
-            systemGauging = BatteryGauging(reading: BMCPowerUIChargeClient.gaugingLimit())
-        }
-        let discharge = systemGauging.permitsDischarge(requested: wantsDischarge)
+        // Store the opt-in separately from the short-lived permission to cut inflow.
+        let discharge = autoDischarge && batteryProtection && !calibrationMode
         if nativeChargeLimitAvailable {
             let requestedLimit = batteryProtection && !calibrationMode ? Int(chargeLimit.rounded()) : 100
             let limit = requestedLimit < 80 && !allowChargeLimitsBelow80 ? 80 : requestedLimit
@@ -1508,7 +1514,6 @@ final class AppModel: ObservableObject {
                         if reportResult { self.systemMessage = message }
                         completion?(false, message)
                     } else {
-                        self.helperAutoDischarge = discharge
                         self.beginBatteryLimitObservation(limit: limit)
                         let message = self.calibrationMode
                             ? "배터리 교정을 시작했습니다."
@@ -1535,7 +1540,6 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 if success {
-                    self.helperAutoDischarge = discharge
                     self.beginBatteryLimitObservation(limit: upper)
                     if reportResult { self.recordNotification(message, kind: .success) }
                     self.refresh(refreshDisplays: false)
@@ -1554,6 +1558,7 @@ final class AppModel: ObservableObject {
     private func scheduleBatteryPolicyApply(reportResult: Bool = true) {
         batteryPolicyApplyTask?.cancel()
         guard isFeatureEnabled(.battery), !batteryFeatureTransitioning, !batteryHelperUpdateInProgress, chargeEnforcementAvailable else { return }
+        renewDischarge(active: false)
         batteryLimitObservation.begin(target: nil, now: ProcessInfo.processInfo.systemUptime)
         batteryPolicyApplyTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(reportResult ? 350 : 1_000))
@@ -1572,13 +1577,33 @@ final class AppModel: ObservableObject {
         observeBatteryLimit(SystemServices.battery())
     }
 
+    private func renewDischarge(active: Bool) {
+        guard active || dischargeRequested else { return }
+        dischargeRequested = active
+        dischargeGeneration += 1
+        let generation = dischargeGeneration
+        let external = active && clamshellDischarge && SystemServices.hasActiveExternalDisplay(excluding: virtualScreen?.displayID)
+        BatteryHelperClient.shared.renewDischarge(active: active, externalDisplay: external) { [weak self] ok, message in
+            Task { @MainActor in
+                guard let self, self.dischargeGeneration == generation else { return }
+                if self.batteryHelperDiagnostic != message { self.batteryHelperDiagnostic = message }
+                if !ok {
+                    self.dischargeRequested = false
+                    self.recordNotification("자동 방전 대기 · " + message, kind: .warning)
+                }
+            }
+        }
+    }
+
     private func observeBatteryLimit(_ battery: BatterySnapshot) {
         guard isFeatureEnabled(.battery), !batteryFeatureDisabling else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if battery.externalConnected != true || batteryLimitObservation.target == nil || ProcessInfo.processInfo.operatingSystemVersion.majorVersion != 27 {
+        if ProcessInfo.processInfo.operatingSystemVersion.majorVersion != 27 {
+            systemGauging = .inactive
+        } else if !battery.adapterPresent || batteryLimitObservation.target == nil {
             gaugingCheckStarted = nil
-            if systemGauging != .unknown { systemGauging = .unknown }
-        } else if now - (gaugingCheckStarted ?? -.infinity) >= 30 {
+            systemGauging = .unknown
+        } else if now - (gaugingCheckStarted ?? -.infinity) >= (autoDischarge ? 10 : 30) {
             gaugingCheckStarted = now
             Task { @MainActor [weak self] in
                 let limit = await Task.detached(priority: .utility) { BMCPowerUIChargeClient.gaugingLimit() }.value
@@ -1588,16 +1613,23 @@ final class AppModel: ObservableObject {
                     self.systemGauging = updated
                     self.observeBatteryLimit(SystemServices.battery())
                 }
-                guard self.autoDischarge, self.batteryProtection, !self.calibrationMode,
-                      self.batteryLimitObservation.target != nil, !self.batteryFeatureTransitioning,
-                      self.helperAutoDischarge != updated.permitsDischarge(requested: true) else { return }
-                self.applyBatteryPolicy(reportResult: false)
             }
+        }
+
+        if let upper = batteryLimitObservation.target, autoDischarge, batteryProtection, !calibrationMode,
+           chargeEnforcementAvailable, !batteryHelperUpdateAvailable, !batteryHelperUpdateInProgress {
+            let request = dischargeCycle.request(gauging: systemGauging, level: battery.level, upper: upper,
+                                                 pluggedIn: battery.adapterPresent, valid: battery.hasChargingTelemetry,
+                                                 full: battery.fullyCharged, charging: battery.isCharging,
+                                                 current: battery.currentMilliAmps, now: now)
+            renewDischarge(active: request)
+        } else {
+            renewDischarge(active: false)
         }
         let previous = batteryLimitObservation.state
         batteryLimitObservation.observe(level: battery.level, connected: battery.externalConnected,
             charging: battery.isCharging, current: battery.currentMilliAmps,
-            valid: battery.hasChargingTelemetry, now: now, gaugingLimit: systemGauging.target)
+            valid: battery.hasChargingTelemetry, now: now, gaugingLimit: dischargeRequested ? nil : systemGauging.target)
         if previous != .delayed, batteryLimitObservation.state == .delayed,
            let message = batteryLimitObservation.message {
             recordNotification(message, kind: .warning)

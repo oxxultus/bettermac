@@ -32,7 +32,43 @@ enum BatteryGauging: Equatable {
         return nil
     }
 
-    func permitsDischarge(requested: Bool) -> Bool { requested && self == .inactive }
+}
+
+// macOS can retain ChargingUpForGauging after the pack reports a completed charge.
+// Allow one return to the upper target, never a repeating 100%–target cycle.
+struct DischargeCycle {
+    enum Phase: Equatable { case waiting, checking(TimeInterval), returning, completed }
+    private(set) var phase: Phase = .waiting
+
+    mutating func request(gauging: BatteryGauging, level: Int, upper: Int, pluggedIn: Bool,
+                          valid: Bool, full: Bool, charging: Bool, current: Int, now: TimeInterval) -> Bool {
+        if gauging == .inactive { phase = .waiting }
+        guard valid, (1...100).contains(level), (30..<100).contains(upper) else {
+            if case .checking = phase { phase = .waiting }
+            return false
+        }
+        if phase == .returning && level <= upper { phase = .completed }
+        guard pluggedIn, gauging != .unknown, level > upper else {
+            if case .checking = phase { phase = .waiting }
+            return false
+        }
+        if gauging == .inactive { return true }
+        switch phase {
+        case .completed: return false
+        case .returning: return true
+        case .waiting, .checking:
+            guard level == 100, full, !charging, current <= 0 else {
+                phase = .waiting
+                return false
+            }
+            if case .checking(let since) = phase {
+                if now - since >= 10 { phase = .returning }
+            } else {
+                phase = .checking(now)
+            }
+            return phase == .returning
+        }
+    }
 }
 
 /// Observations describe current behavior, not proof that this app caused it.

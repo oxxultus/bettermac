@@ -492,9 +492,9 @@ private struct BatteryView: View {
                         HStack(spacing: 12) {
                             Label {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("클램쉘 외장 화면 보호")
+                                    Text("클램쉘에서도 자동 방전")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("덮개를 닫으면 어댑터 전원을 유지합니다. 상한을 넘으면 macOS에 방전을 맡기고, \(Int(model.chargeLimit))%에서 충전 보류를 요청합니다.")
+                                    Text("외장 화면이 연결돼 있으면 잠자기 방지를 먼저 확인한 뒤 방전합니다. \(Int(model.chargeLimit))%에 도달하면 어댑터로 돌아갑니다.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -504,10 +504,7 @@ private struct BatteryView: View {
                                     .foregroundStyle(.purple)
                             }
                             Spacer(minLength: 24)
-                            Toggle("클램쉘 외장 화면 보호", isOn: Binding(
-                                get: { !model.clamshellDischarge },
-                                set: { model.clamshellDischarge = !$0 }
-                            ))
+                            Toggle("클램쉘에서도 자동 방전", isOn: $model.clamshellDischarge)
                                 .labelsHidden()
                                 .toggleStyle(.switch)
                                 .disabled(model.batteryHelperUpdateAvailable || !model.autoDischarge)
@@ -516,10 +513,10 @@ private struct BatteryView: View {
                         if model.batteryHelperUpdateAvailable {
                             Text("이 옵션을 사용하려면 Battery Helper를 업데이트하세요.").font(.caption)
                         } else if model.autoDischarge && model.clamshellDischarge {
-                            Text("덮개를 닫아도 어댑터 전원을 차단하고 잠자기를 일시 제한합니다. 외장 화면이 꺼질 수 있습니다.")
+                            Text("외장 화면 보호 중에는 수동 잠자기도 일시 제한됩니다. 화면을 분리하거나 앱을 종료하면 보호를 해제합니다.")
                                 .font(.caption).foregroundStyle(.orange)
                         }
-                        if model.batteryHelperDiagnostic.contains("클램쉘") {
+                        if model.batteryHelperDiagnostic.contains("클램쉘") || model.batteryHelperDiagnostic.contains("외장 화면 잠자기") {
                             Label(model.batteryHelperDiagnostic, systemImage: "laptopcomputer")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -884,7 +881,7 @@ private struct BatteryOverview: View {
     }
 
     private var powerDetail: String {
-        if model.batteryLimitObservation.state == .systemGauging {
+        if powerStatus != "자동 방전 중" && model.batteryLimitObservation.state == .systemGauging {
             return model.autoDischarge ? "macOS 잔량 보정 · 자동 방전 대기" : "macOS 잔량 보정 중"
         }
         switch powerStatus {
@@ -957,8 +954,8 @@ private struct BatteryOverview: View {
                 }
                 if model.autoDischarge && model.batteryLimitObservation.state == .systemGauging {
                     Text(model.clamshellDischarge
-                         ? "보정이 끝나면 상한을 초과한 만큼 자동 방전합니다."
-                         : "보정 후 덮개를 열면 상한까지 자동 방전합니다. 덮개를 닫으면 외장 화면을 위해 어댑터 연결을 유지합니다.")
+                         ? "완충과 충전 중지가 확인되면 덮개를 닫아도 외장 화면을 보호하면서 상한까지 방전합니다."
+                         : "완충과 충전 중지가 확인되면 덮개가 열린 상태에서 상한까지 방전합니다.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 if model.batteryLimitObservation.state == .delayed {

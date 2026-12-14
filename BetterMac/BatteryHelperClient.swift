@@ -79,6 +79,18 @@ final class BatteryHelperClient {
         } onError: { reply.finish(.failure($0)) }
     }
 
+    func renewDischarge(active: Bool, externalDisplay: Bool, completion: @escaping (Bool, String) -> Void) {
+        let reply = HelperReply<(Bool, String)> { result in
+            switch result {
+            case .success(let value): completion(value.0, value.1)
+            case .failure(let error): completion(false, error.localizedDescription)
+            }
+        }
+        withProxy {
+            $0.renewDischarge(active: active, externalDisplay: externalDisplay) { reply.finish(.success(($0, $1))) }
+        } onError: { reply.finish(.failure($0)) }
+    }
+
     func currentPolicy(completion: @escaping (Bool, Int, Int, Double, Bool, Bool) -> Void, onError: @escaping (Error) -> Void) {
         withProxy { $0.currentPolicy(reply: completion) } onError: { error in onError(error) }
     }

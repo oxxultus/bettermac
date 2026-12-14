@@ -26,7 +26,7 @@ struct BatteryPolicy: Codable {
     }
 
     func allowsDischarge(requested: Bool, lidClosed: Bool?) -> Bool {
-        requested && (lidClosed == false || clamshellDischarge == true)
+        requested && (lidClosed == false || (lidClosed == true && clamshellDischarge == true))
     }
 
     func requestsAdapterCut(level: Int) -> Bool {
@@ -46,9 +46,36 @@ struct BatteryPolicy: Codable {
     }
 }
 
-// Process-owned, time-bounded charging-only assertion. Never inhibits adapter
-// inflow or sleep. A helper crash/expired renewal releases the request.
-final class ChargeHoldLease {
+// Never persist permission to interrupt adapter power. A stored preference alone
+// cannot prove that a display is still attached or that the app is still running.
+struct DischargePermit {
+    private var deadline: ContinuousClock.Instant?
+    private(set) var externalDisplay = false
+
+    mutating func renew(active: Bool, externalDisplay: Bool, now: ContinuousClock.Instant = .now) {
+        deadline = active ? now.advanced(by: .seconds(15)) : nil
+        self.externalDisplay = active && externalDisplay
+    }
+
+    func valid(at now: ContinuousClock.Instant = .now) -> Bool {
+        guard let deadline else { return false }
+        return now < deadline
+    }
+
+    func allows(_ policy: BatteryPolicy, lidClosed: Bool?, now: ContinuousClock.Instant = .now) -> Bool {
+        guard valid(at: now), let lidClosed else { return false }
+        return !lidClosed || (externalDisplay && policy.clamshellDischarge == true)
+    }
+}
+
+final class TimedPowerAssertion {
+    let type: String
+    let name: String
+
+    init(type: String, name: String) {
+        self.type = type
+        self.name = name
+    }
     private var assertion: IOPMAssertionID?
 
     func setHeld(_ held: Bool) throws {
@@ -56,7 +83,7 @@ final class ChargeHoldLease {
             if let id = assertion {
                 let result = IOPMAssertionRelease(id)
                 guard result == kIOReturnSuccess || result == kIOReturnNotFound else {
-                    throw ClamshellSleepLease.failure("충전 보류 해제 실패: \(result)")
+                    throw ClamshellSleepLease.failure("전원 요청 해제 실패: \(result)")
                 }
                 assertion = nil
             }
@@ -68,8 +95,8 @@ final class ChargeHoldLease {
             try setHeld(false)
         }
         let properties: [String: Any] = [
-            kIOPMAssertionTypeKey: "ChargeInhibit",
-            kIOPMAssertionNameKey: "BetterMac charging hysteresis",
+            kIOPMAssertionTypeKey: type,
+            kIOPMAssertionNameKey: name,
             kIOPMAssertionLevelKey: kIOPMAssertionLevelOn,
             kIOPMAssertionTimeoutKey: 60,
             kIOPMAssertionTimeoutActionKey: kIOPMAssertionTimeoutActionRelease
@@ -77,7 +104,7 @@ final class ChargeHoldLease {
         var id: IOPMAssertionID = 0
         let result = IOPMAssertionCreateWithProperties(properties as CFDictionary, &id)
         guard result == kIOReturnSuccess else {
-            throw ClamshellSleepLease.failure("충전만 보류하는 제어 요청 실패: \(result)")
+            throw ClamshellSleepLease.failure("전원 요청 실패: \(result)")
         }
         assertion = id
     }
@@ -98,7 +125,10 @@ final class BatteryPolicyController {
     private var legacyChargingAllowed = false
     private var thermalHolding = false
     private var sailingHolding = true
-    private let chargeHold = ChargeHoldLease()
+    private let chargeHold = TimedPowerAssertion(type: "ChargeInhibit", name: "BetterMac charging hysteresis")
+    private let displayHold = TimedPowerAssertion(type: kIOPMAssertionTypePreventUserIdleDisplaySleep as String,
+                                                  name: "BetterMac external display during discharge")
+    private var permit = DischargePermit()
     private var notificationPort: IONotificationPortRef?
     private var lidNotification: io_object_t = 0
 
@@ -152,6 +182,17 @@ final class BatteryPolicyController {
         catch { NSLog("BetterMacBatteryHelper policy error: %@", error.localizedDescription) }
     }
 
+    func renewDischarge(active: Bool, externalDisplay: Bool) throws -> String {
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        guard !stopping else { throw ClamshellSleepLease.failure("헬퍼 종료 중입니다.") }
+        let enabled = active && policy.enabled && policy.autoDischarge && !policy.calibrationMode
+        let changed = permit.valid() != enabled || permit.externalDisplay != (enabled && externalDisplay)
+        permit.renew(active: enabled, externalDisplay: externalDisplay)
+        if changed { try apply() }
+        return statusMessage
+    }
+
     func currentPolicy() -> BatteryPolicy {
         policyLock.lock()
         defer { policyLock.unlock() }
@@ -171,6 +212,9 @@ final class BatteryPolicyController {
             && (!policy.enabled || !policy.autoDischarge)
         if policy.calibrationMode, !self.policy.calibrationMode { calibrationPhase = .chargingToFull }
         if !policy.calibrationMode { calibrationPhase = nil; holdStartedAt = nil }
+        if !policy.enabled || !policy.autoDischarge || policy.calibrationMode || policy.upperLimit != self.policy.upperLimit {
+            permit = DischargePermit()
+        }
         self.policy = policy
         do {
             if shouldStopForcedDischarge { try setDischarging(false) }
@@ -208,13 +252,14 @@ final class BatteryPolicyController {
         guard !stopping else { return }
         do { try applyCurrentPolicy() }
         catch {
+            permit = DischargePermit()
             var failureMessage = "클램쉘/충전 제어 오류: \(error.localizedDescription)"
             // Never leave sleep disabled after a failed control operation.
             // If adapter recovery fails, retain the journal for the next retry.
             do { try setDischarging(false) }
             catch { failureMessage += " · 복구 대기: \(error.localizedDescription)" }
             do { try chargeHold.setHeld(false) }
-            catch { failureMessage += " · 충전 보류 해제 실패: \(error.localizedDescription)" }
+            catch { failureMessage += " · 전원 요청 해제 실패: \(error.localizedDescription)" }
             statusMessage = failureMessage
             throw error
         }
@@ -260,7 +305,7 @@ final class BatteryPolicyController {
             thermalHolding = thermalHold
             // Temperature protection never cuts inflow or acquires a sleep lease.
             try setDischarging(policy.requestsAdapterCut(level: state.level))
-            if thermalHold {
+            if thermalHold && !statusMessage.contains("어댑터 차단 확인") {
                 statusMessage = "온도 보호 · 충전 보류 요청됨 · 2°C 하강 후 온도 보류 해제"
                     + (hold ? " · 충전 반복 방지도 보류 중" : "")
                 return
@@ -281,19 +326,35 @@ final class BatteryPolicyController {
     }
 
     private func setDischarging(_ enabled: Bool) throws {
-        let closed = ClamshellSleepLease.rootBool("AppleClamshellState") ?? true
-        let allowed = policy.allowsDischarge(requested: enabled, lidClosed: closed)
-        if allowed && closed { try sleepLease.acquire() }
+        let lid = ClamshellSleepLease.rootBool("AppleClamshellState")
+        let closed = lid != false
+        let allowed = enabled && (policy.calibrationMode
+            ? policy.allowsDischarge(requested: true, lidClosed: lid)
+            : permit.allows(policy, lidClosed: lid))
+        // Arm before cutting inflow. Waiting for the lid notification alone can lose
+        // the race with sleep when the lid closes during an existing discharge.
+        let protect = allowed && policy.clamshellDischarge == true &&
+            (policy.calibrationMode ? closed : permit.externalDisplay)
+        if protect {
+            try displayHold.setHeld(true)
+            try sleepLease.acquire()
+        }
         if SMCController.usesGoldenGateRange {
             try SMCController.setTahoeDischarging(enabled: allowed)
         } else {
             try SMCController.setForceDischarging(enabled: allowed)
         }
-        // Release only after restoring adapter access, or once the lid is open.
-        if !allowed || !closed { try sleepLease.release() }
-        statusMessage = allowed && SMCController.usesGoldenGateRange
-            ? (closed ? "클램쉘 강제 방전 중 · 어댑터 차단 확인 · 잠자기 일시 제한" : "강제 방전 중 · 어댑터 차단 확인")
-            : "연결됨"
+        if !protect {
+            try sleepLease.release()
+            try displayHold.setHeld(false)
+        }
+        if allowed && SMCController.usesGoldenGateRange {
+            statusMessage = protect ? "어댑터 차단 확인 · 외장 화면 잠자기 방지 중" : "강제 방전 중 · 어댑터 차단 확인"
+        } else if enabled && closed && !allowed {
+            statusMessage = "클램쉘 방전 대기 · 어댑터 전원 유지"
+        } else {
+            statusMessage = "연결됨"
+        }
     }
 
     private func persistPolicy() throws {

@@ -31,8 +31,20 @@ import Foundation
             precondition(policy.allowsDischarge(requested: true, lidClosed: false))
             precondition(!policy.allowsDischarge(requested: true, lidClosed: true))
             precondition(!policy.allowsDischarge(requested: true, lidClosed: nil))
+            var permit = DischargePermit()
+            let now = ContinuousClock.now
+            permit.renew(active: true, externalDisplay: true, now: now)
+            precondition(!permit.allows(policy, lidClosed: true, now: now))
             policy.clamshellDischarge = true
             precondition(policy.allowsDischarge(requested: true, lidClosed: true))
+            precondition(!permit.allows(policy, lidClosed: nil, now: now))
+            precondition(permit.allows(policy, lidClosed: true, now: now.advanced(by: .seconds(14))))
+            precondition(!permit.allows(policy, lidClosed: true, now: now.advanced(by: .seconds(15))))
+            permit.renew(active: true, externalDisplay: false, now: now)
+            precondition(!permit.allows(policy, lidClosed: true, now: now))
+            precondition(permit.allows(policy, lidClosed: false, now: now))
+            permit.renew(active: false, externalDisplay: true, now: now)
+            precondition(!permit.allows(policy, lidClosed: false, now: now))
             precondition(!policy.allowsDischarge(requested: false, lidClosed: true))
         }
         try test("lease restores original setting and is idempotent") {

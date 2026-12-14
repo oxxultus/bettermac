@@ -3,6 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build/checks .build/swift-module-cache
 xcrun swiftc -module-cache-path .build/swift-module-cache \
+  BetterMac/DisplayModes.swift Tests/DisplayModesTests.swift -o .build/checks/display-tests
+.build/checks/display-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
   BetterMac/MenuBarConfiguration.swift BetterMac/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
   -o .build/checks/menu-bar-tests
 .build/checks/menu-bar-tests

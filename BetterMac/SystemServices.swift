@@ -9,13 +9,6 @@ import IOKit.pwr_mgt
 import ServiceManagement
 import SystemConfiguration
 
-struct DisplayModeOption: Identifiable, Hashable {
-    var id: String { "\(modeID)-\(title)" }
-    let modeID: Int32
-    let title: String
-    let isHiDPI: Bool
-}
-
 struct AudioDeviceOption: Identifiable, Hashable {
     let id: AudioDeviceID
     let name: String
@@ -39,9 +32,10 @@ struct DisplaySnapshot: Identifiable {
     var resolution = "—"
     var refreshRate = 0
     var displayID: CGDirectDisplayID = 0
-    var modeID: Int32 = 0
-    var modes: [DisplayModeOption] = []
-    var refreshRates: [Int] = []
+    var identity: DisplayIdentity?
+    var catalog: DisplayModeCatalog?
+    var isMirrored = false
+    var allowsVirtual = false
     var brightness: Double?
     var brightnessMethod = "소프트웨어 디밍"
     var hdrCapable = false
@@ -302,100 +296,26 @@ enum SystemServices {
         return nil
     }
 
-    static func displays() -> [DisplaySnapshot] {
-        NSScreen.screens.compactMap(displaySnapshot)
-    }
-
-    static func display(displayID requestedID: CGDirectDisplayID? = nil) -> DisplaySnapshot {
-        let screen = requestedID.flatMap { requested in
-            NSScreen.screens.first {
-                ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == requested
-            }
-        } ?? NSScreen.main ?? NSScreen.screens.first
-        guard let screen else { return DisplaySnapshot() }
-
-        return displaySnapshot(screen) ?? DisplaySnapshot()
-    }
-
-    private static func displaySnapshot(_ screen: NSScreen) -> DisplaySnapshot? {
-        guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
-              let mode = CGDisplayCopyDisplayMode(CGDirectDisplayID(number.uint32Value)) else { return nil }
-
-        let displayID = CGDirectDisplayID(number.uint32Value)
-        let allModes = (CGDisplayCopyAllDisplayModes(
-            displayID,
-            [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
-        ) as? [CGDisplayMode] ?? [])
-        let currentRate = mode.refreshRate
-        let currentHiDPI = mode.pixelWidth > mode.width || mode.pixelHeight > mode.height
-        let brightness = DisplayBrightnessController.valueAndMethod(for: displayID)
-        let options = allModes
-            .sorted {
-                abs($0.refreshRate - currentRate) < abs($1.refreshRate - currentRate)
-            }
-            .map { mode in
-                let hiDPI = mode.pixelWidth > mode.width || mode.pixelHeight > mode.height
-                let scale = hiDPI ? " · HiDPI \(String(format: "%.1f×", Double(mode.pixelWidth) / Double(mode.width)))" : ""
-                return DisplayModeOption(
-                    modeID: mode.ioDisplayModeID,
-                    title: "\(mode.width) × \(mode.height)\(scale)",
-                    isHiDPI: hiDPI
-                )
-            }
-            .reduce(into: [DisplayModeOption]()) { result, option in
-                if !result.contains(where: { $0.title == option.title }) { result.append(option) }
-            }
-
-        return DisplaySnapshot(
-            name: screen.localizedName,
-            resolution: "\(mode.pixelWidth) × \(mode.pixelHeight)",
-            refreshRate: Int(mode.refreshRate.rounded()),
-            displayID: displayID,
-            modeID: mode.ioDisplayModeID,
-            modes: options,
-            refreshRates: Array(Set(allModes.compactMap { candidate in
-                let candidateHiDPI = candidate.pixelWidth > candidate.width || candidate.pixelHeight > candidate.height
-                guard candidate.width == mode.width, candidate.height == mode.height,
-                      candidateHiDPI == currentHiDPI, candidate.refreshRate > 0 else { return nil }
-                return Int(candidate.refreshRate.rounded())
-            })).sorted(),
-            brightness: brightness.0,
-            brightnessMethod: brightness.1,
-            hdrCapable: screen.maximumPotentialExtendedDynamicRangeColorComponentValue > 1
-        )
-    }
-
-    static func setDisplayMode(displayID: CGDirectDisplayID, modeID: Int32) throws {
-        let modes = CGDisplayCopyAllDisplayModes(
-            displayID,
-            [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
-        ) as? [CGDisplayMode] ?? []
-        guard let mode = modes.first(where: { $0.ioDisplayModeID == modeID }) else {
-            throw ServiceError("선택한 해상도를 찾을 수 없습니다.")
-        }
-        guard CGDisplaySetDisplayMode(displayID, mode, nil) == .success else {
-            throw ServiceError("해상도를 변경하지 못했습니다.")
-        }
-    }
-
-    static func setDisplayRefreshRate(displayID: CGDirectDisplayID, refreshRate: Int) throws {
-        guard let current = CGDisplayCopyDisplayMode(displayID) else {
-            throw ServiceError("현재 디스플레이 모드를 확인하지 못했습니다.")
-        }
-        let modes = CGDisplayCopyAllDisplayModes(
-            displayID,
-            [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
-        ) as? [CGDisplayMode] ?? []
-        let currentHiDPI = current.pixelWidth > current.width || current.pixelHeight > current.height
-        guard let target = modes.first(where: {
-            $0.width == current.width && $0.height == current.height &&
-            ($0.pixelWidth > $0.width || $0.pixelHeight > $0.height) == currentHiDPI &&
-            Int($0.refreshRate.rounded()) == refreshRate
-        }) else {
-            throw ServiceError("현재 해상도에서 \(refreshRate)Hz를 지원하지 않습니다.")
-        }
-        guard CGDisplaySetDisplayMode(displayID, target, nil) == .success else {
-            throw ServiceError("주사율을 변경하지 못했습니다.")
+    static func displays(excluding virtualID: CGDirectDisplayID? = nil) -> [DisplaySnapshot] {
+        NSScreen.screens.compactMap { screen in
+            guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
+                  number.uint32Value != virtualID,
+                  let mode = DisplayModes.current(number.uint32Value) else { return nil }
+            let id = number.uint32Value
+            let brightness = DisplayBrightnessController.valueAndMethod(for: id)
+            let catalog = DisplayModeCatalog(current: mode, available: DisplayModes.available(id).map(DisplayModeOption.init))
+            return DisplaySnapshot(
+                name: screen.localizedName,
+                resolution: mode.pixels.title,
+                refreshRate: Int((Double(mode.milliHz) / 1000).rounded()),
+                displayID: id,
+                identity: DisplayIdentity(id),
+                catalog: catalog,
+                isMirrored: CGDisplayIsInMirrorSet(id) != 0,
+                allowsVirtual: CGDisplayIsBuiltin(id) == 0 && CGDisplayRotation(id) == 0 && BMCVirtualScreen.isAvailable(),
+                brightness: brightness.0, brightnessMethod: brightness.1,
+                hdrCapable: screen.maximumPotentialExtendedDynamicRangeColorComponentValue > 1
+            )
         }
     }
 

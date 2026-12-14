@@ -140,7 +140,6 @@ final class AppModel: ObservableObject {
             scheduleBatteryPolicyApply()
         }
     }
-    @Published var showHiDPIOnly = false
     var displayFeatureEnabled: Bool { isFeatureEnabled(.display) }
     @Published var brightness = 68.0
     @Published var volume = 42.0
@@ -174,8 +173,9 @@ final class AppModel: ObservableObject {
     @Published var displayName = "디스플레이 확인 중"
     @Published var displayID: CGDirectDisplayID = 0
     @Published var displays: [DisplaySnapshot] = []
-    @Published var displayModeID: Int32 = 0
-    @Published var displayModes: [DisplayModeOption] = []
+    @Published var displayPreview: DisplayPreview?
+    var virtualScreen: BMCVirtualScreen?
+    var displayPreviewTask: Task<Void, Never>?
     @Published var hdrCapable = false
     @Published var networkName = "네트워크 확인 중"
     @Published var ipAddress = "—"
@@ -295,10 +295,6 @@ final class AppModel: ObservableObject {
         return "\(preventSleepUntil.formatted(date: .omitted, time: .shortened))까지"
     }
 
-    var visibleDisplayModes: [DisplayModeOption] {
-        showHiDPIOnly ? displayModes.filter(\.isHiDPI) : displayModes
-    }
-
     init() {
         if let data = UserDefaults.standard.data(forKey: "SpeedTestHistory"),
            let history = try? JSONDecoder().decode([SpeedTestSample].self, from: data) {
@@ -320,7 +316,7 @@ final class AppModel: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in self?.refresh(refreshDisplays: true) }
+            Task { @MainActor in self?.displayConfigurationChanged() }
         }
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
@@ -355,29 +351,7 @@ final class AppModel: ObservableObject {
             }
         }
 
-        if refreshDisplays {
-            let refreshedDisplays = SystemServices.displays()
-            displays = refreshedDisplays.map { refreshed in
-                guard let previous = displays.first(where: { $0.displayID == refreshed.displayID }) else { return refreshed }
-                var merged = refreshed
-                merged.modes.append(contentsOf: previous.modes.filter { previousMode in
-                    !refreshed.modes.contains(where: { $0.title == previousMode.title })
-                })
-                return merged
-            }
-            if !displays.contains(where: { $0.displayID == displayID }) {
-                displayID = displays.first(where: { CGDisplayIsMain($0.displayID) != 0 })?.displayID ?? displays.first?.displayID ?? 0
-            }
-            let display = SystemServices.display(displayID: displayID)
-            displayName = display.name
-            resolution = display.resolution
-            refreshRate = display.refreshRate
-            displayID = display.displayID
-            displayModeID = display.modeID
-            displayModes = display.modes
-            hdrCapable = display.hdrCapable
-            if let displayBrightness = display.brightness { brightness = displayBrightness }
-        }
+        if refreshDisplays { reloadDisplays() }
 
         if !periodic || selectedFeature == .overview || selectedFeature == .audio
             || (menuBarPresented && visibleMenuBarItems.contains(.volume)) {
@@ -935,29 +909,6 @@ final class AppModel: ObservableObject {
         refresh()
     }
 
-    func setDisplayMode(_ modeID: Int32) {
-        displayModeID = modeID
-        perform { try SystemServices.setDisplayMode(displayID: displayID, modeID: modeID) }
-        scheduleDisplayRefresh()
-    }
-
-    func setDisplayMode(displayID: CGDirectDisplayID, modeID: Int32) {
-        perform { try SystemServices.setDisplayMode(displayID: displayID, modeID: modeID) }
-        scheduleDisplayRefresh()
-    }
-
-    func setDisplayRefreshRate(displayID: CGDirectDisplayID, refreshRate: Int) {
-        perform { try SystemServices.setDisplayRefreshRate(displayID: displayID, refreshRate: refreshRate) }
-        scheduleDisplayRefresh()
-    }
-
-    private func scheduleDisplayRefresh() {
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(700))
-            self?.refresh(refreshDisplays: true)
-        }
-    }
-
     func setDisplayBrightness(displayID: CGDirectDisplayID, percent: Double) {
         if displayID == self.displayID { brightness = percent }
         do {
@@ -973,13 +924,12 @@ final class AppModel: ObservableObject {
     }
 
     func selectDisplay(_ id: CGDirectDisplayID) {
-        displayID = id
-        let display = SystemServices.display(displayID: id)
+        let display = displays.first { $0.id == id }
+            ?? displays.first { CGDisplayIsMain($0.id) != 0 } ?? displays.first ?? DisplaySnapshot()
+        displayID = display.displayID
         displayName = display.name
         resolution = display.resolution
         refreshRate = display.refreshRate
-        displayModeID = display.modeID
-        displayModes = display.modes
         hdrCapable = display.hdrCapable
         if let displayBrightness = display.brightness { brightness = displayBrightness }
     }
@@ -1012,7 +962,9 @@ final class AppModel: ObservableObject {
         UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
         if !enabled {
             switch feature {
-            case .display: SystemServices.restoreSoftwareDisplayDimming()
+            case .display:
+                restoreDisplay()
+                SystemServices.restoreSoftwareDisplayDimming()
             case .caffeine: stopPreventSleep()
             default: break
             }

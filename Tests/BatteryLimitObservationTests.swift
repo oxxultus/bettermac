@@ -82,6 +82,12 @@ import Foundation
         sample(650, level: 100)
         sample(655, level: 100)
         precondition(observation.state == .aboveLimit)
-        print("Battery observation: 5 grouped scenarios passed")
+        func power(_ charge: Bool, _ current: Int, confirmed: Bool = false) -> BatteryPowerState {
+            BatteryPowerState(source: "전원 어댑터", charging: charge, current: current, adapterCutConfirmed: confirmed)
+        }
+        precondition(power(true, 1200) == .charging && power(false, 0) == .adapter)
+        precondition(power(false, -1200) == .battery && power(false, -1200, confirmed: true) == .automatic)
+        precondition(power(false, 0, confirmed: true) == .adapter)
+        print("Battery observation and source attribution: 6 grouped scenarios passed")
     }
 }

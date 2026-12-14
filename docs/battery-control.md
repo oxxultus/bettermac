@@ -1,5 +1,13 @@
 # Battery control investigation — 2026-09-18
 
+## 0.3.5 — clamshell priority and status colors, 2026-12-14
+
+The requested settings on this Mac are 65% upper, 60% resume, automatic discharge on and clamshell display protection on. While macOS still reported gauging at 100%, the app kept that opt-in and the helper received autoDischarge=false and clamshellDischarge=false. External power remained available. Both checked builds used the installed revision 6 battery helper. No fan service changes were needed.
+
+With the lid open after gauging, the helper can cut adapter inflow above 65%. Clamshell display protection blocks that cut when the lid is closed or unreadable. macOS may discharge the battery while the adapter stays connected, but the app cannot guarantee that rate or a descent to 65% with the lid closed. At 65% neither path requests adapter cutoff. Charging hold remains independent. Tests cover both lid states and the 66% to 65% boundary. A physical lid transition during discharge, post-gauging descent and return to adapter operation at 65% remain unverified.
+
+The overview and menu card share one source classification. A charging sample is green, adapter use orange, confirmed adapter cutoff with negative current purple, other battery use blue. A negative current by itself is insufficient to show a forced discharge.
+
 ## 0.3.4 — macOS gauging and adapter recovery, 2026-12-14
 
 On an M4 Pro running macOS 27.2.1, the app and helper retained 65% upper, 60% lower, sailing enabled and both discharge flags off across earlier upgrades. After 21.2 days since the previous full charge, powerd requested a full charge for gauging. PowerUIAgent reported ChargingUpForGauging, MCL target 65%, effective target 100%, override disallowed. A live ChargeInhibit assertion coexisted with +1187 mA at 100%. Later the battery was full with zero current while the system still reported gauging. [Apple documents occasional full charges](https://support.apple.com/102338).

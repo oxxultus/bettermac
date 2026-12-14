@@ -90,6 +90,14 @@ import Foundation
             precondition(policy.requestsAdapterCut(level: 75))
             precondition(!policy.requestsAdapterCut(level: 70))
             precondition(!policy.requestsAdapterCut(level: 65))
+            policy.upperLimit = 65
+            policy.lowerLimit = 60
+            policy.sailingMode = true
+            for closed in [true, false] {
+                precondition(policy.allowsDischarge(requested: policy.requestsAdapterCut(level: 66), lidClosed: closed) == !closed)
+                precondition(!policy.allowsDischarge(requested: policy.requestsAdapterCut(level: 65), lidClosed: closed))
+                precondition(policy.sailingHold(level: 65, wasHolding: false))
+            }
             policy.enabled = false
             precondition(!policy.requestsAdapterCut(level: 75))
         }

@@ -492,9 +492,9 @@ private struct BatteryView: View {
                         HStack(spacing: 12) {
                             Label {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("클램쉘에서 어댑터 사용")
+                                    Text("클램쉘 외장 화면 보호")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("덮개를 닫으면 자동 방전을 멈추고 어댑터 전원을 복구합니다. 덮개를 다시 열면 상한 초과분만 방전합니다.")
+                                    Text("덮개를 닫으면 어댑터 전원을 유지합니다. 상한을 넘으면 macOS에 방전을 맡기고, \(Int(model.chargeLimit))%에서 충전 보류를 요청합니다.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -504,7 +504,7 @@ private struct BatteryView: View {
                                     .foregroundStyle(.purple)
                             }
                             Spacer(minLength: 24)
-                            Toggle("클램쉘에서 어댑터 사용", isOn: Binding(
+                            Toggle("클램쉘 외장 화면 보호", isOn: Binding(
                                 get: { !model.clamshellDischarge },
                                 set: { model.clamshellDischarge = !$0 }
                             ))
@@ -921,15 +921,15 @@ private struct BatteryOverview: View {
                 BatteryStatusGauge(
                     level: model.batteryLevel,
                     status: powerStatus,
-                    color: model.isBatteryCharging ? .green : powerStatus == "자동 방전 중" ? .purple : powerStatus == "어댑터 사용" ? .orange : .blue
+                    color: model.batteryPowerState.color
                 )
                 .id(powerStatus)
 
                 VStack(alignment: .leading, spacing: 5) {
-                    BatteryStatusLegend(color: .green, title: "충전 중", active: powerStatus == "충전 중")
-                    BatteryStatusLegend(color: .orange, title: "어댑터 사용", active: powerStatus == "어댑터 사용")
-                    BatteryStatusLegend(color: .purple, title: "자동 방전", active: powerStatus == "자동 방전 중")
-                    BatteryStatusLegend(color: .blue, title: "배터리 사용", active: powerStatus == "배터리 사용")
+                    BatteryStatusLegend(color: BatteryPowerState.charging.color, title: "충전 중", active: model.batteryPowerState == .charging)
+                    BatteryStatusLegend(color: BatteryPowerState.adapter.color, title: "어댑터 사용", active: model.batteryPowerState == .adapter)
+                    BatteryStatusLegend(color: BatteryPowerState.automatic.color, title: "자동 방전", active: model.batteryPowerState == .automatic)
+                    BatteryStatusLegend(color: BatteryPowerState.battery.color, title: "배터리 사용", active: model.batteryPowerState == .battery)
                 }
                 .frame(width: 98, alignment: .leading)
             }
@@ -948,7 +948,7 @@ private struct BatteryOverview: View {
                 .foregroundStyle(powerStatus == "자동 방전 중" ? Color.purple : Color.primary)
                 .contentTransition(.numericText())
                 .accessibilityElement(children: .combine)
-                if let message = model.batteryLimitObservation.message {
+                if model.batteryPowerState != .automatic, let message = model.batteryLimitObservation.message {
                     Text(message)
                         .font(.caption)
                         .foregroundStyle(model.batteryLimitObservation.state == .delayed || model.batteryLimitObservation.state == .aboveLimit
@@ -958,7 +958,7 @@ private struct BatteryOverview: View {
                 if model.autoDischarge && model.batteryLimitObservation.state == .systemGauging {
                     Text(model.clamshellDischarge
                          ? "보정이 끝나면 상한을 초과한 만큼 자동 방전합니다."
-                         : "보정이 끝나면 덮개가 열려 있을 때만 상한까지 자동 방전합니다.")
+                         : "보정 후 덮개를 열면 상한까지 자동 방전합니다. 덮개를 닫으면 외장 화면을 위해 어댑터 연결을 유지합니다.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 if model.batteryLimitObservation.state == .delayed {

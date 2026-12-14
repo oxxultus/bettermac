@@ -44,8 +44,10 @@ private struct FeatureStatusIcon: View {
     }
 
     private var statusDescription: String {
-        zip(["볼트", "터빈 수동 제어", "프리즘", "졸피뎀"], states)
+        let summary = zip(["볼트", "터빈 수동 제어", "프리즘", "졸피뎀"], states)
             .map { "\($0.0) \($0.1 ? "켜짐" : "꺼짐")" }.joined(separator: ", ")
+        guard states[0], model.batteryPowerState != .unknown else { return summary }
+        return "배터리 \(model.batteryLevel)% · \(model.batteryPowerStatus), " + summary
     }
 
     private static let icons = (0..<16).map { mask in

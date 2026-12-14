@@ -1,5 +1,20 @@
 import Foundation
 
+enum BatteryPowerState: String {
+    case charging = "충전 중"
+    case adapter = "어댑터 사용"
+    case automatic = "자동 방전 중"
+    case battery = "배터리 사용"
+    case unknown = "상태 확인 중"
+
+    init(source: String, charging: Bool, current: Int, adapterCutConfirmed: Bool) {
+        if source == "알 수 없음" || source == "확인 중" { self = .unknown }
+        else if charging { self = .charging }
+        else if current < -100 { self = adapterCutConfirmed ? .automatic : .battery }
+        else { self = source == "전원 어댑터" ? .adapter : .battery }
+    }
+}
+
 // The user preference survives a temporary pause in the helper policy.
 enum BatteryGauging: Equatable {
     case unknown, inactive, active(Int)

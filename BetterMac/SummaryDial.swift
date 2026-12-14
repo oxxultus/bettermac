@@ -89,6 +89,7 @@ struct SummaryDial: View {
     let symbol: String
     let color: Color
     var diameter: CGFloat = 88
+    var valueColor: Color? = nil
     let commit: (Double) -> Void
     @State private var draft = 0.0
     @State private var editing = false
@@ -121,9 +122,11 @@ struct SummaryDial: View {
                 .offset(x: diameter / 2 * cos(angle), y: diameter / 2 * sin(angle))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text("\(Int(shown.rounded()))").font(.system(size: diameter * 0.275, weight: .semibold, design: .rounded))
-                Text("%").font(.system(size: diameter * 0.14, weight: .medium, design: .rounded)).foregroundStyle(.secondary)
+                Text("%").font(.system(size: diameter * 0.14, weight: .medium, design: .rounded))
+                    .foregroundStyle(valueColor ?? .secondary)
             }
             .monospacedDigit()
+            .foregroundStyle(valueColor ?? .primary)
             .offset(y: -1)
             Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(color).offset(y: diameter * 0.38)
@@ -381,7 +384,13 @@ struct SummaryDeviceCard: View {
 struct SummaryBatteryCard: View {
     @ObservedObject var model: AppModel
     let compact: Bool
-    private var color: Color { model.batteryLevel < 20 && !model.isBatteryCharging ? .orange : .green }
+    @Environment(\.colorScheme) private var colorScheme
+    private var color: Color { model.batteryPowerState.color }
+    private var valueColor: Color {
+        // Darken system colors only for text on white cards.
+        guard colorScheme == .light, let ink = NSColor(color).blended(withFraction: 0.22, of: .black) else { return color }
+        return Color(nsColor: ink)
+    }
     private var hasReading: Bool { model.batteryState != "알 수 없음" && model.batteryState != "확인 중" }
 
     var body: some View {
@@ -412,7 +421,7 @@ struct SummaryBatteryCard: View {
                 VStack(spacing: 0) {
                     SummaryDial(value: model.chargeLimit, range: (model.allowChargeLimitsBelow80 ? 30.0 : 80.0)...100,
                                 step: 5, title: "충전 상한", symbol: "bolt.fill", color: color,
-                                diameter: compact ? 74 : 92) { model.chargeLimit = $0 }
+                                diameter: compact ? 74 : 92, valueColor: valueColor) { model.chargeLimit = $0 }
                         .disabled(model.batteryFeatureTransitioning || model.batteryHelperUpdateInProgress || model.batteryHelperUpdateAvailable)
                     Text("충전 상한").font(.caption.weight(.medium)).foregroundStyle(.secondary)
                 }
@@ -426,13 +435,15 @@ struct SummaryBatteryCard: View {
     @ViewBuilder private var readings: some View {
         Text(hasReading ? "\(model.batteryLevel)%" : "—")
             .font(.system(size: compact ? 29 : 37, weight: .semibold, design: .rounded))
+            .foregroundStyle(valueColor)
             .monospacedDigit().accessibilityLabel(hasReading ? "현재 잔량 \(model.batteryLevel)%" : "잔량 확인 중")
         Text(compactStatus).font(compact ? .caption : .callout).foregroundStyle(.secondary)
+            .accessibilityLabel(model.batteryPowerStatus + " · " + observation)
             .help(model.batteryLimitObservation.message ?? model.batteryPowerStatus)
     }
 
     private var compactStatus: String {
-        if model.batteryPowerStatus == "자동 방전 중" { return model.batteryPowerStatus }
+        if model.batteryPowerState == .automatic { return model.batteryPowerStatus }
         if compact {
             switch model.batteryLimitObservation.state {
             case .systemGauging: return "보정 중"
@@ -463,7 +474,7 @@ struct SummaryBatteryCard: View {
 
     private var observation: String {
         if model.batteryHelperUpdateAvailable { return "헬퍼 업데이트 필요" }
-        if model.batteryPowerStatus == "자동 방전 중" { return "목표 \(Int(model.chargeLimit))%에서 어댑터 복구" }
+        if model.batteryPowerState == .automatic { return "목표 \(Int(model.chargeLimit))%에서 어댑터 복구" }
         switch model.batteryLimitObservation.state {
         case .systemGauging: return model.autoDischarge ? "macOS 잔량 보정 중 · 자동 방전 대기" : "macOS 잔량 보정 중 · 임시 목표 100%"
         case .aboveLimit: return "상한 초과 · 현재 충전 중지"

@@ -82,6 +82,18 @@ struct AppNotification: Identifiable, Equatable {
     var isRead = false
 }
 
+extension BatteryPowerState {
+    var color: Color {
+        switch self {
+        case .charging: .green
+        case .adapter: .orange
+        case .automatic: .purple
+        case .battery: .blue
+        case .unknown: .secondary
+        }
+    }
+}
+
 @MainActor
 final class AppModel: ObservableObject {
     @Published var selectedFeature: Feature = .overview
@@ -154,16 +166,12 @@ final class AppModel: ObservableObject {
     @Published var resolution = "2560 × 1440"
 
     @Published var batteryLevel = 0
-    var batteryPowerStatus: String {
-        if batteryState == "알 수 없음" { return "상태 확인 중" }
-        if isBatteryCharging { return "충전 중" }
-        if batteryCurrentMilliAmps < -100 {
-            if batteryHelperResponsive, !batteryHelperUpdateAvailable,
-               batteryHelperDiagnostic.contains("어댑터 차단 확인") { return "자동 방전 중" }
-            return "배터리 사용"
-        }
-        return batteryState == "전원 어댑터" ? "어댑터 사용" : "배터리 사용"
+    var batteryPowerState: BatteryPowerState {
+        BatteryPowerState(source: batteryState, charging: isBatteryCharging, current: batteryCurrentMilliAmps,
+                          adapterCutConfirmed: batteryHelperResponsive && !batteryHelperUpdateAvailable
+                            && batteryHelperDiagnostic.contains("어댑터 차단 확인"))
     }
+    var batteryPowerStatus: String { batteryPowerState.rawValue }
     @Published var batteryState = "확인 중"
     @Published var cycleCount: Int?
     @Published var batteryHealth: Int?

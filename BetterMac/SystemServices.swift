@@ -217,8 +217,7 @@ enum SystemServices {
             let properties = registryProperties(service: service)
             result.externalConnected = properties["ExternalConnected"] as? Bool
             result.fullyCharged = properties["FullyCharged"] as? Bool == true
-            // Inflow control can change ExternalConnected while the plug remains attached.
-            result.adapterPresent = (properties["AppleRawExternalConnected"] as? Bool) ?? (result.externalConnected == true)
+            result.adapterPresent = DischargeCycle.adapterPresent(in: properties)
             result.hasChargingTelemetry = properties["IsCharging"] is Bool
                 && (properties["InstantAmperage"] is NSNumber || properties["Amperage"] is NSNumber)
             result.isCharging = (properties["IsCharging"] as? Bool) ?? false

@@ -31,7 +31,6 @@ enum BatteryGauging: Equatable {
         if case .active(let value) = self { return value }
         return nil
     }
-
 }
 
 // macOS can retain ChargingUpForGauging after the pack reports a completed charge.
@@ -39,6 +38,17 @@ enum BatteryGauging: Equatable {
 struct DischargeCycle {
     enum Phase: Equatable { case waiting, checking(TimeInterval), returning, completed }
     private(set) var phase: Phase = .waiting
+
+    static func adapterPresent(in properties: [String: Any]) -> Bool {
+        if properties["ExternalConnected"] as? Bool == true || properties["AppleRawExternalConnected"] as? Bool == true {
+            return true
+        }
+        // CHIE can clear both inflow flags. Require a live charger count as well
+        // as a negotiated power profile, since adapter details alone can linger.
+        guard let count = properties["ChargerCount"] as? Int, count > 0,
+              let adapters = properties["AppleRawAdapterDetails"] as? [[String: Any]] else { return false }
+        return adapters.contains { ($0["AdapterVoltage"] as? Int ?? 0) > 0 && ($0["Watts"] as? Int ?? 0) > 0 }
+    }
 
     mutating func request(gauging: BatteryGauging, level: Int, upper: Int, pluggedIn: Bool,
                           valid: Bool, full: Bool, charging: Bool, current: Int, now: TimeInterval) -> Bool {

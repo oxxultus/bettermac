@@ -1,5 +1,9 @@
 # Battery control investigation — 2026-09-18
 
+## 0.3.7 — physical adapter detection, 2026-12-14
+
+On the M4 Pro, the first 0.3.6 discharge at 100% changed both ExternalConnected and AppleRawExternalConnected to false. The app withdrew its permit and the helper released display protection. ChargerCount remained 1 with an AppleRawAdapterDetails entry at 20 V / 55 W. The new app also accepts this combination as physical presence, separately from observed AC use. Neither negative current alone nor cached charger details with a zero count qualify. The helper and policy format are unchanged. Lifting CHIE did not immediately return the observed power source to AC. Check the actual source, current, and screen at the upper threshold.
+
 ## 0.3.6 — return from full and protected clamshell discharge, 2026-12-14
 
 Revision 6 waited for the macOS 27 gauging signal to disappear. On the M4 Pro the signal remained present more than 15 minutes after FullyCharged=true, IsCharging=false, 100% and non-positive current were observed. The manual target remained 65%. A display of 100% by itself is insufficient. With automatic discharge selected, require at least ten seconds of consistent full and stopped readings before starting one descent while this signal persists. Do not restart at the lower sailing threshold. A fresh inactive gauging signal returns to normal policy.

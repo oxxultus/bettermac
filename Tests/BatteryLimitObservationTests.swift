@@ -58,7 +58,15 @@ import Foundation
         precondition(observation.state == .waiting)
         sample(410)
         precondition(observation.state == .observed)
-        // A temporary system override must match this target and clear on unplug or completion.
+        // Inflow inhibition can mask both power-source flags on a plugged-in Mac.
+        var port: [String: Any] = ["ExternalConnected": false, "AppleRawExternalConnected": false,
+                                   "ChargerCount": 1, "AppleRawAdapterDetails": [["AdapterVoltage": 20000, "Watts": 55]]]
+        precondition(DischargeCycle.adapterPresent(in: port))
+        port["ChargerCount"] = 0
+        precondition(!DischargeCycle.adapterPresent(in: port))
+        precondition(!DischargeCycle.adapterPresent(in: ["ChargerCount": 1]))
+        precondition(DischargeCycle.adapterPresent(in: ["ExternalConnected": true]))
+
         var cycle = DischargeCycle()
         func request(_ now: Double, _ level: Int = 100, _ gauging: BatteryGauging = .active(65),
                      plugged: Bool = true, full: Bool = true, charging: Bool = false, current: Int = 0) -> Bool {

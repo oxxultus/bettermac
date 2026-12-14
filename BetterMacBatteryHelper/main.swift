@@ -1,0 +1,68 @@
+import Foundation
+
+final class BatteryHelperService: NSObject, BatteryHelperProtocol, NSXPCListenerDelegate {
+    func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
+        connection.exportedInterface = NSXPCInterface(with: BatteryHelperProtocol.self)
+        connection.exportedObject = self
+        connection.resume()
+        return true
+    }
+
+    func status(reply: @escaping (String, Bool, Int) -> Void) {
+        do {
+            let disabled = try SMCController.chargingDisabled()
+            reply(BatteryPolicyController.shared.runtimeMessage(), disabled, 0)
+        } catch {
+            reply(error.localizedDescription, false, 1)
+        }
+    }
+
+    func currentPolicy(reply: @escaping (Bool, Int, Int, Double, Bool, Bool) -> Void) {
+        let policy = BatteryPolicyController.shared.currentPolicy()
+        reply(policy.enabled, policy.upperLimit, policy.lowerLimit, policy.temperatureLimit, policy.autoDischarge, policy.calibrationMode)
+    }
+
+    func updatePolicy(enabled: Bool, upperLimit: Int, lowerLimit: Int, temperatureLimit: Double, autoDischarge: Bool, calibrationMode: Bool, clamshellDischarge: Bool, sailingMode: Bool, reply: @escaping (Bool, String) -> Void) {
+        do {
+            try BatteryPolicyController.shared.update(BatteryPolicy(
+                enabled: enabled,
+                upperLimit: upperLimit,
+                lowerLimit: lowerLimit,
+                temperatureLimit: temperatureLimit,
+                autoDischarge: autoDischarge,
+                calibrationMode: calibrationMode,
+                clamshellDischarge: clamshellDischarge,
+                sailingMode: sailingMode
+            ))
+            reply(true, "정책 적용됨")
+        } catch {
+            reply(false, error.localizedDescription)
+        }
+    }
+
+    func restoreCharging(reply: @escaping (Bool, String) -> Void) {
+        do {
+            try BatteryPolicyController.shared.restore()
+            reply(true, "충전 복구됨")
+        } catch {
+            reply(false, error.localizedDescription)
+        }
+    }
+
+}
+
+let listener = NSXPCListener(machServiceName: batteryHelperMachService)
+HelperTrust.restrictClients(of: listener)
+let service = BatteryHelperService()
+BatteryPolicyController.shared.start()
+signal(SIGTERM, SIG_IGN)
+let termination = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .global(qos: .userInitiated))
+termination.setEventHandler {
+    listener.invalidate()
+    do { try BatteryPolicyController.shared.prepareToStop(); exit(0) }
+    catch { NSLog("Battery helper shutdown recovery: %@", error.localizedDescription); exit(1) }
+}
+termination.resume()
+listener.delegate = service
+listener.resume()
+RunLoop.current.run()

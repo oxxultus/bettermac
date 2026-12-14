@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1="0" x2=".94" y1=".45" y2="0">
+      <stop stop-color="#fff"/><stop offset=".39" stop-color="#f9fcff"/><stop offset=".73" stop-color="#d6edff"/><stop offset="1" stop-color="#8bbdff"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".7" y1="0" x2=".86" y2=".88">
+      <stop stop-color="#e0faff"/><stop offset=".47" stop-color="#80d5ff"/><stop offset="1" stop-color="#277dff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".93" y1=".91" x2=".63" y2=".19">
+      <stop stop-color="#05339a"/><stop offset=".46" stop-color="#1467f2"/><stop offset=".8" stop-color="#41b4ff"/><stop offset="1" stop-color="#cfecff"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".2" y2="1">
+      <stop stop-color="#fbffff"/><stop offset=".22" stop-color="#69e5ff"/><stop offset=".58" stop-color="#419dff"/><stop offset="1" stop-color="#446aff"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".95" y1="1" x2=".4" y2=".5">
+      <stop stop-color="#0b55d6"/><stop offset=".42" stop-color="#669dff"/><stop offset=".78" stop-color="#b0dfff"/><stop offset="1" stop-color="#e5fcff"/>
+    </linearGradient>
+    <linearGradient id="haze">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".97"/><stop offset=".48" stop-color="#fff" stop-opacity=".45"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v820H0z"/>
+  <path fill="url(#rim)" d="M310 820C930 760 650 0 1380 -50H1600V820Z"/>
+  <path fill="url(#blue)" d="M290 820C995 738 604 156 1600 60V820Z"/>
+  <path fill="url(#light)" d="M152 820C1137 723 607 371 1600 272V820Z"/>
+  <path fill="url(#blue)" d="M385 820C1078 770 889 454 1600 362V820Z"/>
+  <path fill="url(#ice)" d="M564 820C1066 742 1169 490 1600 597V820Z"/>
+  <path fill="url(#blue)" d="M856 820C1300 648 1506 607 1650 744V820Z"/>
+  <path fill="url(#haze)" d="M0 0h1600v820H0z"/>
+</svg>

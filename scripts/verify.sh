@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .build/checks .build/swift-module-cache
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  BetterMac/MenuBarConfiguration.swift BetterMac/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
+  -o .build/checks/menu-bar-tests
+.build/checks/menu-bar-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  BetterMac/BatteryLimitObservation.swift Tests/BatteryLimitObservationTests.swift \
+  -o .build/checks/battery-observation-tests
+.build/checks/battery-observation-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  BetterMacBatteryHelper/BatteryPolicy.swift BetterMacBatteryHelper/SMCController.swift \
+  Tests/ClamshellPolicyTests.swift -o .build/checks/battery-tests
+.build/checks/battery-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  Shared/FanHelperProtocol.swift BetterMacFanHelper/FanSMCValue.swift Tests/FanControlWaitTests.swift \
+  -o .build/checks/fan-tests
+.build/checks/fan-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  Shared/FanHelperProtocol.swift BetterMacFanHelper/FanHelperService.swift Tests/FanHelperServiceTests.swift \
+  -o .build/checks/fan-service-tests
+.build/checks/fan-service-tests
+bash Tests/HelperMaintenanceTests.sh
+for configuration in Debug Release; do
+  xcodebuild -project BetterMac.xcodeproj -scheme BetterMac \
+    -configuration "$configuration" -destination 'platform=macOS,arch=arm64' \
+    -derivedDataPath .build build -quiet
+  bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
+  diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
+  codesign --verify --deep --strict "${bundle%/Contents}"
+done
+if [[ "$(git rev-parse --show-toplevel 2>/dev/null || true)" == "$PWD" ]]; then
+  git diff --check
+  git diff --cached --check
+fi

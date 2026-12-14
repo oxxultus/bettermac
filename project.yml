@@ -1,0 +1,98 @@
+name: BetterMac
+options:
+  minimumXcodeGenVersion: 2.38.0
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+targets:
+  BetterMacFanHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: BetterMacFanHelper
+      - path: Shared/FanHelperProtocol.swift
+      - path: Shared/HelperTrust.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.fan-helper
+        PRODUCT_NAME: BetterMacFanHelper
+        CURRENT_PROJECT_VERSION: 13
+        GENERATE_INFOPLIST_FILE: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+        SWIFT_OBJC_BRIDGING_HEADER: BetterMacFanHelper/BetterMacFanHelper-Bridging-Header.h
+  BetterMacBatteryHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: BetterMacBatteryHelper
+      - path: Shared/BatteryHelperProtocol.swift
+      - path: Shared/HelperTrust.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.battery-helper
+        PRODUCT_NAME: BetterMacBatteryHelper
+        CURRENT_PROJECT_VERSION: 6
+        GENERATE_INFOPLIST_FILE: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+  BetterMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: BetterMac
+        excludes:
+          - Info.plist
+          - maintain-helper.sh
+      - path: BetterMac/maintain-helper.sh
+        buildPhase: resources
+      - path: Shared
+    dependencies:
+      - target: BetterMacBatteryHelper
+      - target: BetterMacFanHelper
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.app
+        PRODUCT_NAME: BetterMac
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        COMBINE_HIDPI_IMAGES: YES
+        MARKETING_VERSION: 0.3.1
+        CURRENT_PROJECT_VERSION: 8
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: BetterMac/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h
+    postBuildScripts:
+      - name: Record Build Info
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BetterMacBuild.txt"
+        script: |
+          /bin/bash "$SRCROOT/scripts/build-info.sh" > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/BetterMacBuild.txt"
+      - name: Embed Battery Helper
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          HELPER_DIR="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices"
+          RESOURCE_DIR="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$HELPER_DIR" "$RESOURCE_DIR"
+          cp "$BUILT_PRODUCTS_DIR/BetterMacBatteryHelper" "$HELPER_DIR/BetterMacBatteryHelper"
+          cp "$SRCROOT/BetterMacBatteryHelper/com.bettermac.battery-helper-v5.plist" "$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist"
+          chmod 755 "$HELPER_DIR/BetterMacBatteryHelper"
+      - name: Embed Fan Helper
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          HELPER_DIR="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices"
+          RESOURCE_DIR="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          mkdir -p "$HELPER_DIR" "$RESOURCE_DIR"
+          cp "$BUILT_PRODUCTS_DIR/BetterMacFanHelper" "$HELPER_DIR/BetterMacFanHelper"
+          chmod 755 "$HELPER_DIR/BetterMacFanHelper"
+          cp "$SRCROOT/BetterMacFanHelper/com.bettermac.fan-helper-v11.plist" "$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist"

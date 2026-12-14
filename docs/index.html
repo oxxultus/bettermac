@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BetterMac — 내 맥의 제어판을 메뉴 막대에</title>
+  <meta name="description" content="Apple Silicon Mac에서 밝기와 음량을 바꾸고, 네트워크 속도와 배터리를 확인하세요. BetterMac의 실제 화면과 기종별 지원 범위, 소스 빌드 방법을 소개합니다.">
+  <meta property="og:title" content="BetterMac — 내 맥의 제어판을 메뉴 막대에">
+  <meta property="og:description" content="자주 쓰는 설정을 내 방식대로 배치하는 Apple Silicon용 메뉴 막대 앱.">
+  <meta property="og:image" content="https://oxxultus.github.io/bettermac/assets/popup.png">
+  <meta property="og:url" content="https://oxxultus.github.io/bettermac/">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://oxxultus.github.io/bettermac/">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="assets/icon.png" width="38" height="38" alt="">BetterMac</a>
+      <nav aria-label="페이지 메뉴">
+        <a href="#features">주요 기능</a><a href="#compatibility">호환성</a><a href="#install">설치 방법</a>
+      </nav>
+      <a class="github" href="https://github.com/oxxultus/bettermac">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 .4a12 12 0 0 0-3.8 23.4c.6.1.82-.25.82-.58v-2.29c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.33 3.3 1.23a11.43 11.43 0 0 1 6 0c2.29-1.56 3.29-1.23 3.29-1.23.67 1.65.25 2.87.13 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.36c0 .33.22.69.83.58A12 12 0 0 0 12 .4Z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap stage">
+        <div class="intro">
+          <h1 id="headline">내 맥의 제어판을<br><span>메뉴 막대에.</span></h1>
+          <p>밝기와 음량을 조절하고, 배터리와 네트워크를 확인하세요. 자주 쓰는 카드만 골라 원하는 순서로 배치할 수 있어요.</p>
+          <div class="actions">
+            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.3.1/BetterMac-0.3.1-source.zip">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>소스 다운로드
+            </a>
+            <a class="guide" href="#install">빌드 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          </div>
+          <small>v0.3.1 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Xcode 필요</small>
+        </div>
+        <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
+          <div class="screens">
+            <img id="preview" src="assets/popup.png" width="1396" height="1236" fetchpriority="high" alt="밝은 화면에 배터리, 팬, 밝기, 잠자기, 네트워크와 음량 카드가 배치된 메뉴 막대 앱">
+          </div>
+          <figcaption hidden>
+            <div role="group" aria-label="앱 화면 선택">
+              <button data-image="popup" aria-pressed="true">기본 보기</button>
+              <button data-image="compact" aria-pressed="false">다크 모드</button>
+              <button data-image="editing" aria-pressed="false">카드 편집</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap block" id="features" aria-labelledby="feature-title">
+      <h2 id="feature-title">메뉴 막대에서 바로 할 수 있는 일</h2>
+      <p class="lead">카드를 드래그해 순서를 바꾸고, 한 칸 또는 두 칸으로 넓이를 조절하세요. 카드를 잠시 숨겨도 선택한 너비는 유지됩니다.</p>
+      <div class="features">
+        <article>
+          <svg class="green" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="24" height="16" rx="4"/><path d="M30 14v4M15 11l-4 6h6l-4 5"/></svg>
+          <h3>배터리</h3><p>잔량과 온도, 충전 흐름을 확인합니다. 지원 기종에서는 헬퍼를 설치해 충전 상한을 정할 수 있어요.</p>
+        </article>
+        <article>
+          <svg class="orange" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg>
+          <h3>디스플레이</h3><p>화면별로 밝기와 해상도, 주사율을 선택하세요. 외장 모니터의 밝기 조절은 연결 방식과 DDC 지원에 따라 달라집니다.</p>
+        </article>
+        <article>
+          <svg class="blue" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h6l7-6v20l-7-6H3Zm18-1q5 5 0 10m4-14q9 9 0 18"/></svg>
+          <h3>오디오</h3><p>스피커와 헤드폰 사이에서 출력 장치를 바꾸고, 음량을 조절하거나 바로 음소거하세요.</p>
+        </article>
+        <article>
+          <svg class="teal" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2.5"/><path d="M14 12C9-1 28 1 20 11l-2 2m2 1c13-5 11 14 1 6l-2-2m-1 2C23 33 4 31 12 21l2-2m-2-1C-1 23 1 4 11 12l2 2"/></svg>
+          <h3>팬과 온도</h3><p>헬퍼로 센서 온도와 팬별 RPM을 읽습니다. 제어할 수 있는 팬에서만 프리셋과 온도별 속도 설정이 열립니다.</p>
+        </article>
+        <article>
+          <svg class="blue" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24V8m-4 4 4-4 4 4m16-4v16m-4-4 4 4 4-4M12 22l3-12 3 12 2-7"/></svg>
+          <h3>네트워크</h3><p>지금 오가는 데이터와 인터넷 속도 측정 결과를 따로 표시합니다. 직접 실행한 속도 측정은 데이터를 사용하며 중간에 취소할 수 있어요.</p>
+        </article>
+        <article>
+          <svg class="purple" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h19v10a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7Zm19 2h2a4 4 0 0 1 0 8h-2M9 3v2m5-2v2m5-2v2"/></svg>
+          <h3>잠자기 방지</h3><p>다운로드나 렌더링이 끝날 때까지 맥을 깨워 두세요. 최대 24시간까지 지정하거나 직접 중지할 때까지 유지할 수 있어요.</p>
+        </article>
+      </div>
+    </section>
+    <section id="compatibility" aria-labelledby="mac-title">
+      <div class="wrap block">
+        <h2 id="mac-title">내 맥에서는 어디까지 될까요?</h2>
+        <p class="lead">M 시리즈용 arm64 빌드입니다. 칩 이름만으로 기능을 결정하지 않고 내장 배터리와 센서 응답을 확인합니다.</p>
+        <dl class="models">
+          <div><dt>MacBook Air</dt><dd>내장 배터리를 표시합니다. 팬이 없는 Air로 인식하면 팬 카드와 헬퍼 설치 버튼을 숨깁니다.</dd></div>
+          <div><dt>MacBook Pro</dt><dd>내장 배터리를 표시하고, 헬퍼가 읽은 팬 수와 지원 범위에 따라 속도 확인 또는 제어를 제공합니다.</dd></div>
+          <div><dt>데스크톱 Mac</dt><dd>Mac mini, iMac, Mac Studio, Mac Pro에서는 내장 배터리가 없으면 충전 관리를 숨깁니다. 외장 UPS는 내장 배터리로 취급하지 않습니다.</dd></div>
+        </dl>
+        <p class="note"><strong>검증 범위</strong> M4 Pro · macOS 27.2.1에서 빌드와 하드웨어 감지를 확인했습니다. 다른 기종은 모의 테스트만 진행했습니다. 충전 제한과 팬 제어는 macOS, 펌웨어, 센서에 따라 달라집니다.</p>
+      </div>
+    </section>
+    <section class="wrap block install" id="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">직접 빌드해 시작하기</h2>
+        <p class="lead">Xcode를 설치하고 한 번 실행해 초기 설정을 마치세요. 현재 배포 형식은 소스 코드이며 공증된 설치 파일은 제공하지 않습니다.</p>
+        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.3.1">v0.3.1 릴리스 정보 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="steps">
+        <h3>터미널에서 내려받고 실행하기</h3>
+        <div class="terminal">
+          <div><span>Terminal</span><button id="copy" hidden>명령어 복사</button></div>
+          <pre><code id="commands">git clone https://github.com/oxxultus/bettermac.git
+cd bettermac
+bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMac.app</code></pre>
+          <span role="status" class="sr" id="result"></span>
+        </div>
+        <p>소스 ZIP을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 실행 후 화면 위쪽 메뉴 막대에서 BetterMac을 찾을 수 있습니다.</p>
+        <details>
+          <summary>충전과 팬 제어도 사용하려면?</summary>
+          <p>Apple Development 또는 Developer ID Application 인증서가 있으면 <code>bash scripts/local-release.sh</code>로 앱과 헬퍼를 같은 팀으로 서명하세요. 출력된 경로의 앱을 실행하고 볼트 또는 터빈에서 필요한 헬퍼만 설치하세요. 관리자 승인이 필요합니다.</p>
+          <a href="https://github.com/oxxultus/bettermac#helpers">인증서 선택과 헬퍼 관리 방법 ↗</a>
+        </details>
+        <details>
+          <summary>업데이트하거나 삭제하려면?</summary>
+          <p>기존 앱을 종료하고 같은 팀으로 빌드한 새 앱을 실행하세요. 업데이트가 표시된 헬퍼만 개별적으로 갱신합니다. 앱 삭제 전에는 각 기능의 관리 메뉴에서 헬퍼를 제거하세요. 복구나 제거에 실패하면 앱을 남겨 두고 오류를 확인하세요.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap bar">
+    <a class="brand" href="#top"><img src="assets/icon.png" width="30" height="30" alt="">BetterMac</a>
+    <a href="https://github.com/oxxultus/bettermac#readme">README</a>
+    <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a>
+  </div></footer>
+</body>
+</html>

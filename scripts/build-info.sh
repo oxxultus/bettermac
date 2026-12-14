@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LC_ALL=C
+# Hash the build inputs, including local edits, independently of Git and Xcode.
+inputs=(BetterMac BetterMacBatteryHelper BetterMacFanHelper Shared)
+digest=$(
+    {
+        find "${inputs[@]}" -type f \( -name '*.sh' -o -name '*.swift' -o -name '*.c' -o -name '*.svg' -o -name '*.m' -o -name '*.h' -o -name '*.plist' -o -name '*.png' -o -name '*.json' \)
+        printf '%s\n' BetterMac.xcodeproj/project.pbxproj scripts/build-info.sh
+    } | sort | while IFS= read -r file; do shasum -a 256 "$file"; done | shasum -a 256 | cut -d' ' -f1
+)
+echo "$digest"
+if [[ "$(git rev-parse --show-toplevel 2>/dev/null || true)" == "$PWD" ]] && revision=$(git rev-parse --verify HEAD 2>/dev/null); then
+    if [[ -n "$(git status --porcelain -- "${inputs[@]}" BetterMac.xcodeproj/project.pbxproj scripts/build-info.sh)" ]]; then
+        revision="$revision + local changes"
+    fi
+    echo "$revision"
+fi

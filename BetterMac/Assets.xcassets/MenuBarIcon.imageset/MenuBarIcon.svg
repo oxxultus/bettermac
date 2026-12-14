@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <defs>
+    <mask id="steering-cutout">
+      <rect width="20" height="20" rx="5" fill="#fff"/>
+      <circle cx="10" cy="10" r="6" fill="none" stroke="#000" stroke-width="2"/>
+      <circle cx="10" cy="10" r="1.8" fill="#000"/>
+      <path d="M8.4 9.4 4.6 7.8M11.6 9.4l3.8-1.6M10 11.8v4.2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="20" height="20" rx="5" fill="#000" mask="url(#steering-cutout)"/>
+</svg>

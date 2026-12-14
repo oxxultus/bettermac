@@ -1,0 +1,36 @@
+const preview = document.querySelector('#preview');
+const modes = document.querySelectorAll('[data-image]');
+const descriptions = {
+  popup: preview.alt,
+  compact: '한 칸 너비의 카드 여섯 개를 나란히 배치한 다크 모드',
+  editing: '카드를 끌어 순서를 바꾸고 너비를 한 칸이나 두 칸으로 지정하는 편집 화면',
+};
+document.querySelector('figcaption').hidden = false;
+for (const button of modes) {
+  button.addEventListener('click', () => {
+    const name = button.dataset.image;
+    preview.src = 'assets/' + name + '.png';
+    preview.alt = descriptions[name];
+    for (const mode of modes) mode.setAttribute('aria-pressed', mode === button);
+  });
+}
+const copy = document.querySelector('#copy');
+const commands = document.querySelector('#commands');
+let timer;
+copy.hidden = false;
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(commands.textContent);
+    copy.textContent = '복사 완료';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(commands);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copy.textContent = '선택한 명령어를 복사하세요';
+  }
+  document.querySelector('#result').textContent = copy.textContent;
+  clearTimeout(timer);
+  timer = setTimeout(() => { copy.textContent = '명령어 복사'; }, 3500);
+});

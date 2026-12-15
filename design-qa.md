@@ -1,5 +1,11 @@
 # Design QA
 
+## In-app updates
+
+Capture the installed BetterMac PID before selecting Install and Relaunch. After the click, wait for `bash scripts/verify-relaunch.sh <previous-pid> <expected-version>` to succeed before accessing the new window. If verification fails, inspect the update log first.
+
+On 0.4.1 → 0.4.2 and 0.4.2 → 0.4.3, inspecting the old window during termination triggered a second open request from UI automation. Finder displayed error −600 even though Sparkle launched the new version successfully. The script only reads the process list, version and signature.
+
 ## Reference
 
 - Six user-provided macOS utility screenshots covering battery protection, sailing range, automatic discharge, calibration, and network status.

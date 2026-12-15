@@ -13,6 +13,10 @@ xcodebuild -project BetterMac.xcodeproj -scheme BetterMac -configuration Release
     -destination 'platform=macOS,arch=arm64' -derivedDataPath .build \
     ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES build -quiet
 app=".build/Build/Products/Release/BetterMac.app"
+# Don't let Xcode's ad-hoc extension shadow the installed, team-signed widget.
+if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then
+    pluginkit -r "$PWD/$app/Contents/PlugIns/BetterMacWidget.appex"
+fi
 for binary in MacOS/BetterMac PlugIns/BetterMacWidget.appex/Contents/MacOS/BetterMacWidget Library/LaunchServices/BetterMac{Battery,Fan}Helper; do
     lipo "$app/Contents/$binary" -verify_arch arm64
 done

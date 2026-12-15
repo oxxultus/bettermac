@@ -36,6 +36,9 @@ for configuration in Debug Release; do
   bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
   widget="$bundle/PlugIns/BetterMacWidget.appex/Contents"
+  if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then
+    pluginkit -r "$PWD/${widget%/Contents}"
+  fi
   test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$widget/Info.plist")" = com.apple.widgetkit-extension
   for target in "$bundle" "$widget"; do
     grep -q WidgetControl "$target/Resources/Metadata.appintents/extract.actionsdata"

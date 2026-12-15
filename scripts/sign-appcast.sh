@@ -17,6 +17,8 @@ name="BetterMac-$version-arm64.dmg"
 xcrun stapler validate "$dmg" >/dev/null
 signature=$("$bin/sign_update" --account "$account" -p "$dmg")
 "$bin/sign_update" --account "$account" --verify "$dmg" "$signature"
+notes=${RELEASE_NOTES:-"BetterMac $version 업데이트를 설치하면 앱이 다시 열립니다."}
+[[ "$notes" != *']]>'* ]] || { echo "업데이트 설명에 CDATA 종료 문자를 사용할 수 없습니다." >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cat > "$tmp/appcast.xml" <<XML
@@ -29,6 +31,7 @@ cat > "$tmp/appcast.xml" <<XML
     <sparkle:bundleIdentifier>$account</sparkle:bundleIdentifier>
     <item>
       <title>BetterMac $version</title>
+      <description><![CDATA[$notes]]></description>
       <pubDate>$(LC_ALL=C date -u '+%a, %d %b %Y %T +0000')</pubDate>
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>

@@ -43,6 +43,28 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
+  BetterMacWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: BetterMacWidget
+        excludes: [Info.plist, BetterMacWidget.entitlements]
+      - path: Shared/WidgetState.swift
+      - path: Shared/WidgetControl.swift
+      - path: BetterMac/BatteryLimitObservation.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.app.widget
+        PRODUCT_NAME: BetterMacWidget
+        INFOPLIST_FILE: BetterMacWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: BetterMacWidget/BetterMacWidget.entitlements
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+        MARKETING_VERSION: 0.4.0
+        CURRENT_PROJECT_VERSION: 15
   BetterMac:
     type: application
     platform: macOS
@@ -50,13 +72,18 @@ targets:
       - path: BetterMac
         excludes:
           - Info.plist
+          - BetterMac.entitlements
           - maintain-helper.sh
       - path: BetterMac/maintain-helper.sh
         buildPhase: resources
       - path: Shared
     dependencies:
+      - target: BetterMacWidget
+        embed: true
       - target: BetterMacBatteryHelper
+        embed: false
       - target: BetterMacFanHelper
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.app
@@ -64,8 +91,9 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
-        MARKETING_VERSION: 0.3.7
-        CURRENT_PROJECT_VERSION: 14
+        CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
+        MARKETING_VERSION: 0.4.0
+        CURRENT_PROJECT_VERSION: 15
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h

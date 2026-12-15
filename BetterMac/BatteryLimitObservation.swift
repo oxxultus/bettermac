@@ -1,6 +1,6 @@
 import Foundation
 
-enum BatteryPowerState: String {
+enum BatteryPowerState: String, Codable {
     case charging = "충전 중"
     case adapter = "어댑터 사용"
     case automatic = "자동 방전 중"

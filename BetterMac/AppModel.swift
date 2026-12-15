@@ -82,20 +82,12 @@ struct AppNotification: Identifiable, Equatable {
     var isRead = false
 }
 
-extension BatteryPowerState {
-    var color: Color {
-        switch self {
-        case .charging: .green
-        case .adapter: .orange
-        case .automatic: .purple
-        case .battery: .blue
-        case .unknown: .secondary
-        }
-    }
-}
-
 @MainActor
 final class AppModel: ObservableObject {
+    static let shared = AppModel()
+    var lastWidgetState: WidgetState?
+    var lastWidgetReload = Date.distantPast
+    var widgetFanRefreshPending = false
     @Published var selectedFeature: Feature = .overview
     @Published private(set) var disabledFeatures = storedDisabledFeatures()
     @Published var menuBarItems = MenuBarItem.load(from: .standard) {
@@ -324,6 +316,7 @@ final class AppModel: ObservableObject {
         } else {
             UserDefaults.standard.removeObject(forKey: "PreventSleepUntil")
         }
+        publishWidgetState(force: true)
         screenChangeObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -351,6 +344,7 @@ final class AppModel: ObservableObject {
     }
 
     func refresh(refreshDisplays: Bool = true, periodic: Bool = false) {
+        defer { publishWidgetState() }
         let needsPolicySync = batteryHelperState != .enabled || batteryHelperUpdateAvailable
         if MacHardware.current.hasInternalBattery {
             let battery = SystemServices.battery()
@@ -597,6 +591,10 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 self.fanSnapshotInFlight = false
+                defer {
+                    self.publishWidgetState(force: self.widgetFanRefreshPending)
+                    self.widgetFanRefreshPending = false
+                }
                 guard generation == self.fanLifecycleGeneration,
                       self.fanFeatureRequested, !self.fanFeatureDisabling else { return }
                 switch result {
@@ -1009,6 +1007,7 @@ final class AppModel: ObservableObject {
     }
 
     func setFeatureEnabled(_ feature: Feature, enabled: Bool) {
+        defer { publishWidgetState() }
         guard feature.canDisable, !(feature == .battery && batteryHelperUpdateInProgress) else { return }
         guard !unsupportedFeatures.contains(feature) else { return }
         if feature == .turbine {
@@ -1298,6 +1297,7 @@ final class AppModel: ObservableObject {
     }
 
     private func startPreventSleep(until end: Date?, startedAt: Date) {
+        defer { publishWidgetState() }
         do {
             try SystemServices.setPreventSleep(true)
         } catch {
@@ -1323,6 +1323,7 @@ final class AppModel: ObservableObject {
     }
 
     func stopPreventSleep() {
+        defer { publishWidgetState() }
         preventSleepTask?.cancel()
         preventSleepTask = nil
         preventSleep = false

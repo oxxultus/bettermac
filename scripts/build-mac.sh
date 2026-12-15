@@ -13,7 +13,7 @@ xcodebuild -project BetterMac.xcodeproj -scheme BetterMac -configuration Release
     -destination 'platform=macOS,arch=arm64' -derivedDataPath .build \
     ARCHS=arm64 CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES build -quiet
 app=".build/Build/Products/Release/BetterMac.app"
-for binary in MacOS/BetterMac Library/LaunchServices/BetterMac{Battery,Fan}Helper; do
+for binary in MacOS/BetterMac PlugIns/BetterMacWidget.appex/Contents/MacOS/BetterMacWidget Library/LaunchServices/BetterMac{Battery,Fan}Helper; do
     lipo "$app/Contents/$binary" -verify_arch arm64
 done
 codesign --verify --deep --strict "$app"

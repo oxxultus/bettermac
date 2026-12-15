@@ -3,10 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export LC_ALL=C
 # Hash the build inputs, including local edits, independently of Git and Xcode.
-inputs=(BetterMac BetterMacBatteryHelper BetterMacFanHelper Shared)
+inputs=(BetterMac BetterMacWidget BetterMacBatteryHelper BetterMacFanHelper Shared)
 digest=$(
     {
-        find "${inputs[@]}" -type f \( -name '*.sh' -o -name '*.swift' -o -name '*.c' -o -name '*.svg' -o -name '*.m' -o -name '*.h' -o -name '*.plist' -o -name '*.png' -o -name '*.json' \)
+        find "${inputs[@]}" -type f \( -name '*.sh' -o -name '*.swift' -o -name '*.c' -o -name '*.svg' -o -name '*.m' -o -name '*.h' -o -name '*.entitlements' -o -name '*.plist' -o -name '*.png' -o -name '*.json' \)
         printf '%s\n' BetterMac.xcodeproj/project.pbxproj scripts/build-info.sh
     } | sort | while IFS= read -r file; do shasum -a 256 "$file"; done | shasum -a 256 | cut -d' ' -f1
 )

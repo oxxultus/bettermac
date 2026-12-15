@@ -25,6 +25,9 @@ xcrun swiftc -module-cache-path .build/swift-module-cache \
   Shared/FanHelperProtocol.swift BetterMacFanHelper/FanHelperService.swift Tests/FanHelperServiceTests.swift \
   -o .build/checks/fan-service-tests
 .build/checks/fan-service-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache \
+  BetterMac/BatteryLimitObservation.swift Shared/WidgetState.swift Tests/WidgetTests.swift -o .build/checks/widget-tests
+.build/checks/widget-tests
 bash Tests/HelperMaintenanceTests.sh
 for configuration in Debug Release; do
   xcodebuild -project BetterMac.xcodeproj -scheme BetterMac \
@@ -32,6 +35,11 @@ for configuration in Debug Release; do
     -derivedDataPath .build build -quiet
   bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
+  widget="$bundle/PlugIns/BetterMacWidget.appex/Contents"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$widget/Info.plist")" = com.apple.widgetkit-extension
+  for target in "$bundle" "$widget"; do
+    grep -q WidgetControl "$target/Resources/Metadata.appintents/extract.actionsdata"
+  done
   codesign --verify --deep --strict "${bundle%/Contents}"
 done
 if [[ "$(git rev-parse --show-toplevel 2>/dev/null || true)" == "$PWD" ]]; then

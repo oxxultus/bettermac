@@ -1,8 +1,11 @@
 import AppKit
 import SwiftUI
+import WidgetKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
+        try? WidgetState.save(nil)
+        WidgetCenter.shared.reloadAllTimelines()
         SystemServices.restoreSoftwareDisplayDimming()
         try? SystemServices.setPreventSleep(false)
     }
@@ -11,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct BetterMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel()
+    @StateObject private var model = AppModel.shared
 
     var body: some Scene {
         Window("BetterMac", id: "settings") {
@@ -19,6 +22,11 @@ struct BetterMacApp: App {
                 .environmentObject(model)
                 .frame(minWidth: 700, minHeight: 560)
                 .onAppear { model.setMenuBarOnly(model.menuBarOnly) }
+                .onOpenURL { url in
+                    guard let kind = WidgetState.Kind(url: url),
+                          let feature = Feature(rawValue: kind.rawValue) else { return }
+                    model.selectedFeature = model.isFeatureEnabled(feature) ? feature : .appSettings
+                }
         }
         .defaultSize(width: 960, height: 640)
 

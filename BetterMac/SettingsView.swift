@@ -38,22 +38,25 @@ struct SettingsView: View {
 
                 Divider()
 
-                Button {
-                    model.selectedFeature = .appSettings
-                } label: {
-                    Label(Feature.appSettings.title, systemImage: Feature.appSettings.symbol)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .frame(height: 30)
-                        .background(
-                            model.selectedFeature == .appSettings ? Color.accentColor.opacity(0.16) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6)
-                        )
-                        .padding(8)
-                        .contentShape(Rectangle())
+                HStack(spacing: 6) {
+                    Button {
+                        model.selectedFeature = .appSettings
+                    } label: {
+                        Label(Feature.appSettings.title, systemImage: Feature.appSettings.symbol)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10)
+                            .frame(height: 30)
+                            .background(
+                                model.selectedFeature == .appSettings ? Color.accentColor.opacity(0.16) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6)
+                            )
+                            .contentShape(Rectangle())
+                    }
+                    .keyboardShortcut(",", modifiers: .command)
+                    AppUpdateButton()
                 }
+                .padding(8)
                 .buttonStyle(.plain)
-                .keyboardShortcut(",", modifiers: .command)
             }
             .navigationTitle("BetterMac")
             .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 260)
@@ -2431,7 +2434,6 @@ private struct CustomSleepDurationEditor: View {
 
 private struct UpdateCard: View {
     @ObservedObject private var updates = AppUpdates.shared
-    @EnvironmentObject private var model: AppModel
 
     var body: some View {
         DashboardCard(title: "앱 업데이트", symbol: "arrow.triangle.2.circlepath", minimumHeight: 0,
@@ -2441,12 +2443,11 @@ private struct UpdateCard: View {
                     get: { updates.automaticallyChecks }, set: updates.setAutomaticChecks
                 ))
                 Spacer()
-                Button("업데이트 확인…") { updates.check() }
-                    .disabled(!updates.canCheck || model.batteryHelperUpdateInProgress || model.fanHelperUpdateInProgress)
-                    .accessibilityHint("GitHub에 새 버전이 있는지 확인합니다.")
+                AppUpdateButton(compact: false)
             }
-            Text("설치할 때 BetterMac이 다시 열립니다. 설정은 유지됩니다.")
-                .font(.caption).foregroundStyle(.secondary)
+            Text(updates.message)
+                .font(.caption)
+                .foregroundStyle(updates.phase == .failed ? Color.orange : Color.secondary)
         }
     }
 }

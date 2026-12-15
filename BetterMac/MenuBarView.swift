@@ -138,6 +138,7 @@ struct MenuBarView: View {
                     Image(systemName: "gearshape").frame(width: 24, height: 26).contentShape(Rectangle())
                 }
                 .help("앱 설정 열기").accessibilityLabel("앱 설정 열기")
+                AppUpdateButton()
                 Divider().frame(height: 15)
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName: "power").frame(width: 24, height: 26).contentShape(Rectangle())

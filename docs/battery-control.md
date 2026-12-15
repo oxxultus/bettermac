@@ -1,5 +1,9 @@
 # Battery control investigation — 2026-09-18
 
+## 0.4.1 — widget reporting and verification limits, 2026-12-15
+
+The widget reads the existing power state. It does not change charging policy or issue adapter commands. In a closed-lid follow-up on 0.3.7 on December 14, two samples one minute apart showed 2.756 and 2.822 W from the battery and 0.080 and 0.079 W of input. The external display remained active at 75 Hz. The gauge still showed 100%. These samples confirm the power source during that interval only. A full descent, unplug recovery and the return to adapter power at 65% still need observation.
+
 ## 0.3.7 — physical adapter detection, 2026-12-14
 
 On the M4 Pro, the first 0.3.6 discharge at 100% changed both ExternalConnected and AppleRawExternalConnected to false. The app withdrew its permit and the helper released display protection. ChargerCount remained 1 with an AppleRawAdapterDetails entry at 20 V / 55 W. The new app also accepts this combination as physical presence, separately from observed AC use. Neither negative current alone nor cached charger details with a zero count qualify. The helper and policy format are unchanged. Lifting CHIE did not immediately return the observed power source to AC. Check the actual source, current, and screen at the upper threshold.

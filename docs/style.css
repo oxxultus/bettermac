@@ -167,3 +167,49 @@ footer .brand { margin-right: auto; font-size: 18px; color: var(--ink); }
   figcaption button { padding-inline: 10px; }
   footer .brand img { display: none; }
 }
+.widgets {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 6%;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.widgets p + p { margin-top: 14px; }
+.sizes:not([hidden]) { display: inline-flex; margin-top: 24px; background: var(--paper); padding: 4px; border-radius: 28px; }
+.sizes button { border-radius: 22px; padding: 7px 17px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.sizes button[aria-pressed=true] { color: var(--ink); background: #fff; box-shadow: 0 1px 6px #12345a21; }
+.widget-stage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(350px, 35vw, 435px);
+  padding: 28px;
+  border-radius: 32px;
+  background: #d4eaff url(assets/wave.svg) 65% 60% / cover;
+}
+.widget-stage img {
+  height: auto;
+  max-width: 100%;
+  filter: drop-shadow(0 12px 18px #17355e22) drop-shadow(0 1px 2px #17355e16);
+}
+.widget-trio:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 24px); }
+.widget-trio img { width: 174px; }
+.widget-trio img:nth-child(2) { transform: translateY(-16%); }
+.widget-stage > img { width: 352px; }
+.install-list { margin: 0; padding-left: 1.4em; }
+.install-list li { padding: 0 0 14px 8px; color: var(--text); }
+.install-list li::marker { color: var(--blue); font-weight: 700; }
+.install-list a { font-weight: 650; }
+@media (max-width: 1000px) {
+  .widgets { grid-template-columns: 1fr 1.2fr; gap: 32px; }
+  .widget-stage { min-height: 345px; padding: 18px; }
+  .widget-stage > img { width: 300px; }
+  .widget-trio:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 142px)); }
+  .widget-trio img:nth-child(2) { transform: none; }
+  .widget-trio img:last-child { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
+}
+@media (max-width: 760px) {
+  .widgets { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .widgets h2 br { display: none; }
+  .widget-stage { min-height: min(350px, 90vw); border-radius: 23px; }
+  .sizes button { padding-inline: 15px; }
+}

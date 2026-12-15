@@ -56,7 +56,7 @@ mkdir "$stage/mount"
 hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$PWD/$stage/mount" "$dmg"
 trap 'hdiutil detach -quiet "$PWD/$stage/mount"' EXIT
 test "$(readlink "$stage/mount/Applications")" = /Applications
-diff -qr "$app" "$stage/mount/BetterMac.app"
+diff --no-dereference -qr "$app" "$stage/mount/BetterMac.app"
 codesign --verify --deep --strict "$stage/mount/BetterMac.app"
 spctl --assess --type execute --verbose=2 "$stage/mount/BetterMac.app"
 (cd "$stage" && shasum -a 256 "$name" > "$name.sha256" && shasum -a 256 -c "$name.sha256")

@@ -34,3 +34,14 @@ copy.addEventListener('click', async () => {
   clearTimeout(timer);
   timer = setTimeout(() => { copy.textContent = '명령어 복사'; }, 3500);
 });
+
+const sizePicker = document.querySelector('.sizes');
+const sizes = sizePicker.querySelectorAll('button');
+const samples = document.querySelectorAll('[data-sample]');
+sizePicker.hidden = false;
+for (const button of sizes) {
+  button.addEventListener('click', () => {
+    for (const size of sizes) size.setAttribute('aria-pressed', size === button);
+    for (const sample of samples) sample.hidden = sample.dataset.sample !== button.dataset.size;
+  });
+}

@@ -39,6 +39,6 @@ cat > "$tmp/appcast.xml" <<XML
   </channel>
 </rss>
 XML
-"$bin/sign_update" --account "$account" "$tmp/appcast.xml"
+"$bin/sign_update" --account "$account" --disable-signing-warning "$tmp/appcast.xml"
 "$bin/sign_update" --account "$account" --verify "$tmp/appcast.xml"
 cp "$tmp/appcast.xml" "$output"

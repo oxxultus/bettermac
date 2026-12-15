@@ -1,9 +1,9 @@
 <div align="center">
   <img src="docs/assets/icon.png" width="88" alt="">
   <h1>BetterMac</h1>
-  <p><strong>자주 쓰는 맥 설정을 메뉴 막대 한곳에.</strong><br>
-  밝기와 음량, 배터리, 팬, 네트워크, 잠자기 방지를 원하는 순서로 배치하세요.</p>
-  <p><a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="https://github.com/oxxultus/bettermac/releases/tag/v0.3.1">v0.3.1 소스</a> · <a href="#install">빌드 방법</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
+  <p><strong>자주 쓰는 맥 설정을 메뉴 막대와 데스크탑 위젯에서.</strong><br>
+  밝기와 음량을 바꾸고 배터리, 팬, 네트워크 상태를 확인하세요.</p>
+  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.1/BetterMac-0.4.1-arm64.dmg"><strong>0.4.1 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compact.png">
     <img src="docs/assets/popup.png" alt="BetterMac 메뉴 막대에서 배터리와 팬 상태, 밝기, 잠자기 타이머, 네트워크 속도, 음량을 확인하는 화면" width="660">
@@ -13,9 +13,17 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-BetterMac은 소스 코드로 배포합니다. Xcode에서 직접 빌드할 수 있으며, 공증된 앱이나 설치 패키지는 아직 제공하지 않습니다. 기본 기능에는 관리자 권한이 필요하지 않습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.4.1)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
-> 현재 `main`은 0.3.7 개발판입니다. 네이티브 HiDPI를 사용하려면 아래 Git 명령으로 최신 코드를 빌드하세요. v0.3.1 소스 ZIP에는 이 기능이 없습니다.
+## 데스크탑 위젯
+
+<img src="docs/assets/widget-combined.png" width="344" alt="예시 데이터로 본 한눈에 보기 중형 위젯">
+
+앱을 한 번 실행한 뒤 데스크탑을 보조 클릭하고 **위젯 편집 → BetterMac**을 선택하세요. 메뉴 막대와 독립적으로 배치할 수 있습니다.
+
+- **소형**은 배터리, 팬, 잠자기 방지 중 하나를 표시합니다. 배터리나 팬을 누르면 해당 설정이 열립니다.
+- **한눈에 보기**는 세 기능을 중형과 대형으로 제공합니다. 대형에는 배터리 온도와 팬별 회전수도 표시합니다.
+- **잠자기 방지**는 위젯에서 30분 또는 1시간으로 시작하거나 중지할 수 있습니다. 측정값은 주기적으로 갱신되며 팬 속도 표시에는 터빈 헬퍼가 필요합니다.
 
 ## 주요 기능
 
@@ -35,7 +43,13 @@ BetterMac은 소스 코드로 배포합니다. Xcode에서 직접 빌드할 수 
 </details>
 
 <a id="install"></a>
-## Mac에서 실행하기
+## 설치와 업데이트
+
+1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.4.1/BetterMac-0.4.1-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+2. 응용 프로그램에서 BetterMac을 열고 메뉴 막대의 아이콘을 선택합니다. 충전·팬 제어가 필요하면 **볼트** 또는 **터빈**에서 해당 헬퍼를 설치하고 관리자 승인을 완료합니다.
+3. 0.4.1부터 **설정 → 앱 업데이트 → 업데이트 확인…**에서 새 버전을 확인합니다. 설치를 선택하면 Sparkle이 서명을 확인하고 앱을 교체한 뒤 다시 엽니다. **새 버전 자동 확인**은 선택 사항입니다. 헬퍼는 업데이트가 표시될 때 별도로 갱신합니다.
+
+### 직접 빌드하기
 
 Apple Silicon Mac에 Xcode를 설치하고 한 번 실행해 초기 설정을 마칩니다. 프로젝트 파일이 포함되어 있어 XcodeGen은 일반 빌드에 필요하지 않습니다.
 
@@ -45,7 +59,7 @@ cd bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[소스 ZIP](https://github.com/oxxultus/bettermac/releases/download/v0.3.1/BetterMac-0.3.1-source.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 빌드가 끝나면 메뉴 막대에서 BetterMac 아이콘을 찾으세요. Xcode에서 직접 실행하려면 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.4.1 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.4.1.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면과 오디오, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 
@@ -65,9 +79,9 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 <a id="helpers"></a>
 ## 충전·팬 제어용 헬퍼
 
-충전 제어와 팬 센서 접근에는 각각 별도의 헬퍼가 필요합니다. 지원되는 기종에서 필요한 것만 설치하세요. 앱과 두 헬퍼는 같은 Apple 개발팀으로 서명해야 합니다.
+충전 제어와 팬 센서 접근에는 각각 별도의 헬퍼가 필요합니다. **DMG 사용자는 서명이 끝난 앱이므로 아래 3번부터 진행하세요.** 직접 빌드하면 위젯 데이터 공유와 헬퍼 설치를 위해 앱, 위젯, 두 헬퍼를 같은 개발팀으로 서명하세요.
 
-1. 키체인에 유효한 **Apple Development** 또는 **Developer ID Application** 인증서가 있으면 아래 명령을 실행하세요. 인증서가 하나면 자동으로 선택합니다.
+1. 아래 명령은 키체인의 **Developer ID Application** 인증서를 우선 사용합니다. 없으면 **Apple Development**를 사용합니다.
 
    ```bash
    bash scripts/local-release.sh
@@ -83,11 +97,13 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 2. 기본 빌드를 종료하고, 마지막 줄에 출력된 경로의 서명된 앱을 실행하세요. 계속 사용할 경우 해당 앱을 응용 프로그램 폴더에 복사해 두세요.
 3. **볼트** 또는 **터빈** 상단에서 **설치**를 누르고 macOS 관리자 승인을 완료하세요. 연결 상태와 실제 센서 값을 확인한 다음 제어를 사용하세요.
 
-**업데이트** 시 기존 앱을 종료하고 같은 팀으로 빌드한 새 앱을 실행하세요. 배터리와 팬 헬퍼의 업데이트는 각각 표시됩니다. 같은 버전을 다시 설치하려면 **관리 → 재설치**를 선택하세요.
+**헬퍼 업데이트**는 볼트와 터빈에 각각 표시됩니다. 같은 버전을 다시 설치하려면 **관리 → 재설치**를 선택하세요.
 
 **삭제** 시 앱을 지우기 전에 설치한 헬퍼 각각에서 **관리 → 제거**를 실행하세요. 충전과 팬 제어를 macOS에 반환하는 과정에서 오류가 나면 앱을 유지하고 메시지를 확인하세요. 이전 팬 헬퍼의 센서 연결 누적 경고가 표시되면 교체를 강행하지 마세요. [팬 복구 기록](docs/fan-lifecycle.md)과 [헬퍼 업데이트 구조](docs/helper-build-isolation.md)를 참고하세요.
 
-이 스크립트는 로컬 실행용입니다. 외부 배포에 필요한 [Developer ID 서명](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)과 [Apple 공증](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)은 별도 절차입니다. SIP나 Gatekeeper 설정을 변경할 필요가 없습니다.
+### 배포판 만들기
+
+배포 관리자는 깨끗한 체크아웃에서 `bash scripts/distribute.sh`로 [Developer ID 서명](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/)과 [Apple 공증](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)을 진행합니다. 기본 공증 프로필은 키체인의 `BetterMac`입니다. DMG와 체크섬을 GitHub Releases에 올린 다음 `bash scripts/sign-appcast.sh <DMG 경로>`로 업데이트 목록을 서명하고 `docs/appcast.xml`을 그대로 게시합니다. 기존 앱의 공개 키와 일치하는 Sparkle 개인 키가 필요합니다. 개인 키와 공증 자격 증명은 저장소에 넣지 마세요.
 
 <a id="compatibility"></a>
 ## M 시리즈 호환성

@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Sparkle
+
+BetterMac uses [Sparkle 2.11.0](https://github.com/sparkle-project/Sparkle) for in-app updates. The [copyright notices and license terms](BetterMac/SparkleLicense.txt) are also included in the app bundle.
+
 ## MacBrightnessKit
 
 BetterMac's Apple DisplayServices and Apple Silicon DDC/CI brightness routing is adapted from MacBrightnessKit.

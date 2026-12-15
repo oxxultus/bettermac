@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>개인정보 처리방침 · BetterMac</title>
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <header><a href="https://oxxultus.github.io/bettermac/">BetterMac</a><a href="terms.html">이용약관</a></header>
+  <main>
+    <h1>개인정보 처리방침</h1>
+    <p class="date">시행일 <time datetime="2026-12-15">2026년 12월 15일</time> · BetterMac 0.4.3 기준</p>
+    <p class="intro">BetterMac은 회원가입 없이 사용합니다. 기기 상태와 설정은 Mac에서 처리합니다. <strong>속도 측정은 Cloudflare에, 업데이트 확인과 다운로드는 GitHub에 연결됩니다.</strong></p>
+
+    <h2>Mac에 남는 정보</h2>
+    <p>앱은 배터리 잔량과 온도, 팬 회전수, 디스플레이 식별 정보와 화면 모드, 오디오 장치, 네트워크 전송량과 로컬 IP 주소를 읽어 상태를 표시하고 설정을 적용합니다. Wi-Fi 이름을 표시하려면 macOS의 위치 서비스 권한이 필요할 수 있습니다. 권한을 허용하지 않아도 다른 기능은 사용할 수 있습니다. 앱은 GPS 좌표를 요청하지 않습니다.</p>
+    <p>메뉴 막대 배치, 충전 상한, 팬 설정과 잠자기 타이머 등은 변경하거나 지울 때까지 Mac에 남습니다. 위젯에는 배터리·팬·타이머의 최신 상태와 갱신 시각을 로컬 공유 공간으로 전달합니다. 새 값으로 덮어쓰고 앱이 정상 종료될 때 비웁니다. 데스크탑을 보는 사람에게 위젯 내용이 보일 수 있습니다.</p>
+    <p>완료한 속도 측정은 시각, 다운로드·업로드 속도, 지연 시간과 기록 구분용 임의 ID를 <strong>최근 30건</strong>까지 Mac에 저장합니다. 새 기록이 한도를 넘으면 가장 오래된 기록부터 지웁니다. <strong>네트워크 → 측정 기록 → 기록 삭제</strong>에서 모두 지울 수 있습니다.</p>
+
+    <h2>외부에 연결되는 경우</h2>
+    <h3>인터넷 속도 측정</h3>
+    <p>직접 측정을 시작하면 speed.cloudflare.com과 HTTPS로 약 45 MB의 테스트 데이터를 주고받습니다. 업로드에는 앱이 생성한 데이터를 씁니다. 요청에는 임의의 요청 구분값이 포함되며 Cloudflare는 접속 IP 주소와 통신 정보를 받습니다. 파일, Wi-Fi 이름, 저장된 측정 이력은 보내지 않습니다.</p>
+    <p>Cloudflare는 IP 주소로 국가·도시와 통신망을 추정하고 익명화한 측정 정보를 협력 기관과 공유할 수 있습니다. <a href="https://speed.cloudflare.com/">속도 측정 안내</a>와 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 개인정보 처리방침</a>에서 자세히 확인할 수 있습니다. 측정을 시작하지 않아도 실시간 전송량은 볼 수 있습니다.</p>
+    <h3>앱 업데이트와 웹사이트</h3>
+    <p>수동으로 확인하거나 <strong>설정 → 앱 업데이트 → 새 버전 자동 확인</strong>을 켜면 Sparkle이 GitHub Pages에서 서명된 목록을 읽습니다. 자동 확인은 기본으로 꺼져 있습니다. 다운로드를 선택하면 GitHub Releases에서 설치 파일을 받습니다. GitHub는 접속 IP 주소와 요청 시각, 경로, BetterMac 및 Sparkle의 버전 정보를 받을 수 있습니다.</p>
+    <p>공개 소개 페이지와 문서는 GitHub Pages에서 제공합니다. GitHub는 보안을 위해 방문자의 IP 주소를 기록합니다. 앱에 포함된 두 문서는 오프라인으로 읽을 수 있습니다. 외부 링크를 열면 해당 사이트에 연결됩니다. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보 처리방침</a></p>
+    <p>GitHub와 Cloudflare는 미국 등 해외에서 접속 정보를 처리할 수 있습니다. 각 서비스의 보관 기간과 삭제 절차는 해당 서비스의 방침에 따릅니다. Mac에서 측정 기록을 지워도 외부 서비스의 접속 기록까지 지워지지는 않습니다.</p>
+
+    <h2>보관과 삭제</h2>
+    <p>BetterMac 개발자는 기기 상태나 측정 기록을 모으는 서버를 운영하지 않습니다. 앱과 소개 페이지에 자체 광고·분석 추적기나 추적용 쿠키를 두지 않습니다. Mac에 저장된 설정과 측정 기록을 개발자에게 전송하거나 제3자에게 판매·제공하지 않으며, 외부 업체에 해당 기록의 처리를 맡기지 않습니다.</p>
+    <p>앱을 삭제해도 설정, 헬퍼의 충전 정책, 디스플레이 등록 파일, macOS 진단 기록이나 백업이 남을 수 있습니다. 삭제 전에 필요한 기록을 지우고 <a href="terms.html#remove">헬퍼와 화면 설정을 정리</a>하세요. 시스템 로그와 백업은 macOS 및 사용자의 보관 설정에 따릅니다.</p>
+
+    <h2>문의와 권리 행사</h2>
+    <p>개인정보 문의는 BetterMac 개발자 <a href="https://github.com/oxxultus">oxxultus의 GitHub 프로필</a>에 표시된 연락처로 보내 주세요. 연락처가 보이지 않으면 GitHub에 로그인해 확인하세요. 본인이나 법정대리인은 개발자가 보관하는 문의 내용의 열람·정정·삭제 또는 처리 정지를 요청할 수 있습니다.</p>
+    <p>문의에 포함된 회신 주소와 내용은 문의 해결 및 답변에만 사용합니다. 개발자는 접근을 제한하고 처리와 후속 답변이 끝나면 보유한 전자 사본을 삭제합니다. 법령상 보관 의무가 있는 경우에는 해당 기간만 보관합니다.</p>
+    <p><strong>GitHub 이슈는 공개됩니다.</strong> 이메일, 전화번호, IP 주소, Wi-Fi 이름, 기기 일련번호, 인증 정보가 포함된 글·로그·스크린샷을 올리지 마세요. 공개 게시물은 GitHub에서 직접 수정하거나 삭제를 요청할 수 있습니다.</p>
+    <p>방침이 바뀌면 이 페이지에 변경 내용과 시행일을 알립니다. 앱에 포함된 문서는 설치 버전을 기준으로 합니다.</p>
+  </main>
+  <footer><a href="https://oxxultus.github.io/bettermac/privacy.html">웹에서 최신 방침 보기</a><a href="terms.html">이용약관</a></footer>
+</body>
+</html>

@@ -35,6 +35,9 @@ for configuration in Debug Release; do
     -derivedDataPath .build build -quiet
   bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
+  for document in privacy.html terms.html legal.css; do
+    cmp "docs/$document" "$bundle/Resources/$document"
+  done
   widget="$bundle/PlugIns/BetterMacWidget.appex/Contents"
   if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then
     pluginkit -r "$PWD/${widget%/Contents}"

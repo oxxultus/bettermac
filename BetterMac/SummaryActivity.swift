@@ -100,7 +100,7 @@ struct SummaryNetworkCard: View {
                             Text(String(format: "측정 ↑ %.1f", last.uploadMbps))
                         } else { Text("최근 측정   \(lastResult) Mbps") }
                     }
-                    Text("측정당 약 45 MB")
+                    Text(compact ? "측정당 약 45 MB" : "Cloudflare · 약 45 MB")
                 }
                 .font(compact ? .caption2 : .caption)
                 .foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
@@ -115,7 +115,7 @@ struct SummaryNetworkCard: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!model.isTestingSpeed && !model.wifiEnabled && !model.ethernetConnected)
-                .help(model.isTestingSpeed ? "측정 취소" : "인터넷 속도 측정 시 약 45 MB의 데이터를 사용합니다.")
+                .help(model.isTestingSpeed ? "측정 취소" : "Cloudflare에 접속 IP가 전달되며 약 45 MB를 사용합니다.")
             }
             .padding(.top, 6)
         }

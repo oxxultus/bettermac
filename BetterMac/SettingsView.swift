@@ -2074,6 +2074,7 @@ private struct NetworkView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealHistory = false
+    @State private var confirmClearHistory = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -2098,12 +2099,15 @@ private struct NetworkView: View {
                 HStack {
                     Text(model.isTestingSpeed ? "\(model.speedTestPhase) 측정 중…" : (model.speedTestResult ?? "측정 준비"))
                     Spacer()
-                    Text("측정당 약 45 MB")
+                    Text("Cloudflare에 접속 IP가 전달됩니다 · 측정당 약 45 MB")
                 }
                 .font(.caption).foregroundStyle(.secondary)
             }
             if !model.speedTestHistory.isEmpty {
-                DashboardCard(title: "측정 기록", symbol: "chart.xyaxis.line", minimumHeight: 190, helpText: "이전에 완료한 속도 측정 결과를 시간순으로 비교합니다. 다운로드와 업로드 선을 구분해 변화를 확인하세요.") {
+                DashboardCard(title: "측정 기록", symbol: "chart.xyaxis.line", minimumHeight: 190,
+                              helpText: "최근 30건의 속도 측정 결과가 이 Mac에 저장됩니다.",
+                              actionTitle: "기록 삭제", actionSymbol: "trash",
+                              actionDisabled: model.isTestingSpeed, action: { confirmClearHistory = true }) {
                     Chart(model.speedTestHistory) { sample in
                         LineMark(x: .value("시간", sample.date), y: .value("다운로드", sample.downloadMbps))
                             .foregroundStyle(by: .value("항목", "다운로드"))
@@ -2117,6 +2121,12 @@ private struct NetworkView: View {
                     .scaleEffect(x: revealHistory || reduceMotion ? 1 : 0.001, anchor: .leading)
                     .opacity(revealHistory || reduceMotion ? 1 : 0.35)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: revealHistory)
+                }
+                .alert("측정 기록을 모두 삭제할까요?", isPresented: $confirmClearHistory) {
+                    Button("취소", role: .cancel) {}
+                    Button("삭제", role: .destructive) { model.clearSpeedTestHistory() }
+                } message: {
+                    Text("이 Mac에 저장된 측정 기록 \(model.speedTestHistory.count)건을 삭제합니다. 되돌릴 수 없습니다.")
                 }
             }
             if !model.wifiEnabled && !model.ethernetConnected {
@@ -2454,6 +2464,7 @@ private struct UpdateCard: View {
 
 struct AppSettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var document: LegalDocument?
 
     var body: some View {
         VStack(spacing: 16) {
@@ -2469,8 +2480,18 @@ struct AppSettingsView: View {
                     set: { model.setMenuBarOnly($0) }
                 ))
             }
+            DashboardCard(title: "개인정보 및 약관", symbol: "hand.raised", minimumHeight: 0) {
+                HStack(spacing: 16) {
+                    ForEach([LegalDocument.privacy, .terms]) { item in
+                        Button(item.title) { document = item }
+                    }
+                }
+                Text("인터넷 연결 없이 읽을 수 있습니다. 측정 기록은 네트워크에서 삭제할 수 있습니다.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             BuildInfoView()
         }
+        .sheet(item: $document) { LegalSheet(document: $0) }
     }
 }
 

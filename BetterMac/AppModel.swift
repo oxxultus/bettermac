@@ -1738,6 +1738,18 @@ final class AppModel: ObservableObject {
         speedTestTask?.cancel()
     }
 
+    func clearSpeedTestHistory() {
+        guard !isTestingSpeed else { return }
+        UserDefaults.standard.removeObject(forKey: "SpeedTestHistory")
+        speedTestHistory.removeAll()
+        speedTestResult = nil
+        speedTestMbps = nil
+        speedTestUploadMbps = nil
+        speedTestLatencyMs = nil
+        speedTestPhase = "준비"
+        speedTestProgress = 0
+    }
+
     private func validatedData(for request: URLRequest, session: URLSession) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         try validateHTTPResponse(response)

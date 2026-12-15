@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 profile=${NOTARY_PROFILE:-BetterMac}
-if [[ -n "$(git status --porcelain -- BetterMac BetterMacWidget BetterMacBatteryHelper BetterMacFanHelper Shared BetterMac.xcodeproj project.yml scripts)" ]]; then
+if [[ -n "$(git status --porcelain -- BetterMac BetterMacWidget BetterMacBatteryHelper BetterMacFanHelper Shared BetterMac.xcodeproj project.yml scripts docs/privacy.html docs/terms.html docs/legal.css)" ]]; then
     echo "배포할 앱과 스크립트를 먼저 커밋하세요." >&2
     exit 1
 fi

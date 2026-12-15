@@ -27,6 +27,20 @@
             <array><string>bettermac</string></array>
         </dict>
     </array>
+    <key>SUFeedURL</key>
+    <string>https://oxxultus.github.io/bettermac/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>44eEOcyD+1NPcDxSYkeFIZYiPX8Zn824eheZ+Alu+x8=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <false/>
+    <key>SUAllowsAutomaticUpdates</key>
+    <false/>
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SURequireFeedBundleIdentifier</key>
+    <true/>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
     <key>LSUIElement</key>
     <true/>
     <key>NSHighResolutionCapable</key>

@@ -23,6 +23,11 @@ verify() {
 }
 verify "$app"
 verify "$app/Contents/PlugIns/BetterMacWidget.appex"
+framework="$app/Contents/Frameworks/Sparkle.framework"
+verify "$framework"
+for tool in Autoupdate Updater.app XPCServices/Installer.xpc XPCServices/Downloader.xpc; do
+    verify "$framework/Versions/B/$tool"
+done
 for helper in BetterMacBatteryHelper BetterMacFanHelper; do
     verify "$app/Contents/Library/LaunchServices/$helper"
 done

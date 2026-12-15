@@ -55,10 +55,12 @@
 		B47B5D0FAE4A96167CC30CB6 /* com.bettermac.fan-helper-v10.plist in Resources */ = {isa = PBXBuildFile; fileRef = CE51AAD554CE839D6E181B8F /* com.bettermac.fan-helper-v10.plist */; };
 		B4C53AAF9CAF308DCF6DADA2 /* BatteryLimitObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC332A509EBD0E355491BD7 /* BatteryLimitObservation.swift */; };
 		B7EB43A904DC6D3204987B6E /* PowerUIChargeClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B1020CACA5AA4DC5813486A /* PowerUIChargeClient.m */; };
+		B9F4F2135554B55E63EBCD31 /* SparkleLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = 539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */; };
 		BC179654087F0729A789B0BC /* BatteryLimitObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC332A509EBD0E355491BD7 /* BatteryLimitObservation.swift */; };
 		BFAA7173B6783AB6FB499812 /* HelperInstallation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78CD280906DC438FA4F122B /* HelperInstallation.swift */; };
 		C5D22B5C0CD0689F31D20271 /* SummaryActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1E2C7BD0D32633E0BBA593 /* SummaryActivity.swift */; };
 		CA0C31559BCBA186A3ED99A2 /* WidgetPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7743FFFD0A0223887FD544A5 /* WidgetPanel.swift */; };
+		CD3454A43D3F8FD834ECD171 /* AppUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05798A38F00D82A830831E9 /* AppUpdates.swift */; };
 		D0F75AC824ABD94BD4DC896E /* BatteryHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */; };
 		D1EFD3FEC4DE4A688B8ECB61 /* maintain-helper.sh in Resources */ = {isa = PBXBuildFile; fileRef = A9779866A50A24CB2D276785 /* maintain-helper.sh */; };
 		D4A5ED5D492CAF80AF90C261 /* BatteryHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F500E9B6E424BB0671EC883 /* BatteryHelperClient.swift */; };
@@ -69,6 +71,7 @@
 		F6E0EDB5B4A13EE0D8AD6E8A /* com.bettermac.fan-helper-v7.plist in Resources */ = {isa = PBXBuildFile; fileRef = F0E7DD1ADE8259489BC270E4 /* com.bettermac.fan-helper-v7.plist */; };
 		F92665AFDD5666398F5ED0A5 /* BetterMacWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 415D11C72A1DD784697F4054 /* BetterMacWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F9D166E20680ECF0C63A7F0E /* FanHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9CEECF57E2FFC6FC98982A /* FanHelperProtocol.swift */; };
+		FD3BFB3827CCE9629AD0EF34 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = DDFF45AAAFDD9B571E079E80 /* Sparkle */; };
 		FFC0B3B8575261707C2BE348 /* HIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDDA69055891E3D251BDCC9 /* HIDTemperatureReader.swift */; };
 /* End PBXBuildFile section */
 
@@ -132,6 +135,7 @@
 		4B22064DBBD977A9337BD6C1 /* SMCShim.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = SMCShim.c; sourceTree = "<group>"; };
 		4C1E2C7BD0D32633E0BBA593 /* SummaryActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryActivity.swift; sourceTree = "<group>"; };
 		4EC332A509EBD0E355491BD7 /* BatteryLimitObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryLimitObservation.swift; sourceTree = "<group>"; };
+		539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SparkleLicense.txt; sourceTree = "<group>"; };
 		56A462E603FC9CA58E4AA786 /* SMCShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SMCShim.h; sourceTree = "<group>"; };
 		5A8B802939DFB83F816347E2 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHelperProtocol.swift; sourceTree = "<group>"; };
@@ -163,6 +167,7 @@
 		CAC697F88A4630E47DFA4FAF /* FanHelperService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanHelperService.swift; sourceTree = "<group>"; };
 		CE51AAD554CE839D6E181B8F /* com.bettermac.fan-helper-v10.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v10.plist"; sourceTree = "<group>"; };
 		D042B25FD6E2D8ED338DB488 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		D05798A38F00D82A830831E9 /* AppUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdates.swift; sourceTree = "<group>"; };
 		D06B1CB74A63C487E7464F42 /* BetterMac-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BetterMac-Bridging-Header.h"; sourceTree = "<group>"; };
 		DA0A89DD99E368E609A78773 /* PowerUIChargeClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PowerUIChargeClient.h; sourceTree = "<group>"; };
 		DC499353680D7D615CA0AF94 /* NativeHiDPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPI.swift; sourceTree = "<group>"; };
@@ -176,6 +181,17 @@
 		FB81693C766A0C8080375C8F /* VirtualScreen.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VirtualScreen.m; sourceTree = "<group>"; };
 		FBEF632998CEE08AB39C8C88 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5DA47696BCC17122FC33455F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD3BFB3827CCE9629AD0EF34 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0AB91F382D6296821A79B97F /* BetterMacFanHelper */ = {
@@ -220,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				5A8B802939DFB83F816347E2 /* AppModel.swift */,
+				D05798A38F00D82A830831E9 /* AppUpdates.swift */,
 				FBEF632998CEE08AB39C8C88 /* Assets.xcassets */,
 				8F500E9B6E424BB0671EC883 /* BatteryHelperClient.swift */,
 				4EC332A509EBD0E355491BD7 /* BatteryLimitObservation.swift */,
@@ -239,6 +256,7 @@
 				DA0A89DD99E368E609A78773 /* PowerUIChargeClient.h */,
 				0B1020CACA5AA4DC5813486A /* PowerUIChargeClient.m */,
 				478BAC4F3C7A5505D37A8FA2 /* SettingsView.swift */,
+				539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */,
 				4C1E2C7BD0D32633E0BBA593 /* SummaryActivity.swift */,
 				858CCADBACDAE8C0DC2C0B92 /* SummaryDial.swift */,
 				7E0B81C663D7844A8FCAE701 /* SystemServices.swift */,
@@ -341,6 +359,7 @@
 			buildPhases = (
 				09A8AC7F0D2A5358F109D6C9 /* Sources */,
 				2C939887E484D62850102B91 /* Resources */,
+				5DA47696BCC17122FC33455F /* Frameworks */,
 				CB6AF6F4647667F5117032F4 /* Embed Foundation Extensions */,
 				C72386308DFBB87768EA12F1 /* Record Build Info */,
 				239D43DF7B5EAB7CD0FA22CE /* Embed Battery Helper */,
@@ -355,6 +374,7 @@
 			);
 			name = BetterMac;
 			packageProductDependencies = (
+				DDFF45AAAFDD9B571E079E80 /* Sparkle */,
 			);
 			productName = BetterMac;
 			productReference = 05EB9F2EDF6F9DBEBCAA7E87 /* BetterMac.app */;
@@ -409,6 +429,9 @@
 			);
 			mainGroup = 1E82D97E1716C1DBC6A3B9FD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				30BCF90352BE69FB8220EA91 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E1A75878E9F609FF1F53F821 /* Products */;
 			projectDirPath = "";
@@ -428,6 +451,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9777A105A69CE9187082DF3C /* Assets.xcassets in Resources */,
+				B9F4F2135554B55E63EBCD31 /* SparkleLicense.txt in Resources */,
 				D1EFD3FEC4DE4A688B8ECB61 /* maintain-helper.sh in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -531,6 +555,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				405968506EDC6FE69664A15B /* AppModel.swift in Sources */,
+				CD3454A43D3F8FD834ECD171 /* AppUpdates.swift in Sources */,
 				D4A5ED5D492CAF80AF90C261 /* BatteryHelperClient.swift in Sources */,
 				7BA302808C8C1C9B1B17453D /* BatteryHelperProtocol.swift in Sources */,
 				BC179654087F0729A789B0BC /* BatteryLimitObservation.swift in Sources */,
@@ -626,7 +651,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -634,7 +659,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
 				SDKROOT = macosx;
@@ -669,7 +694,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -677,7 +702,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
 				SDKROOT = macosx;
@@ -748,7 +773,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -756,7 +781,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;
@@ -813,7 +838,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -821,7 +846,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.4.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;
@@ -963,6 +988,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		30BCF90352BE69FB8220EA91 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DDFF45AAAFDD9B571E079E80 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 30BCF90352BE69FB8220EA91 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D020601A9AD0C133CF6430FE /* Project object */;
 }

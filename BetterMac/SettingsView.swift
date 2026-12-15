@@ -2429,11 +2429,34 @@ private struct CustomSleepDurationEditor: View {
     }
 }
 
+private struct UpdateCard: View {
+    @ObservedObject private var updates = AppUpdates.shared
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        DashboardCard(title: "앱 업데이트", symbol: "arrow.triangle.2.circlepath", minimumHeight: 0,
+                      helpText: "GitHub 공개 릴리스에서 서명된 업데이트를 확인합니다. 설치를 선택하면 앱을 교체하고 다시 엽니다. 헬퍼 업데이트는 볼트와 터빈에서 따로 진행하세요.") {
+            HStack {
+                Toggle("새 버전 자동 확인", isOn: Binding(
+                    get: { updates.automaticallyChecks }, set: updates.setAutomaticChecks
+                ))
+                Spacer()
+                Button("업데이트 확인…") { updates.check() }
+                    .disabled(!updates.canCheck || model.batteryHelperUpdateInProgress || model.fanHelperUpdateInProgress)
+                    .accessibilityHint("GitHub에 새 버전이 있는지 확인합니다.")
+            }
+            Text("설치할 때 BetterMac이 다시 열립니다. 설정은 유지됩니다.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
 struct AppSettingsView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
         VStack(spacing: 16) {
+            UpdateCard()
             MenuBarCustomizationCard(model: model)
             DashboardCard(title: "앱 실행", symbol: "power", minimumHeight: 0, helpText: "메뉴 막대에서만 실행하면 Dock에서 BetterMac 아이콘이 숨겨집니다.") {
                 Toggle("로그인할 때 BetterMac 열기", isOn: Binding(

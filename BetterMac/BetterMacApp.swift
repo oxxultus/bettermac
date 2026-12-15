@@ -3,6 +3,10 @@ import SwiftUI
 import WidgetKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = AppUpdates.shared
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         try? WidgetState.save(nil)
         WidgetCenter.shared.reloadAllTimelines()

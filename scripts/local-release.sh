@@ -23,6 +23,13 @@ stage=$(mktemp -d .build/signed-XXXXXX)
 app="$stage/BetterMac.app"
 ditto .build/Build/Products/Release/BetterMac.app "$app"
 sign() { codesign --force --options runtime "$stamp" --sign "$SIGN_IDENTITY" "$@"; }
+framework="$app/Contents/Frameworks/Sparkle.framework"
+version="$framework/Versions/B"
+sign "$version/XPCServices/Installer.xpc"
+sign --preserve-metadata=entitlements "$version/XPCServices/Downloader.xpc"
+sign "$version/Autoupdate"
+sign "$version/Updater.app"
+sign "$framework"
 for helper in BetterMacBatteryHelper BetterMacFanHelper; do
     tool="$app/Contents/Library/LaunchServices/$helper"
     sign "$tool"

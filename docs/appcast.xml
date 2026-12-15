@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.4.2</title>
-      <description><![CDATA[<p><strong>설정 옆에서 바로 업데이트</strong></p><p>메뉴 막대와 사이드바의 설정 오른쪽에 업데이트 확인 버튼을 추가했습니다. 새 버전이 있으면 파란색 다운로드 버튼으로 바뀝니다.</p><p>한국어 macOS에서 업데이트 안내가 한국어로 표시됩니다. 개발용 빌드가 설치된 위젯을 대신 등록하는 문제도 수정했습니다.</p><p>앱을 다시 열면 기존 설정을 이어서 사용합니다. 0.4.1의 배터리 및 팬 헬퍼는 그대로 사용할 수 있습니다.</p>]]></description>
-      <pubDate>Tue, 15 Dec 2026 01:51:42 +0000</pubDate>
-      <sparkle:version>17</sparkle:version>
-      <sparkle:shortVersionString>0.4.2</sparkle:shortVersionString>
+      <title>BetterMac 0.4.3</title>
+      <description><![CDATA[<p><strong>개인정보 처리방침과 이용약관</strong></p><p>설정에서 두 문서를 오프라인으로 읽을 수 있습니다. 속도 측정과 앱 업데이트 시 어디에 어떤 정보가 전달되는지 확인하세요.</p><p>네트워크에서 Mac에 저장된 측정 기록을 직접 지울 수 있습니다. 업데이트는 기존 기록과 설정을 유지합니다. 0.4.2의 헬퍼는 그대로 사용합니다.</p>]]></description>
+      <pubDate>Tue, 15 Dec 2026 02:49:09 +0000</pubDate>
+      <sparkle:version>18</sparkle:version>
+      <sparkle:shortVersionString>0.4.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.4.2/BetterMac-0.4.2-arm64.dmg"
-                 sparkle:edSignature="bR+oziie8Qg2ZlcTpjnW50Nw9YeX+NDKlKwhLsV6xi4ze2oNKFqhEBMt2LLtCGd2RNdBxeBDPraX85g+Cy+WBQ==" length="2981123" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg"
+                 sparkle:edSignature="uXCU2902s/XD5nwgLB4bwNpieyOMAIfAvOSx9UHDBDbsu1n52g7umJGhumi0bcEu2LHiGMTr5QmSa79RfH9UCw==" length="4081891" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: Qs1S131TESwzg5GlbwPXoydxZvQnBF9nCM3sZLdKX+BxmwSLnbpIcVo2hSmLCcSCVhnGnmYXul5VXrrL0Ny0DQ==
-length: 1576
+edSignature: oBQtx8XisXWrD/39XzPDP53W+5ACQh319yVMSX1HkUQStP0qENiH14zzoIVuAr8nNJhtGnkeSWRBfvNCGlLeAA==
+length: 1453
 -->

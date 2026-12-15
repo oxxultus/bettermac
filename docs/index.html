@@ -36,12 +36,12 @@
           <h1 id="headline">내 맥의 제어판을<br><span>원하는 자리에.</span></h1>
           <p>메뉴 막대에서 밝기와 음량을 조절하고, 데스크탑 위젯에서 배터리와 팬을 확인하거나 잠자기 타이머를 시작하세요.</p>
           <div class="actions">
-            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.4.2/BetterMac-0.4.2-arm64.dmg">
+            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>DMG 다운로드
             </a>
             <a class="guide" href="#install">설치 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           </div>
-          <small>v0.4.2 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
+          <small>v0.4.3 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
         </div>
         <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
           <div class="screens">
@@ -100,7 +100,7 @@
         </article>
         <article>
           <svg class="blue" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24V8m-4 4 4-4 4 4m16-4v16m-4-4 4 4 4-4M12 22l3-12 3 12 2-7"/></svg>
-          <h3>네트워크</h3><p>지금 오가는 데이터와 인터넷 속도 측정 결과를 따로 표시합니다. 직접 실행한 속도 측정은 데이터를 사용하며 중간에 취소할 수 있어요.</p>
+          <h3>네트워크</h3><p>지금 오가는 데이터와 인터넷 속도 측정 결과를 따로 표시합니다. 속도 측정은 Cloudflare에 연결해 회당 약 45 MB를 사용합니다. 최근 30건은 Mac에 저장되며 직접 지울 수 있어요.</p>
         </article>
         <article>
           <svg class="purple" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h19v10a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7Zm19 2h2a4 4 0 0 1 0 8h-2M9 3v2m5-2v2m5-2v2"/></svg>
@@ -124,11 +124,12 @@
       <div>
         <h2 id="install-title">맥에 설치하기</h2>
         <p class="lead">Developer ID로 서명하고 Apple 공증을 받은 설치 파일입니다. Xcode 없이 사용할 수 있습니다.</p>
-        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.4.2">v0.4.2 릴리스 정보 <span aria-hidden="true">↗</span></a>
+        <div class="policy-links"><a href="privacy.html"><strong>개인정보 처리방침</strong></a><a href="terms.html">이용약관</a></div>
+        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.4.3">v0.4.3 릴리스 정보 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="steps">
         <ol class="install-list">
-          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.2/BetterMac-0.4.2-arm64.dmg">BetterMac 0.4.2 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
+          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg">BetterMac 0.4.3 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
           <li>BetterMac을 Applications 폴더로 끌어 놓으세요.</li>
           <li>응용 프로그램에서 BetterMac을 열고 메뉴 막대 아이콘을 클릭하세요.</li>
         </ol>
@@ -168,6 +169,8 @@ bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMa
   </main>
   <footer><div class="wrap bar">
     <a class="brand" href="#top"><img src="assets/icon.png" width="30" height="30" alt="">BetterMac</a>
+    <a href="privacy.html"><strong>개인정보 처리방침</strong></a>
+    <a href="terms.html">이용약관</a>
     <a href="https://github.com/oxxultus/bettermac#readme">README</a>
     <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a>
   </div></footer>

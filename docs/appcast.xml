@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.4.3</title>
-      <description><![CDATA[<p><strong>개인정보 처리방침과 이용약관</strong></p><p>설정에서 두 문서를 오프라인으로 읽을 수 있습니다. 속도 측정과 앱 업데이트 시 어디에 어떤 정보가 전달되는지 확인하세요.</p><p>네트워크에서 Mac에 저장된 측정 기록을 직접 지울 수 있습니다. 업데이트는 기존 기록과 설정을 유지합니다. 0.4.2의 헬퍼는 그대로 사용합니다.</p>]]></description>
-      <pubDate>Tue, 15 Dec 2026 02:49:09 +0000</pubDate>
-      <sparkle:version>18</sparkle:version>
-      <sparkle:shortVersionString>0.4.3</sparkle:shortVersionString>
+      <title>BetterMac 0.4.4</title>
+      <description><![CDATA[<p><strong>화면을 닫아도 잠자기 방지</strong></p><p>졸피뎀에서 옵션을 켜고 타이머를 시작하세요. 앱과 메뉴 막대, 위젯이 같은 설정을 사용합니다. 타이머가 끝나면 이 요청을 해제합니다.</p><p>이 옵션은 기본으로 꺼져 있으며 배터리 헬퍼 8이 필요합니다. 기존 충전 제한은 헬퍼 7에서도 작동합니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에 타이머를 꺼 주세요.</p>]]></description>
+      <pubDate>Fri, 18 Dec 2026 00:16:38 +0000</pubDate>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>0.4.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg"
-                 sparkle:edSignature="uXCU2902s/XD5nwgLB4bwNpieyOMAIfAvOSx9UHDBDbsu1n52g7umJGhumi0bcEu2LHiGMTr5QmSa79RfH9UCw==" length="4081891" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg"
+                 sparkle:edSignature="M4JIR5RiNp4xJhsDle/Mxy9EAmzX+PAzoxy7UtUq+VpbztP3BX31BEwx2IGZCsloJ0aW4CXBWiKKdrmMPTjeAA==" length="4106977" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: oBQtx8XisXWrD/39XzPDP53W+5ACQh319yVMSX1HkUQStP0qENiH14zzoIVuAr8nNJhtGnkeSWRBfvNCGlLeAA==
-length: 1453
+edSignature: BX2+BpKclxFntXxBpxzHspdbPD0xoSBQxoExNLzFHHbkrdeo5Scma9JsFVlY7lhNdDDs3dqYj+aCSsMaZvINBQ==
+length: 1509
 -->

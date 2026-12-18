@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>자주 쓰는 맥 설정을 메뉴 막대와 데스크탑 위젯에서.</strong><br>
   밝기와 음량을 바꾸고 배터리, 팬, 네트워크 상태를 확인하세요.</p>
-  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg"><strong>0.4.3 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg"><strong>0.4.4 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compact.png">
     <img src="docs/assets/popup.png" alt="BetterMac 메뉴 막대에서 배터리와 팬 상태, 밝기, 잠자기 타이머, 네트워크 속도, 음량을 확인하는 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.4.3)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.4.4)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -45,7 +45,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 | 디스플레이 · 프리즘 | 화면별 밝기, HiDPI와 일반 해상도, 주사율 선택. 외장 모니터 밝기는 DDC와 연결 방식에 따라 제한 |
 | 오디오 | 출력 장치 전환, 음량 조절, 음소거 |
 | 네트워크 | 실시간 전송량과 인터넷 속도 측정 결과를 구분해 표시. 속도 측정은 외부 통신과 데이터 사용이 발생하며 취소 가능 |
-| 잠자기 방지 · 졸피뎀 | 프리셋, 최대 24시간 타이머, 직접 중지할 때까지 무기한 유지 |
+| 잠자기 방지 · 졸피뎀 | 프리셋, 최대 24시간 타이머, 무기한 유지, MacBook 덮개를 닫아도 잠자기 방지 |
 
 <details>
 <summary>카드 배치와 너비를 바꾸는 화면 보기</summary>
@@ -55,11 +55,20 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 <a id="install"></a>
 ## 설치와 업데이트
 
-1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.4.3/BetterMac-0.4.3-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 열고 메뉴 막대의 아이콘을 선택합니다. 충전·팬 제어가 필요하면 **볼트** 또는 **터빈**에서 해당 헬퍼를 설치하고 관리자 승인을 완료합니다.
 3. 메뉴 막대나 사이드바의 **설정 오른쪽**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 헬퍼는 업데이트가 표시될 때 별도로 갱신합니다.
 
 **설정 → 앱 업데이트**에서 버전과 진행 상태를 확인할 수 있습니다. **새 버전 자동 확인**은 기본적으로 꺼져 있으며, 켜도 다운로드는 직접 시작합니다. 0.4.1은 이 화면의 **업데이트 확인…**에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요.
+
+### MacBook 덮개를 닫고 작업 계속하기
+
+**졸피뎀 → 화면을 닫아도 잠자기 방지**를 켜고 타이머를 시작합니다. 처음에는 꺼져 있습니다. 설치나 업데이트 안내가 보이면 배터리 헬퍼 8 이상을 승인하세요. 기존 충전 제한은 헬퍼 7에서도 작동합니다.
+
+- 타이머가 작동 중이면 토글 변경을 바로 반영합니다. 앱, 메뉴 막대, 위젯에서 시작한 타이머에 같은 설정을 사용합니다.
+- **덮개를 닫아도 잠자기 방지 중** 표시를 확인하고 덮개를 닫으세요. 외장 화면을 연결할 필요는 없습니다. 전원이나 macOS 상태에 따라 잠들 수 있습니다.
+- 타이머가 끝나면 이 기능의 잠자기 방지 요청을 해제합니다. 토글 설정은 다음에도 유지됩니다. 클램쉘 자동 방전이 별도로 작동 중이면 해당 보호는 계속됩니다.
+- 수동 잠자기도 제한될 수 있습니다. 통풍이 잘되는 곳에서 사용하고 가방에 넣기 전에 타이머를 끄세요.
 
 ### 직접 빌드하기
 
@@ -71,7 +80,7 @@ cd bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.4.3 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.4.3.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.4.4 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.4.4.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면과 오디오, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 

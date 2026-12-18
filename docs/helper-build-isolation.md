@@ -2,7 +2,7 @@
 
 Each helper compiles its own XPC protocol and `Shared/HelperTrust.swift`. The app compiles both protocols. Keep the source lists explicit in `project.yml` and regenerate the checked-in project with XcodeGen.
 
-The launchd labels end in `v5` and `v11` for continuity. Battery revision 6 and fan revision 13 are their independent embedded `CFBundleVersion` values. Increment the affected target’s `CURRENT_PROJECT_VERSION` when shipping a helper change, including changes to shared trust logic. An app-only change requires only an app build number. Retain backwards-compatible XPC interfaces for existing installations.
+The launchd labels end in `v5` and `v11` for continuity. Battery revision 8 and fan revision 13 are their independent embedded `CFBundleVersion` values. Increment the affected target’s `CURRENT_PROJECT_VERSION` when shipping a helper change, including changes to shared trust logic. An app-only change requires only an app build number. Retain backwards-compatible XPC interfaces for existing installations.
 
 The app validates the signed revision and checks the installed manifest. An old unversioned or ad hoc helper needs a one-time replacement. Rebuilding an unchanged revision under the same team does not prompt for an update. A newer signed revision blocks downgrade. Use **관리 → 재설치** to replace an equal revision deliberately.
 

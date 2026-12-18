@@ -120,7 +120,7 @@ final class BatteryPolicyController {
     private var calibrationPhase: CalibrationPhase?
     private var holdStartedAt: Date?
     private let policyLock = NSRecursiveLock()
-    private let sleepLease = ClamshellSleepLease()
+    private let sleepProtection = ClosedLidProtection()
     private var statusMessage = "연결됨"
     private var legacyChargingAllowed = false
     private var thermalHolding = false
@@ -158,6 +158,7 @@ final class BatteryPolicyController {
         defer { policyLock.unlock() }
         stopping = true
         timer?.cancel()
+        sleepProtection.clearTimers()
         let discharge = Result { try setDischarging(false) }
         try chargeHold.setHeld(false)
         try discharge.get()
@@ -178,8 +179,28 @@ final class BatteryPolicyController {
     }
 
     private func reapply() {
+        // A failed SMC write must not strand an expired timer-only hold.
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        guard !stopping else { return }
+        do { try sleepProtection.expireTimers() }
+        catch { NSLog("BetterMacBatteryHelper lid timer expiry: %@", error.localizedDescription) }
         do { try apply() }
         catch { NSLog("BetterMacBatteryHelper policy error: %@", error.localizedDescription) }
+    }
+
+    func renewLidTimer(for id: UUID, seconds: Double) throws {
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        guard !stopping else { throw ClamshellSleepLease.failure("헬퍼 종료 중입니다.") }
+        try sleepProtection.renewTimer(for: id, seconds: seconds)
+    }
+
+    func cancelLidTimer(for id: UUID) {
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        do { try sleepProtection.disconnect(id) }
+        catch { NSLog("BetterMacBatteryHelper lid timer recovery: %@", error.localizedDescription) }
     }
 
     func renewDischarge(active: Bool, externalDisplay: Bool) throws -> String {
@@ -254,7 +275,7 @@ final class BatteryPolicyController {
         catch {
             permit = DischargePermit()
             var failureMessage = "클램쉘/충전 제어 오류: \(error.localizedDescription)"
-            // Never leave sleep disabled after a failed control operation.
+            // Release the discharge hold without cancelling an independent timer.
             // If adapter recovery fails, retain the journal for the next retry.
             do { try setDischarging(false) }
             catch { failureMessage += " · 복구 대기: \(error.localizedDescription)" }
@@ -337,7 +358,7 @@ final class BatteryPolicyController {
             (policy.calibrationMode ? closed : permit.externalDisplay)
         if protect {
             try displayHold.setHeld(true)
-            try sleepLease.acquire()
+            try sleepProtection.setDischarge(true)
         }
         if SMCController.usesGoldenGateRange {
             try SMCController.setTahoeDischarging(enabled: allowed)
@@ -345,7 +366,7 @@ final class BatteryPolicyController {
             try SMCController.setForceDischarging(enabled: allowed)
         }
         if !protect {
-            try sleepLease.release()
+            try sleepProtection.setDischarge(false)
             try displayHold.setHeld(false)
         }
         if allowed && SMCController.usesGoldenGateRange {
@@ -463,6 +484,51 @@ final class BatteryPolicyController {
     }
 }
 
+// Serialized by policyLock. The adapter and each XPC client own independent
+// holds on one journal. Every policy pass checks the timer deadlines.
+final class ClosedLidProtection {
+    private let lease: ClamshellSleepLease
+    private var discharge = false
+    private var timers: [UUID: ContinuousClock.Instant] = [:]
+
+    init(_ lease: ClamshellSleepLease = ClamshellSleepLease()) { self.lease = lease }
+
+    func setDischarge(_ active: Bool) throws {
+        if active { try lease.acquire() }
+        discharge = active
+        if !discharge { try expireTimers() }
+    }
+
+    func expireTimers(now: ContinuousClock.Instant = .now) throws {
+        timers = timers.filter { $0.value > now }
+        if !discharge && timers.isEmpty { try lease.release() }
+    }
+
+    func renewTimer(for id: UUID, seconds: Double, now: ContinuousClock.Instant = .now) throws {
+        guard seconds.isFinite, seconds >= 0 else { throw ClamshellSleepLease.failure("잘못된 타이머 시간입니다.") }
+        if seconds == 0 {
+            timers[id] = nil
+            try expireTimers(now: now)
+            return
+        }
+        do {
+            try lease.acquire()
+            timers[id] = now.advanced(by: .seconds(min(15, seconds)))
+        } catch {
+            timers[id] = nil
+            try expireTimers(now: now)
+            throw error
+        }
+    }
+
+    func disconnect(_ id: UUID) throws {
+        guard timers[id] != nil else { return }
+        try renewTimer(for: id, seconds: 0)
+    }
+
+    func clearTimers() { timers.removeAll() }
+}
+
 // A journaled lease, not a permanent power preference. The helper owns only its
 // change to SleepDisabled; Zolpidem's independent IOPM assertions are untouched.
 final class ClamshellSleepLease {
@@ -476,7 +542,7 @@ final class ClamshellSleepLease {
         url: URL = URL(fileURLWithPath: "/Library/Application Support/BetterMac/clamshell-sleep-lease.json"),
         read: @escaping () throws -> Bool = {
             guard let value = rootBool("SleepDisabled") else {
-                throw failure("잠자기 상태를 확인하지 못했습니다. 강제 방전을 시작하지 않습니다.")
+                throw failure("잠자기 상태를 확인하지 못했습니다.")
             }
             return value
         },
@@ -489,7 +555,7 @@ final class ClamshellSleepLease {
 
     func acquire() throws {
         if active {
-            guard try read() else { throw Self.failure("잠자기 억제가 해제되어 강제 방전을 중단합니다.") }
+            guard try read() else { throw Self.failure("시스템 잠자기 방지가 해제되었습니다.") }
             return
         }
         guard !FileManager.default.fileExists(atPath: url.path) else {
@@ -499,7 +565,7 @@ final class ClamshellSleepLease {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(Journal(original: original)).write(to: url, options: .atomic)
         if !original { try write(true) }
-        guard try read() else { throw Self.failure("잠자기 억제를 확인하지 못해 강제 방전을 시작하지 않습니다.") }
+        guard try read() else { throw Self.failure("시스템 잠자기 방지 적용을 확인하지 못했습니다.") }
         active = true
     }
 

@@ -38,6 +38,13 @@ enum HelperInstallation {
         return info as? [String: Any]
     }
 
+    var installedRevision: Int? {
+        guard let manifest, let expected = try? Data(contentsOf: manifest),
+              (try? Data(contentsOf: daemon)) == expected,
+              FileManager.default.isExecutableFile(atPath: installed.path) else { return nil }
+        return revision(at: installed)
+    }
+
     var updateAvailable: Bool {
         guard state == .enabled else { return false }
         guard let local = revision(at: installed), let offered = revision(at: bundled) else { return true }

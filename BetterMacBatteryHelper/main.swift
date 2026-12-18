@@ -1,9 +1,15 @@
 import Foundation
 
 final class BatteryHelperService: NSObject, BatteryHelperProtocol, NSXPCListenerDelegate {
+    private let clientID = UUID()
+
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         connection.exportedInterface = NSXPCInterface(with: BatteryHelperProtocol.self)
-        connection.exportedObject = self
+        let client = BatteryHelperService()
+        connection.exportedObject = client
+        connection.invalidationHandler = { [id = client.clientID] in
+            BatteryPolicyController.shared.cancelLidTimer(for: id)
+        }
         connection.resume()
         return true
     }
@@ -35,6 +41,15 @@ final class BatteryHelperService: NSObject, BatteryHelperProtocol, NSXPCListener
                 sailingMode: sailingMode
             ))
             reply(true, "정책 적용됨")
+        } catch {
+            reply(false, error.localizedDescription)
+        }
+    }
+
+    func renewLidTimer(seconds: Double, reply: @escaping (Bool, String) -> Void) {
+        do {
+            try BatteryPolicyController.shared.renewLidTimer(for: clientID, seconds: seconds)
+            reply(true, "")
         } catch {
             reply(false, error.localizedDescription)
         }

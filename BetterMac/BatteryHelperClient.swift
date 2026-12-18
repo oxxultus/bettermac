@@ -45,7 +45,7 @@ final class BatteryHelperClient {
     private var connection: NSXPCConnection?
 
     var state: BatteryHelperState { installation.state }
-    var updateAvailable: Bool { installation.updateAvailable }
+    var revision: Int { installation.installedRevision ?? 0 }
 
     func install() throws {
         defer { resetConnection() }
@@ -76,6 +76,18 @@ final class BatteryHelperClient {
                 sailingMode: sailingMode,
                 reply: { reply.finish(.success(($0, $1))) }
             )
+        } onError: { reply.finish(.failure($0)) }
+    }
+
+    func renewLidTimer(seconds: Double, completion: @escaping (Bool, String) -> Void) {
+        let reply = HelperReply<(Bool, String)> { result in
+            switch result {
+            case .success(let value): completion(value.0, value.1)
+            case .failure(let error): completion(false, error.localizedDescription)
+            }
+        }
+        withProxy {
+            $0.renewLidTimer(seconds: seconds) { reply.finish(.success(($0, $1))) }
         } onError: { reply.finish(.failure($0)) }
     }
 

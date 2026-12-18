@@ -510,10 +510,10 @@ private struct BatteryView: View {
                             Toggle("클램쉘에서도 자동 방전", isOn: $model.clamshellDischarge)
                                 .labelsHidden()
                                 .toggleStyle(.switch)
-                                .disabled(model.batteryHelperUpdateAvailable || !model.autoDischarge)
+                                .disabled(model.batteryPolicyNeedsUpdate || !model.autoDischarge)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        if model.batteryHelperUpdateAvailable {
+                        if model.batteryPolicyNeedsUpdate {
                             Text("이 옵션을 사용하려면 Battery Helper를 업데이트하세요.").font(.caption)
                         } else if model.autoDischarge && model.clamshellDischarge {
                             Text("외장 화면 보호 중에는 수동 잠자기도 일시 제한됩니다. 화면을 분리하거나 앱을 종료하면 보호를 해제합니다.")
@@ -527,7 +527,7 @@ private struct BatteryView: View {
                         }
                     }
                 }
-                .disabled(!model.batteryProtection || model.calibrationMode || model.batteryHelperUpdateAvailable)
+                .disabled(!model.batteryProtection || model.calibrationMode || model.batteryPolicyNeedsUpdate)
 
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 300), spacing: 16, alignment: .top)],
@@ -605,7 +605,7 @@ private struct BatteryView: View {
                     )
                     }
                 }
-                .disabled(model.batteryHelperUpdateAvailable || !model.batteryProtection)
+                .disabled(model.batteryPolicyNeedsUpdate || !model.batteryProtection)
                 }
                 .onPreferenceChange(BatteryProtectionHelpHeight.self) { protectionHelpHeight = $0 }
 
@@ -677,6 +677,7 @@ private struct HelperStatusRow: View {
         if !supported { return installed ? "설치됨 · 이 Mac에서는 사용 안 함" : "설치 불필요" }
         if HelperTrust.team == nil { return "헬퍼를 사용하려면 팀 서명이 필요합니다" }
         if !installed { return "설치 필요" }
+        if battery && update && !model.batteryPolicyNeedsUpdate { return "덮개 잠자기 방지용 업데이트" }
         if update { return "업데이트 필요" }
         if !monitoring { return "설치됨 · 모니터링 꺼짐" }
         if !responsive { return "응답 확인 필요" }
@@ -2238,6 +2239,40 @@ struct CaffeineView: View {
                 CaffeineDurationButton(title: "끄기", symbol: "power", active: !model.preventSleep) {
                     withAnimation(.easeInOut(duration: 0.22)) { model.stopPreventSleep() }
                 }
+            }
+            if MacHardware.current.hasInternalBattery {
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("화면을 닫아도 잠자기 방지", isOn: $model.preventSleepWithLidClosed)
+                        .toggleStyle(.switch)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if model.preventSleepWithLidClosed {
+                        if model.batteryHelperUpdateInProgress {
+                            Text(model.batteryHelperUpdateStage)
+                        } else if !model.lidTimerSupported {
+                            Text("덮개를 닫아도 유지하려면 배터리 헬퍼가 필요합니다.")
+                            if HelperTrust.team != nil {
+                                let installed = model.batteryHelperState == .enabled
+                                Button(installed ? "배터리 헬퍼 업데이트" : "배터리 헬퍼 설치") {
+                                    if installed { model.reinstallBatteryHelper() }
+                                    else { model.installBatteryHelper() }
+                                }
+                                .disabled(model.batteryFeatureTransitioning || model.fanHelperUpdateInProgress)
+                            } else {
+                                Text("팀 서명된 BetterMac을 설치해 주세요.")
+                            }
+                        }
+                        Text("타이머가 켜진 동안 수동 잠자기도 제한될 수 있습니다. 가방에 넣기 전에 타이머를 꺼 주세요.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("켜 두면 타이머가 작동할 때만 적용됩니다.").foregroundStyle(.secondary)
+                    }
+                    if !model.lidTimerMessage.isEmpty {
+                        Text(model.lidTimerMessage).fontWeight(.medium)
+                    }
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .sheet(isPresented: $showsCustomDuration) {

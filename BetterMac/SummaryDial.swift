@@ -422,7 +422,7 @@ struct SummaryBatteryCard: View {
                     SummaryDial(value: model.chargeLimit, range: (model.allowChargeLimitsBelow80 ? 30.0 : 80.0)...100,
                                 step: 5, title: "충전 상한", symbol: "bolt.fill", color: color,
                                 diameter: compact ? 74 : 92, valueColor: valueColor) { model.chargeLimit = $0 }
-                        .disabled(model.batteryFeatureTransitioning || model.batteryHelperUpdateInProgress || model.batteryHelperUpdateAvailable)
+                        .disabled(model.batteryFeatureTransitioning || model.batteryHelperUpdateInProgress || model.batteryPolicyNeedsUpdate)
                     Text("충전 상한").font(.caption.weight(.medium)).foregroundStyle(.secondary)
                 }
                 .frame(width: compact ? 88 : 120)
@@ -473,7 +473,7 @@ struct SummaryBatteryCard: View {
     }
 
     private var observation: String {
-        if model.batteryHelperUpdateAvailable { return "헬퍼 업데이트 필요" }
+        if model.batteryPolicyNeedsUpdate { return "헬퍼 업데이트 필요" }
         if model.batteryPowerState == .automatic { return "목표 \(Int(model.chargeLimit))%에서 어댑터 복구" }
         switch model.batteryLimitObservation.state {
         case .systemGauging: return model.autoDischarge ? "macOS 잔량 보정 중 · 자동 방전 대기" : "macOS 잔량 보정 중 · 임시 목표 100%"

@@ -41,7 +41,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.battery-helper
         PRODUCT_NAME: BetterMacBatteryHelper
-        CURRENT_PROJECT_VERSION: 7
+        CURRENT_PROJECT_VERSION: 8
         GENERATE_INFOPLIST_FILE: YES
         CREATE_INFOPLIST_SECTION_IN_BINARY: YES
         CODE_SIGN_STYLE: Automatic
@@ -67,8 +67,8 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: 0.4.3
-        CURRENT_PROJECT_VERSION: 18
+        MARKETING_VERSION: 0.4.4
+        CURRENT_PROJECT_VERSION: 19
   BetterMac:
     type: application
     platform: macOS
@@ -103,8 +103,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
-        MARKETING_VERSION: 0.4.3
-        CURRENT_PROJECT_VERSION: 18
+        MARKETING_VERSION: 0.4.4
+        CURRENT_PROJECT_VERSION: 19
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h

@@ -47,6 +47,64 @@ import Foundation
             precondition(!permit.allows(policy, lidClosed: false, now: now))
             precondition(!policy.allowsDischarge(requested: false, lidClosed: true))
         }
+        try test("timer renews, expires after a stalled client, and respects shorter remaining time") {
+            var value = false
+            var writes: [Bool] = []
+            let protection = ClosedLidProtection(ClamshellSleepLease(url: directory.appendingPathComponent("time"), read: { value }, write: { value = $0; writes.append(value) }))
+            let id = UUID(), start = ContinuousClock.now
+            try protection.renewTimer(for: id, seconds: 3600, now: start)
+            try protection.renewTimer(for: id, seconds: 3600, now: start + .seconds(5))
+            try protection.expireTimers(now: start + .seconds(16))
+            precondition(value && writes == [true])
+            try protection.expireTimers(now: start + .seconds(20))
+            precondition(!value)
+            try protection.renewTimer(for: id, seconds: 2, now: start + .seconds(22))
+            try protection.expireTimers(now: start + .seconds(24))
+            precondition(!value && writes == [true, false, true, false])
+        }
+        try test("timer and adapter protection release independently in either order") {
+            var value = false
+            let protection = ClosedLidProtection(ClamshellSleepLease(url: directory.appendingPathComponent("shared"), read: { value }, write: { value = $0 }))
+            let id = UUID()
+            try protection.setDischarge(true)
+            try protection.renewTimer(for: id, seconds: 15)
+            try protection.setDischarge(false)
+            precondition(value)
+            try protection.setDischarge(true)
+            try protection.renewTimer(for: id, seconds: 0)
+            precondition(value)
+            try protection.setDischarge(false)
+            precondition(!value)
+        }
+        try test("disconnect only cancels the matching client and shutdown drops all timers") {
+            var value = false
+            let protection = ClosedLidProtection(ClamshellSleepLease(url: directory.appendingPathComponent("clients"), read: { value }, write: { value = $0 }))
+            let old = UUID(), current = UUID()
+            try protection.renewTimer(for: old, seconds: 15)
+            try protection.renewTimer(for: current, seconds: 15)
+            try protection.disconnect(old)
+            precondition(value)
+            try protection.disconnect(current)
+            precondition(!value)
+            try protection.renewTimer(for: current, seconds: 15)
+            protection.clearTimers()
+            try protection.setDischarge(false)
+            precondition(!value)
+        }
+        try test("reject invalid durations and unverified holds, then restore a pre-existing hold") {
+            var value = false
+            let url = directory.appendingPathComponent("readback")
+            let protection = ClosedLidProtection(ClamshellSleepLease(url: url, read: { value }, write: { _ in }))
+            let id = UUID()
+            for duration in [Double.nan, .infinity, -1, 10] {
+                expectFailure { try protection.renewTimer(for: id, seconds: duration) }
+                precondition(!FileManager.default.fileExists(atPath: url.path))
+            }
+            value = true
+            try protection.renewTimer(for: id, seconds: 15)
+            try protection.disconnect(id)
+            precondition(value && !FileManager.default.fileExists(atPath: url.path))
+        }
         try test("lease restores original setting and is idempotent") {
             var value = false
             var writes: [Bool] = []

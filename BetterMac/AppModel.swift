@@ -151,6 +151,16 @@ final class AppModel: ObservableObject {
     @Published var launchAtLogin = true
     @Published var menuBarOnly = UserDefaults.standard.object(forKey: "MenuBarOnly") as? Bool ?? true
     @Published var preventSleep = false
+    @Published var preventSleepWithLidClosed = storedBool("PreventSleepWithLidClosed", default: false) {
+        didSet {
+            UserDefaults.standard.set(preventSleepWithLidClosed, forKey: "PreventSleepWithLidClosed")
+            syncLidTimer()
+        }
+    }
+    @Published private(set) var lidTimerMessage = ""
+    private var lidTimerRequested = false
+    private var lidTimerGeneration = 0
+    private var lidTimerInFlight = false
     @Published var preventSleepUntil: Date?
     @Published var preventSleepStartedAt: Date?
     @Published var wifiEnabled = true
@@ -160,7 +170,7 @@ final class AppModel: ObservableObject {
     @Published var batteryLevel = 0
     var batteryPowerState: BatteryPowerState {
         BatteryPowerState(source: batteryState, charging: isBatteryCharging, current: batteryCurrentMilliAmps,
-                          adapterCutConfirmed: batteryHelperResponsive && !batteryHelperUpdateAvailable
+                          adapterCutConfirmed: batteryHelperResponsive && !batteryPolicyNeedsUpdate
                             && batteryHelperDiagnostic.contains("어댑터 차단 확인"))
     }
     var batteryPowerStatus: String { batteryPowerState.rawValue }
@@ -212,7 +222,11 @@ final class AppModel: ObservableObject {
     @Published var batteryHelperControlAvailable = false
     @Published var batteryHelperDiagnostic = ""
     @Published var nativeChargeLimitAvailable = false
-    @Published var batteryHelperUpdateAvailable = false
+    @Published private(set) var batteryHelperRevision = 0
+    // Revision 7 still supports every charge and discharge command.
+    var batteryPolicyNeedsUpdate: Bool { batteryHelperState == .enabled && batteryHelperRevision < 7 }
+    var lidTimerSupported: Bool { batteryHelperState == .enabled && batteryHelperRevision >= 8 }
+    var batteryHelperUpdateAvailable: Bool { batteryHelperState == .enabled && !lidTimerSupported }
     @Published var batteryHelperUpdateInProgress = false
     @Published var batteryHelperUpdateStage = "관리자 승인 대기 중"
     @Published var batteryFeatureRequested = false
@@ -289,7 +303,7 @@ final class AppModel: ObservableObject {
     // The settings-based backend does not expose independent temperature or
     // restart-threshold control. Keep preferences, but do not advertise enforcement.
     var customChargeGuardsAvailable: Bool { ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 }
-    var thermalControlAvailable: Bool { chargeEnforcementAvailable && !batteryHelperUpdateAvailable }
+    var thermalControlAvailable: Bool { chargeEnforcementAvailable && !batteryPolicyNeedsUpdate }
     var forcedDischargeAvailable: Bool {
         batteryHelperState == .enabled && batteryHelperResponsive
     }
@@ -331,6 +345,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.pollTick += 1
+                self.syncLidTimer()
                 let hasVisibleWindow = NSApplication.shared.windows.contains { $0.isVisible && $0.canBecomeKey }
                 guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {
                     if self.autoDischarge && self.batteryLimitObservation.target != nil {
@@ -345,7 +360,7 @@ final class AppModel: ObservableObject {
 
     func refresh(refreshDisplays: Bool = true, periodic: Bool = false) {
         defer { publishWidgetState() }
-        let needsPolicySync = batteryHelperState != .enabled || batteryHelperUpdateAvailable
+        let needsPolicySync = batteryHelperState != .enabled || batteryPolicyNeedsUpdate
         if MacHardware.current.hasInternalBattery {
             let battery = SystemServices.battery()
             if batteryLevel != battery.level { batteryLevel = battery.level }
@@ -392,8 +407,11 @@ final class AppModel: ObservableObject {
             if !batteryHelperUpdateInProgress {
                 let state = BatteryHelperClient.shared.state
                 if batteryHelperState != state { batteryHelperState = state }
-                let update = BatteryHelperClient.shared.updateAvailable
-                if batteryHelperUpdateAvailable != update { batteryHelperUpdateAvailable = update }
+                let revision = BatteryHelperClient.shared.revision
+                if batteryHelperRevision != revision {
+                    batteryHelperRevision = revision
+                    syncLidTimer()
+                }
                 probeBatteryHelper(synchronizeOnSuccess: needsPolicySync)
             }
             if !fanHelperUpdateInProgress && !removingFanHelper {
@@ -470,7 +488,7 @@ final class AppModel: ObservableObject {
                 if self.batteryHelperResponsive != responsive { self.batteryHelperResponsive = responsive }
                 if self.batteryHelperControlAvailable != controlAvailable { self.batteryHelperControlAvailable = controlAvailable }
                 if self.batteryHelperDiagnostic != message { self.batteryHelperDiagnostic = message }
-                if controlAvailable && synchronizeOnSuccess && !self.batteryHelperUpdateAvailable { self.synchronizeBatteryPolicy() }
+                if controlAvailable && synchronizeOnSuccess && !self.batteryPolicyNeedsUpdate { self.synchronizeBatteryPolicy() }
             }
         }
     }
@@ -1070,7 +1088,7 @@ final class AppModel: ObservableObject {
             batteryFeatureTransitioning = false
             return
         }
-        if batteryHelperUpdateAvailable {
+        if batteryPolicyNeedsUpdate {
             performBatteryHelperInstall(isUpdate: true) { [weak self] success, message in
                 Task { @MainActor in
                     guard let self, self.batteryFeatureTransitioning else { return }
@@ -1296,8 +1314,44 @@ final class AppModel: ObservableObject {
         startPreventSleep(until: minutes.map { Date().addingTimeInterval(Double($0 * 60)) }, startedAt: .now)
     }
 
+    private func syncLidTimer() {
+        let remaining = preventSleepUntil?.timeIntervalSinceNow ?? 15
+        let requested = preventSleep && preventSleepWithLidClosed && remaining > 0
+        guard requested || lidTimerRequested else { return }
+        guard MacHardware.current.hasInternalBattery, lidTimerSupported, !batteryHelperUpdateInProgress else {
+            lidTimerGeneration += 1
+            lidTimerInFlight = false
+            if !lidTimerMessage.isEmpty { lidTimerMessage = "" }
+            return
+        }
+
+        // A slow reply must still reach the UI. A stop or restart always takes priority.
+        guard !lidTimerInFlight || requested != lidTimerRequested else { return }
+        lidTimerInFlight = true
+        lidTimerGeneration += 1
+        let generation = lidTimerGeneration
+        if requested != lidTimerRequested {
+            lidTimerMessage = requested ? "덮개 잠자기 방지 확인 중…" : "덮개 잠자기 방지 해제 중…"
+        }
+        lidTimerRequested = requested
+        BatteryHelperClient.shared.renewLidTimer(seconds: requested ? min(remaining, 15) : 0) { [weak self] ok, detail in
+            Task { @MainActor in
+                guard let self, self.lidTimerGeneration == generation else { return }
+                self.lidTimerInFlight = false
+                let message: String
+                if ok {
+                    message = requested ? "덮개를 닫아도 잠자기 방지 중" : ""
+                } else {
+                    self.lidTimerRequested = true // Retry a failed release on the next poll.
+                    message = (requested ? "덮개 잠자기 방지 미확인 · " : "해제 미확인 · ") + detail
+                }
+                if self.lidTimerMessage != message { self.lidTimerMessage = message }
+            }
+        }
+    }
+
     private func startPreventSleep(until end: Date?, startedAt: Date) {
-        defer { publishWidgetState() }
+        defer { syncLidTimer(); publishWidgetState() }
         do {
             try SystemServices.setPreventSleep(true)
         } catch {
@@ -1323,7 +1377,7 @@ final class AppModel: ObservableObject {
     }
 
     func stopPreventSleep() {
-        defer { publishWidgetState() }
+        defer { syncLidTimer(); publishWidgetState() }
         preventSleepTask?.cancel()
         preventSleepTask = nil
         preventSleep = false
@@ -1384,7 +1438,7 @@ final class AppModel: ObservableObject {
                 case .success:
                     self.batteryHelperUpdateStage = "Helper 연결 확인 중"
                     self.batteryHelperState = BatteryHelperClient.shared.state
-                    self.batteryHelperUpdateAvailable = BatteryHelperClient.shared.updateAvailable
+                    self.batteryHelperRevision = BatteryHelperClient.shared.revision
                     BatteryHelperClient.shared.probe { [weak self] responsive, controlAvailable, message in
                         DispatchQueue.main.async {
                             guard let self else { return }
@@ -1392,6 +1446,7 @@ final class AppModel: ObservableObject {
                             if self.batteryHelperControlAvailable != controlAvailable { self.batteryHelperControlAvailable = controlAvailable }
                             if self.batteryHelperDiagnostic != message { self.batteryHelperDiagnostic = message }
                             self.batteryHelperUpdateInProgress = false
+                            self.syncLidTimer()
                             let resultMessage = controlAvailable
                                 ? "Battery Helper \(isUpdate ? "업데이트" : "설치") 완료"
                                 : (responsive
@@ -1439,7 +1494,7 @@ final class AppModel: ObservableObject {
                     self.batteryHelperState = .notInstalled
                     self.batteryHelperResponsive = false
                     self.batteryHelperControlAvailable = false
-                    self.batteryHelperUpdateAvailable = false
+                    self.batteryHelperRevision = 0
                     self.batteryHelperDiagnostic = ""
                     self.disabledFeatures.insert(.battery)
                     UserDefaults.standard.set(self.disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
@@ -1473,7 +1528,7 @@ final class AppModel: ObservableObject {
             completion?(false, "배터리 헬퍼 관리 중입니다.")
             return
         }
-        guard !batteryHelperUpdateAvailable || recoveringRemoval else {
+        guard !batteryPolicyNeedsUpdate || recoveringRemoval else {
             let message = "클램쉘 보호 적용을 위해 Battery Helper를 업데이트해 주세요."
             if reportResult { systemMessage = message }
             completion?(false, message)
@@ -1618,7 +1673,7 @@ final class AppModel: ObservableObject {
         }
 
         if let upper = batteryLimitObservation.target, autoDischarge, batteryProtection, !calibrationMode,
-           chargeEnforcementAvailable, !batteryHelperUpdateAvailable, !batteryHelperUpdateInProgress {
+           chargeEnforcementAvailable, !batteryPolicyNeedsUpdate, !batteryHelperUpdateInProgress {
             let request = dischargeCycle.request(gauging: systemGauging, level: battery.level, upper: upper,
                                                  pluggedIn: battery.adapterPresent, valid: battery.hasChargingTelemetry,
                                                  full: battery.fullyCharged, charging: battery.isCharging,

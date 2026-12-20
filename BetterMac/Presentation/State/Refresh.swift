@@ -7,7 +7,7 @@ extension AppModel {
         refreshBattery()
         if refreshDisplays { reloadDisplays() }
 
-        if !periodic || selectedFeature == .overview || selectedFeature == .network
+        if !periodic || selectedFeature == .overview || selectedFeature == .network || selectedFeature == .appearance
             || presentedControls.contains(.network) {
             requestNetworkRefresh()
         }
@@ -45,7 +45,7 @@ extension AppModel {
             }
         }
         if periodic, selectedFeature == .battery, !pollTick.isMultiple(of: 6) { probeBatteryHelper() }
-        if !periodic || pollTick.isMultiple(of: 6) || selectedFeature == .overview || selectedFeature == .turbine || fanCurveEnabled
+        if !periodic || pollTick.isMultiple(of: 6) || selectedFeature == .overview || selectedFeature == .turbine || selectedFeature == .appearance || fanCurveEnabled
             || presentedControls.contains(.turbine) {
             refreshThermals()
         }

@@ -40,9 +40,9 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 | 실제 충전 확인 | [BatteryMonitoring](../BetterMac/Presentation/Features/Volt/State/BatteryMonitoring.swift) | [BatteryLimitObservation](../Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift) | [MacBattery](../BetterMac/Adapters/Battery/MacBattery.swift) |
 | 팬 | [FanControl](../BetterMac/Presentation/Features/Turbine/State/FanControl.swift) | [FanCommand](../Modules/Sources/BetterMacDomain/Fans/FanCommand.swift) → [ControlFans](../Modules/Sources/BetterMacApplication/Fans/ControlFans.swift) | [FanHelperClient](../BetterMac/Adapters/Fans/FanHelperClient.swift) → [팬 데몬](../BetterMacFanHelper/FanHelperService.swift) |
 | 헬퍼 설치·해제 | [HelperManagement](../BetterMac/Presentation/State/Helpers/HelperManagement.swift) | [HelperPlan](../Modules/Sources/BetterMacDomain/Helpers/HelperPlan.swift) → [ManageHelpers](../Modules/Sources/BetterMacApplication/Helpers/ManageHelpers.swift) | [MacHelperRegistry](../BetterMac/Adapters/Helpers/MacHelperRegistry.swift) |
-| 카드 순서·너비 | [MenuBarView](../BetterMac/Presentation/MenuBar/MenuBarView.swift) | [MenuBarConfiguration](../BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift) | [Rust 계산](../Core/lib.rs) |
+| 빠른 제어 표시·순서 | [미리보기](../BetterMac/Presentation/Appearance/AppearanceView.swift) | [QuickAccess](../BetterMac/Presentation/Notch/QuickAccess.swift) | [노치](../BetterMac/Presentation/Notch/NotchView.swift) |
 
-디스플레이, 네트워크, 잠자기는 [기능별 상태](../BetterMac/Presentation/Features)에서, 로그인은 [앱 설정](../BetterMac/Presentation/State/AppPreferences.swift)에서 [각 macOS 구현](../BetterMac/Adapters)을 직접 호출합니다. 별도 실행 모듈은 충전·팬·헬퍼 관리에 적용했습니다. [Rust](../Core/lib.rs)는 카드 배치, 실시간 전송 속도, 온도별 팬 목표치만 계산합니다. 실제 제어와 인증은 기존 Swift·Objective-C 경로에서 수행합니다.
+디스플레이, 네트워크, 잠자기는 [기능별 상태](../BetterMac/Presentation/Features)에서, 로그인은 [앱 설정](../BetterMac/Presentation/State/AppPreferences.swift)에서 [각 macOS 구현](../BetterMac/Adapters)을 직접 호출합니다. 별도 실행 모듈은 충전·팬·헬퍼 관리에 적용했습니다. [Rust](../Core/lib.rs)는 실시간 전송 속도와 온도별 팬 목표치를 계산합니다. 실제 제어와 인증은 기존 Swift·Objective-C 경로에서 수행합니다.
 
 ## 사이드바 기능
 
@@ -57,9 +57,9 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 | 네트워크 | [Network](../BetterMac/Presentation/Features/Network) | `network` | 전송량 조회와 속도 측정 취소, Wi-Fi 상태 유지 |
 | 파일 변환 | [Conversion](../BetterMac/Presentation/Features/Conversion) | `conversion` | 진행 중인 변환 취소, 이미 저장한 파일 유지 |
 
-일반 설정 → 기능 관리에는 여섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·노치에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요, 모양과 노치, 일반 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
+일반 설정 → 기능 관리에는 여섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·노치에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요, 모양과 노치, 일반 설정은 항상 접근할 수 있습니다. 빠른 제어 순서, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
 
-[첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 빠른 제어는 활성화된 기능에서 사용자가 숨긴 항목을 제외합니다. 표시 순서와 숨김 상태는 `NotchOrder`와 `NotchHidden`에 저장하고 전체 카드의 `MenuBarItems`와 `MenuBarCardWidths`는 유지합니다. 두 화면은 같은 제어 컴포넌트를 사용합니다. 노치를 끄면 Dock에 앱을 표시하고 노치를 다시 켜면 기존 Dock 설정을 복원합니다.
+[첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 빠른 제어는 활성화된 기능에서 사용자가 숨긴 항목을 제외합니다. 표시 순서와 숨김 상태는 `NotchOrder`와 `NotchHidden`에 저장하고 과거의 `MenuBarItems`와 `MenuBarCardWidths`는 수정하지 않습니다. 미리보기와 실제 노치는 [NotchTile](../BetterMac/Presentation/Notch/NotchTile.swift)을 공유합니다. [세부 제어](../BetterMac/Presentation/Notch/Controls/NotchDisclosure.swift)는 포인터가 머물거나 사용자가 버튼을 누르면 펼쳐집니다. 노치를 끄면 Dock에 앱을 표시하고 노치를 다시 켜면 기존 Dock 설정을 복원합니다.
 
 ## Xcode에서 한 기능만 확인하기
 
@@ -68,6 +68,6 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 3. 팬은 `ControlFans.apply`에서 인덱스와 RPM을, 설치는 `ManageHelpers.execute`에서 대상과 사전 검증 결과를 확인합니다. 승인 대기, 실행 중, XPC 응답, 하드웨어 반영은 각각 구분합니다.
 4. 앱 전체는 `BetterMac.xcodeproj`의 BetterMac 스킴으로 빌드합니다. 배포 앱과 디버그 앱을 동시에 실행하면 같은 환경설정과 헬퍼에 접근할 수 있습니다. 정책만 수정할 때는 패키지 테스트를 먼저 사용하세요.
 
-앱 화면은 [Features](../BetterMac/Presentation/Features), [MenuBar](../BetterMac/Presentation/MenuBar), [Settings](../BetterMac/Presentation/Settings)에 있습니다. 앱 파일이나 타깃을 추가하면 `project.yml`과 `xcodegen generate` 결과를 함께 반영합니다. 패키지 내부 파일은 SwiftPM이 자동으로 찾습니다. 전체 검증은 `bash scripts/verify.sh`입니다.
+앱 화면은 [Features](../BetterMac/Presentation/Features), [Notch](../BetterMac/Presentation/Notch), [Settings](../BetterMac/Presentation/Settings)에 있습니다. 앱 파일이나 타깃을 추가하면 `project.yml`과 `xcodegen generate` 결과를 함께 반영합니다. 패키지 내부 파일은 SwiftPM이 자동으로 찾습니다. 전체 검증은 `bash scripts/verify.sh`입니다.
 
 [배터리 제어 기록](battery-control.md) · [헬퍼 교체와 복구](helper-build-isolation.md) · [팬 안전 점검](fan-lifecycle.md)

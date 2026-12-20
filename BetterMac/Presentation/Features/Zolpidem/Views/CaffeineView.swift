@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CaffeineView: View {
+    var inline = false
     @EnvironmentObject private var model: AppModel
     @State private var showsCustomDuration = false
     @State private var customHours = "1"
@@ -30,78 +31,88 @@ struct CaffeineView: View {
     }
 
     var body: some View {
-        DashboardCard(title: "졸피뎀 타이머", symbol: "pills.fill", minimumHeight: 0, helpText: "시간 버튼을 누르면 즉시 시작합니다. 사용자 지정은 시·분을 직접 입력하고, 항상 켜기는 직접 끌 때까지 잠자기를 막습니다.") {
-            CaffeineStatusClock(model: model)
-            Divider()
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                ForEach(SleepPreventionDuration.allCases) { duration in
-                    CaffeineDurationButton(title: duration.title, symbol: duration.rawValue < 60 ? "timer" : "clock", active: isActive(duration)) {
-                        withAnimation(.easeInOut(duration: 0.22)) {
-                            model.startPreventSleep(minutes: duration.rawValue)
-                        }
-                    }
-                }
-                CaffeineDurationButton(title: "사용자 지정", symbol: "slider.horizontal.3", active: customIsActive) {
-                    showsCustomDuration = true
-                }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
-                CaffeineDurationButton(title: "항상 켜기", symbol: "infinity", active: model.preventSleep && model.preventSleepUntil == nil) {
-                    withAnimation(.easeInOut(duration: 0.22)) { model.startPreventSleep(minutes: nil) }
-                }
-                CaffeineDurationButton(title: "끄기", symbol: "power", active: !model.preventSleep) {
-                    withAnimation(.easeInOut(duration: 0.22)) { model.stopPreventSleep() }
-                }
-            }
-            if MacHardware.current.hasInternalBattery {
+        if inline {
+            if showsCustomDuration { customEditor }
+            else { VStack(spacing: 12) { durations } }
+        } else {
+            DashboardCard(title: "졸피뎀 타이머", symbol: "pills.fill", minimumHeight: 0, helpText: "시간 버튼을 누르면 즉시 시작합니다. 사용자 지정은 시·분을 직접 입력하고, 항상 켜기는 직접 끌 때까지 잠자기를 막습니다.") {
+                CaffeineStatusClock(model: model)
                 Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    Toggle("화면을 닫아도 잠자기 방지", isOn: $model.preventSleepWithLidClosed)
-                        .toggleStyle(.switch)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if model.preventSleepWithLidClosed {
-                        if model.batteryHelperUpdateInProgress {
-                            Text(model.batteryHelperUpdateStage)
-                        } else if !model.lidTimerSupported {
-                            Text("덮개를 닫은 상태에서 사용하려면 전원 제어를 허용하세요.")
-                            if model.batteryHelperState == .requiresApproval {
-                                Button("시스템 설정에서 승인") { model.services.environment.openApprovalSettings() }
-                            } else if model.services.environment.hasTeam {
-                                let installed = model.batteryHelperState == .enabled
-                                Button(installed ? "전원 제어 업데이트" : "전원 제어 연결") {
-                                    if installed { model.reinstallBatteryHelper() }
-                                    else { model.installBatteryHelper() }
+                durations
+                if MacHardware.current.hasInternalBattery {
+                    Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle("화면을 닫아도 잠자기 방지", isOn: $model.preventSleepWithLidClosed)
+                            .toggleStyle(.switch)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if model.preventSleepWithLidClosed {
+                            if model.batteryHelperUpdateInProgress {
+                                Text(model.batteryHelperUpdateStage)
+                            } else if !model.lidTimerSupported {
+                                Text("덮개를 닫은 상태에서 사용하려면 전원 제어를 허용하세요.")
+                                if model.batteryHelperState == .requiresApproval {
+                                    Button("시스템 설정에서 승인") { model.services.environment.openApprovalSettings() }
+                                } else if model.services.environment.hasTeam {
+                                    let installed = model.batteryHelperState == .enabled
+                                    Button(installed ? "전원 제어 업데이트" : "전원 제어 연결") {
+                                        if installed { model.reinstallBatteryHelper() }
+                                        else { model.installBatteryHelper() }
+                                    }
+                                    .disabled(model.batteryFeatureTransitioning || model.fanHelperUpdateInProgress)
+                                } else {
+                                    Text("팀 서명된 BetterMac을 설치해 주세요.")
                                 }
-                                .disabled(model.batteryFeatureTransitioning || model.fanHelperUpdateInProgress)
-                            } else {
-                                Text("팀 서명된 BetterMac을 설치해 주세요.")
                             }
+                            Text("타이머가 켜진 동안 수동 잠자기도 제한될 수 있습니다. 가방에 넣기 전에 타이머를 꺼 주세요.")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("켜 두면 타이머가 작동할 때만 적용됩니다.").foregroundStyle(.secondary)
                         }
-                        Text("타이머가 켜진 동안 수동 잠자기도 제한될 수 있습니다. 가방에 넣기 전에 타이머를 꺼 주세요.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("켜 두면 타이머가 작동할 때만 적용됩니다.").foregroundStyle(.secondary)
+                        if !model.lidTimerMessage.isEmpty {
+                            Text(model.lidTimerMessage).fontWeight(.medium)
+                        }
                     }
-                    if !model.lidTimerMessage.isEmpty {
-                        Text(model.lidTimerMessage).fontWeight(.medium)
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .sheet(isPresented: $showsCustomDuration) { customEditor.frame(width: 420) }
+        }
+    }
+
+    @ViewBuilder private var durations: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+            ForEach(SleepPreventionDuration.allCases) { duration in
+                CaffeineDurationButton(title: duration.title, symbol: duration.rawValue < 60 ? "timer" : "clock", active: isActive(duration)) {
+                    withAnimation(.easeInOut(duration: 0.22)) {
+                        model.startPreventSleep(minutes: duration.rawValue)
                     }
                 }
-                .font(.callout)
-                .fixedSize(horizontal: false, vertical: true)
+            }
+            CaffeineDurationButton(title: "사용자 지정", symbol: "slider.horizontal.3", active: customIsActive) {
+                showsCustomDuration = true
             }
         }
-        .sheet(isPresented: $showsCustomDuration) {
-            CustomSleepDurationEditor(
-                hours: $customHours,
-                minutes: $customMinutes,
-                parsedMinutes: parsedMinutes,
-                cancel: { showsCustomDuration = false }
-            ) {
-                guard let parsedMinutes else { return }
-                model.startPreventSleep(minutes: parsedMinutes)
-                showsCustomDuration = false
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+            CaffeineDurationButton(title: "항상 켜기", symbol: "infinity", active: model.preventSleep && model.preventSleepUntil == nil) {
+                withAnimation(.easeInOut(duration: 0.22)) { model.startPreventSleep(minutes: nil) }
             }
-            .frame(width: 420)
+            CaffeineDurationButton(title: "끄기", symbol: "power", active: !model.preventSleep) {
+                withAnimation(.easeInOut(duration: 0.22)) { model.stopPreventSleep() }
+            }
+        }
+    }
+
+    private var customEditor: some View {
+        CustomSleepDurationEditor(
+            hours: $customHours,
+            minutes: $customMinutes,
+            parsedMinutes: parsedMinutes,
+            cancel: { showsCustomDuration = false }
+        ) {
+            guard let parsedMinutes else { return }
+            model.startPreventSleep(minutes: parsedMinutes)
+            showsCustomDuration = false
         }
     }
 }

@@ -3,17 +3,17 @@ import SwiftUI
 struct SummaryTimerCard: View {
     @ObservedObject var model: AppModel
     let compact: Bool
-    @State private var showsTimer = false
+    @EnvironmentObject private var controller: NotchController
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                SummaryHeading(item: .zolpidem, title: "잠자기 방지", color: .indigo)
+                SummaryHeading(feature: .caffeine, title: "잠자기 방지", color: .indigo)
                 Spacer()
                 Text(model.preventSleep ? "켜짐" : "꺼짐").font(.caption.weight(.medium))
                     .foregroundStyle(model.preventSleep ? Color.indigo : .secondary)
             }
-            Button { showsTimer = true } label: {
+            Button { controller.setExpanded(!controller.expanded) } label: {
                 VStack(spacing: 0) {
                     Group {
                         if !model.preventSleep { clock(seconds: 0) }
@@ -31,10 +31,6 @@ struct SummaryTimerCard: View {
             }
             .buttonStyle(.plain)
             .help("졸피뎀 시간 선택, 사용자 지정 또는 종료")
-            .popover(isPresented: $showsTimer) {
-                ScrollView { CaffeineView().environmentObject(model).padding(12) }
-                    .frame(width: 560, height: min(650, (NSScreen.main?.visibleFrame.height ?? 800) - 80))
-            }
             HStack(spacing: 6) {
                 if model.preventSleep {
                     quickAction("중지", symbol: "stop.fill", tint: .red) { model.stopPreventSleep() }
@@ -42,7 +38,7 @@ struct SummaryTimerCard: View {
                     quickAction("30분") { model.startPreventSleep(minutes: 30) }
                     quickAction("1시간") { model.startPreventSleep(minutes: 60) }
                 }
-                quickAction(model.preventSleep ? "시간 변경" : "설정", symbol: "slider.horizontal.3") { showsTimer = true }
+                quickAction(model.preventSleep ? "시간 변경" : "설정", symbol: "slider.horizontal.3") { controller.setExpanded(!controller.expanded) }
             }
         }
         .summarySurface()
@@ -90,7 +86,7 @@ struct SummaryNetworkCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                SummaryHeading(item: .networkSpeed, title: "네트워크", color: .blue)
+                SummaryHeading(feature: .network, title: "네트워크", color: .blue)
                 Spacer(minLength: 0)
                 Text("실시간 · Mbps").font(.caption).foregroundStyle(.secondary)
             }

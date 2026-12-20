@@ -5,7 +5,7 @@ struct FeatureManagementCard: View {
 
     var body: some View {
         DashboardCard(title: "기능 관리", symbol: "switch.2", minimumHeight: 0) {
-            Text("사용하지 않는 기능은 사이드바, 개요, 노치에서 숨겨집니다. 설정과 카드 배치는 유지됩니다.")
+            Text("사용하지 않는 기능은 사이드바, 개요, 노치에서 숨겨집니다. 기존 설정과 빠른 제어 순서는 유지됩니다.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

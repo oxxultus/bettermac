@@ -1,7 +1,7 @@
 import Foundation
 
 enum SetupPreferences {
-    // Read before MenuBarItem.load writes its own migration flags.
+    // Recognize settings written by older menu-bar versions without rewriting them.
     static func needsSetup(_ defaults: UserDefaults = .standard) -> Bool {
         let marker = "BetterMacSetupCompleted"
         if defaults.object(forKey: marker) != nil { return !defaults.bool(forKey: marker) }

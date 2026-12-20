@@ -85,29 +85,50 @@ struct NetworkView: View {
 struct SpeedHistoryChart: View {
     let samples: [SpeedTestSample]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var revealed = Set<UUID>()
+    @State private var previous = Set<UUID>()
+    @State private var progress = 0.0
+
+    var body: some View {
+        SpeedLines(samples: samples, previous: previous, progress: reduceMotion ? 1 : progress)
+            .task(id: samples.map(\.id)) {
+                let ids = Set(samples.map(\.id))
+                progress = 0
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.55)) {
+                    progress = 1
+                } completion: {
+                    previous = ids
+                }
+            }
+    }
+}
+
+// Animate the input values once so the point symbols and lines share each frame.
+private struct SpeedLines: View, Animatable {
+    let samples: [SpeedTestSample]
+    let previous: Set<UUID>
+    var progress: Double
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
 
     var body: some View {
         let peak = samples.reduce(1.0) { max($0, $1.downloadMbps, $1.uploadMbps) }
         Chart(samples) { sample in
-            let visible = reduceMotion || revealed.contains(sample.id)
-            LineMark(x: .value("시간", sample.date), y: .value("다운로드", visible ? sample.downloadMbps : 0))
+            let scale = previous.contains(sample.id) ? 1 : progress
+            LineMark(x: .value("시간", sample.date), y: .value("다운로드", sample.downloadMbps * scale))
                 .foregroundStyle(by: .value("항목", "다운로드"))
                 .symbol(by: .value("항목", "다운로드"))
-            LineMark(x: .value("시간", sample.date), y: .value("업로드", visible ? sample.uploadMbps : 0))
+            LineMark(x: .value("시간", sample.date), y: .value("업로드", sample.uploadMbps * scale))
                 .foregroundStyle(by: .value("항목", "업로드"))
                 .symbol(by: .value("항목", "업로드"))
         }
         .chartYScale(domain: 0...(peak * 1.1))
         .chartYAxisLabel("Mbps")
         .frame(height: 125)
-        .task(id: samples.map(\.id)) {
-            await Task.yield()
-            guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.55)) {
-                revealed = Set(samples.map(\.id))
-            }
-        }
+        .transaction { $0.animation = nil }
     }
 }
 

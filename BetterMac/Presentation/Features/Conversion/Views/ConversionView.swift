@@ -125,35 +125,3 @@ struct ConversionControls: View {
         .disabled(photos.isPicking || !photos.enabled)
     }
 }
-
-struct ConversionSummary: View {
-    @ObservedObject var photos: PhotoConversion
-    let compact: Bool
-    let open: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SummaryHeading(item: .conversion, title: "파일 변환", color: .accentColor)
-            Spacer(minLength: 0)
-            HStack(spacing: 12) {
-                if !compact { Image(systemName: "photo.stack").font(.largeTitle).foregroundStyle(.tint) }
-                VStack(alignment: .leading, spacing: 5) {
-                    switch photos.stage {
-                    case .empty: Text("JPEG · PNG · WebP").font(.callout)
-                    case .running: Text("변환 중  \(photos.processed) / \(photos.files.count)")
-                    case .ready: Text(photos.summary).lineLimit(1)
-                    case .finished: Text("\(photos.results.count)개 저장")
-                    }
-                    if photos.stage == .running {
-                        ProgressView(value: Double(photos.processed), total: Double(max(1, photos.files.count)))
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-            Button(photos.stage == .empty ? "사진 선택" : "변환 열기") {
-                open()
-                if photos.stage == .empty { photos.choose() }
-            }
-        }.summarySurface()
-    }
-}

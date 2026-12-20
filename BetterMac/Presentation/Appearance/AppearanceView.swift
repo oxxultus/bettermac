@@ -23,9 +23,9 @@ struct RobotEyes: View {
             }
         }
         .frame(height: size * 2.25)
-        .offset(reduceMotion ? .zero : offset)
         .shadow(color: tint.opacity(scheme == .light ? 0.2 : 0.8), radius: size * 0.4)
         .shadow(color: tint.opacity(scheme == .light ? 0.12 : 0.45), radius: size)
+        .offset(reduceMotion ? .zero : offset)
         .accessibilityHidden(true)
     }
 }
@@ -71,7 +71,7 @@ private struct NotchPreview: View {
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .onContinuousHover { phase in
                 if case .active(let point) = phase {
-                    offset = CGSize(width: (point.x / proxy.size.width - 0.5) * 22, height: point.y / proxy.size.height * 8 - 3)
+                    offset = EyePosition.direction(from: CGPoint(x: proxy.size.width / 2, y: -49), to: CGPoint(x: point.x, y: -point.y))
                 } else { offset = .zero }
             }
         }.frame(height: 156)
@@ -135,38 +135,7 @@ struct AppearanceView: View {
                 }
             }.toggleStyle(.switch)
             section("노치 빠른 제어") {
-                let features = look.quick.order.filter(model.isFeatureEnabled)
-                HStack {
-                    Text("왼쪽부터 표시할 순서를 정하세요. 여기서 숨겨도 기능은 계속 작동합니다.")
-                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Button("빠른 제어 열기") { model.openQuickControls.send() }
-                        .disabled(!look.notch).fixedSize()
-                }
-                if features.isEmpty {
-                    Button("일반 설정에서 기능 켜기") { model.openFeature(.appSettings) }
-                }
-                ForEach(features) { feature in
-                    HStack(spacing: 12) {
-                        Image(systemName: feature.symbol).frame(width: 20).foregroundStyle(.tint)
-                        Text(feature.quickTitle)
-                        Spacer()
-                        ForEach([-1, 1], id: \.self) { step in
-                            Button { look.quick.move(feature, by: step, among: features) } label: {
-                                Image(systemName: step < 0 ? "chevron.up" : "chevron.down").frame(width: 16)
-                            }
-                            .disabled(feature == (step < 0 ? features.first : features.last))
-                            .accessibilityLabel(feature.quickTitle + (step < 0 ? " 앞으로 이동" : " 뒤로 이동"))
-                        }
-                        Toggle("\(feature.quickTitle) 표시", isOn: Binding(
-                            get: { !look.quick.hidden.contains(feature) },
-                            set: { value in
-                                if value { look.quick.hidden.remove(feature) }
-                                else { look.quick.hidden.insert(feature) }
-                            }
-                        )).labelsHidden().toggleStyle(.switch)
-                    }
-                }
+                QuickAccessEditor(look: look).environmentObject(model)
             }
             section("앱 아이콘") {
                 ForEach(["D", "L"], id: \.self) { base in
@@ -212,5 +181,65 @@ struct AppearanceView: View {
                 .background(scheme == .dark ? Color(rgb: 0x191A1E) : .white, in: RoundedRectangle(cornerRadius: 15))
                 .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(.primary.opacity(0.11)) }
         }
+    }
+}
+
+private struct QuickAccessEditor: View {
+    @ObservedObject var look: MacLook
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        let enabled = look.quick.order.filter(model.isFeatureEnabled)
+        let visible = enabled.filter { !look.quick.hidden.contains($0) }
+        let hidden = enabled.filter { look.quick.hidden.contains($0) }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("미리보기에서 순서를 바꾸거나 항목을 빼세요. 숨겨도 기능은 계속 작동합니다.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Button("빠른 제어 열기") { model.openQuickControls.send() }
+                    .disabled(!look.notch).fixedSize()
+            }
+            if enabled.isEmpty {
+                Button("일반 설정에서 기능 켜기") { model.openFeature(.appSettings) }
+            } else if visible.isEmpty {
+                Text("아래에서 노치에 표시할 항목을 추가하세요.").foregroundStyle(.secondary)
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 12) {
+                    ForEach(visible) { feature in
+                        VStack(spacing: 5) {
+                            NotchTile(feature: feature, photos: model.photos)
+                            HStack(spacing: 4) {
+                                moveButton(feature, by: -1, visible: visible)
+                                Button { look.quick.hidden.insert(feature) } label: {
+                                    Image(systemName: "minus.circle").frame(width: 24, height: 24)
+                                }.help("\(feature.quickTitle) 빼기").accessibilityLabel("\(feature.quickTitle) 빼기")
+                                moveButton(feature, by: 1, visible: visible)
+                            }.buttonStyle(.plain).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            if !hidden.isEmpty {
+                Divider()
+                Text("추가할 수 있는 항목").font(.callout.weight(.medium))
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 128))], spacing: 8) {
+                    ForEach(hidden) { feature in
+                        Button { look.quick.hidden.remove(feature) } label: {
+                            Label(feature.quickTitle, systemImage: "plus.circle").frame(maxWidth: .infinity)
+                        }.accessibilityLabel("\(feature.quickTitle) 추가")
+                    }
+                }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func moveButton(_ feature: Feature, by offset: Int, visible: [Feature]) -> some View {
+        let title = feature.quickTitle + (offset < 0 ? " 앞으로 이동" : " 뒤로 이동")
+        return Button { look.quick.move(feature, by: offset, among: visible) } label: {
+            Image(systemName: offset < 0 ? "chevron.left" : "chevron.right").frame(width: 24, height: 24)
+        }
+        .disabled(feature == (offset < 0 ? visible.first : visible.last))
+        .help(title).accessibilityLabel(title)
     }
 }

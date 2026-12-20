@@ -24,16 +24,16 @@ extension View {
 struct SummaryHeading: View {
     @EnvironmentObject private var model: AppModel
     @State private var hovered = false
-    let item: MenuBarItem
+    let feature: Feature
     let title: String
     let color: Color
 
     var body: some View {
         Button {
-            model.openFeature(item.feature)
+            model.openFeature(feature)
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: item.symbol).font(.system(size: 13, weight: .semibold))
+                Image(systemName: feature.symbol).font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(color).frame(width: 25, height: 25)
                     .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(title).font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -43,7 +43,7 @@ struct SummaryHeading: View {
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
-        .help("\(item.feature.title) 열기")
+        .help("\(feature.title) 열기")
         .accessibilityLabel("\(title) 세부 설정 열기")
     }
 }
@@ -258,6 +258,7 @@ private struct DialInput: NSViewRepresentable {
 }
 
 struct SummaryBrightnessCard: View {
+    @EnvironmentObject private var controller: NotchController
     @ObservedObject var model: AppModel
     let compact: Bool
     private let color: Color = .orange
@@ -273,7 +274,7 @@ struct SummaryBrightnessCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                SummaryHeading(item: .brightness, title: title, color: color)
+                SummaryHeading(feature: .display, title: title, color: color)
                 Spacer()
                 if model.refreshRate > 0 && !offline {
                     Text("\(model.refreshRate) Hz").font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -283,8 +284,9 @@ struct SummaryBrightnessCard: View {
                 dial
                 deviceSelector
             } else {
-                HStack(spacing: 18) {
-                    dial
+                HStack(spacing: 22) {
+                    dial.frame(maxWidth: .infinity)
+                    Divider().frame(height: 84)
                     VStack(alignment: .leading, spacing: 9) {
                         Text("디스플레이").font(.caption).foregroundStyle(.secondary)
                         deviceSelector
@@ -337,12 +339,8 @@ struct SummaryBrightnessCard: View {
         .frame(maxWidth: .infinity, minHeight: 24, alignment: compact ? .center : .leading)
         .contentShape(Rectangle())
         if canSelect {
-            Menu {
-                Picker("디스플레이", selection: Binding(get: { model.displayID }, set: model.selectDisplay)) {
-                    ForEach(model.displays) { Text($0.name).tag($0.displayID) }
-                }.pickerStyle(.inline)
-            } label: { label }
-            .menuStyle(.borderlessButton).menuIndicator(.visible)
+            Button { controller.setExpanded(!controller.expanded) } label: { label }
+            .buttonStyle(.plain)
             .controlSize(.small)
             .frame(minHeight: 23).padding(.horizontal, 8)
             .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
@@ -366,7 +364,7 @@ struct SummaryBatteryCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                SummaryHeading(item: .chargeLimit, title: "충전 상한", color: color)
+                SummaryHeading(feature: .battery, title: "충전 상한", color: color)
                 Spacer()
                 if let temperature = model.batteryTemperature {
                     Label(String(format: "%.1f°C", temperature), systemImage: "thermometer.medium")

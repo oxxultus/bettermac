@@ -38,26 +38,8 @@ final class AppModel: ObservableObject {
         }
     }
 
-    @Published var menuBarItems = MenuBarItem.load(from: .standard) {
-        didSet { UserDefaults.standard.set(menuBarItems.map(\.rawValue), forKey: "MenuBarItems") }
-    }
-    @Published var menuBarWidths = MenuBarItem.loadWidths(from: .standard) {
-        didSet { UserDefaults.standard.set(menuBarWidths, forKey: "MenuBarCardWidths") }
-    }
-
-    func menuBarWidth(_ item: MenuBarItem) -> Int { item.width(in: menuBarWidths) }
-
     let unsupportedFeatures = MacHardware.current.unavailable
     var hiddenFeatures: Set<Feature> { needsSetup ? Set(Feature.configurable) : disabledFeatures.union(unsupportedFeatures) }
-
-    var visibleMenuBarItems: [MenuBarItem] {
-        menuBarItems.visible(disabled: hiddenFeatures, showChargeLimit: batteryProtection && chargeEnforcementAvailable)
-    }
-
-    func moveMenuBarItem(_ item: MenuBarItem, by offset: Int) {
-        let visible = visibleMenuBarItems
-        menuBarItems.move(item, by: offset, among: visible)
-    }
 
     @Published var chargeLimit = min(max(storedDouble("BatteryChargeLimit", default: 65), 30), 100) { didSet { saveBatterySettings(); scheduleBatteryPolicyApply() } }
     @Published var batteryProtection = storedBool("BatteryProtection", default: true) {

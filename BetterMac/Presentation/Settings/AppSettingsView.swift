@@ -87,7 +87,6 @@ struct AppSettingsView: View {
             FeatureManagementCard()
             UpdateCard()
             AppManagementCard(model: model)
-            MenuBarCustomizationCard(model: model)
             DashboardCard(title: "앱 실행", symbol: "power", minimumHeight: 0, helpText: "노치를 끄면 앱을 다시 열 수 있도록 Dock에 BetterMac을 표시합니다.") {
                 Toggle("로그인할 때 BetterMac 열기", isOn: Binding(
                     get: { model.launchAtLogin },
@@ -99,6 +98,11 @@ struct AppSettingsView: View {
                 )).disabled(!look.notch)
                 if !look.notch {
                     Text("노치가 꺼져 있어 Dock에 BetterMac이 표시됩니다.").foregroundStyle(.secondary)
+                }
+                HStack {
+                    Spacer()
+                    Button("BetterMac 종료") { NSApp.terminate(nil) }
+                        .disabled(model.helperBatchStage != nil)
                 }
             }
             DashboardCard(title: "개인정보 및 약관", symbol: "hand.raised", minimumHeight: 0) {
@@ -151,121 +155,5 @@ private struct BuildInfoView: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 4)
-    }
-}
-
-private struct MenuBarCustomizationCard: View {
-    @ObservedObject var model: AppModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovered: MenuBarItem?
-
-    private var visible: [MenuBarItem] { model.visibleMenuBarItems }
-    private var available: [MenuBarItem] {
-        MenuBarItem.allCases.filter { model.isFeatureEnabled($0.feature) && !model.menuBarItems.contains($0) }
-    }
-
-    var body: some View {
-        DashboardCard(title: "노치 전체 카드 구성", symbol: "rectangle.topthird.inset.filled", minimumHeight: 0,
-                      helpText: "화살표로 순서를 바꾸거나 노치의 전체 카드 편집 화면에서 카드를 드래그하세요. 빈칸에는 뒤에 있는 1열 카드가 먼저 들어갑니다.") {
-            VStack(alignment: .leading, spacing: 12) {
-                if visible.isEmpty {
-                    Text("표시할 카드가 없습니다. 카드를 추가하거나 위의 기능 관리에서 기능을 켜세요.")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
-                } else {
-                    SummaryPackedLayout(spans: visible.map(model.menuBarWidth), rowHeight: 36, spacing: 6) {
-                        ForEach(visible) { item in
-                            HStack(spacing: 6) {
-                                Image(systemName: item.symbol).foregroundStyle(.tint)
-                                Text(item.title).lineLimit(1)
-                            }
-                            .font(.callout.weight(.medium))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color.accentColor.opacity(hovered == item ? 0.21 : 0.08),
-                                        in: RoundedRectangle(cornerRadius: 8))
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("노치 배치 미리보기")
-
-                    ForEach(visible) { item in
-                        row(item, included: true)
-                    }
-                }
-                if model.menuBarItems.contains(.chargeLimit), model.isFeatureEnabled(.battery),
-                   !visible.contains(.chargeLimit) {
-                    Divider()
-                    row(.chargeLimit, included: true)
-                    Label(model.batteryProtection ? "충전 제어를 사용할 수 있을 때 충전 제한 카드가 표시됩니다."
-                          : "볼트에서 충전 보호를 켜면 충전 제한 카드가 표시됩니다.", systemImage: "eye.slash")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                if !available.isEmpty {
-                    Divider()
-                    Text("추가할 수 있는 카드").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                    ForEach(available) { item in
-                        row(item, included: false)
-                    }
-                }
-            }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: visible)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.menuBarWidths)
-        }
-    }
-
-    private func row(_ item: MenuBarItem, included: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: item.symbol).foregroundStyle(.secondary).frame(width: 20)
-            Text(item.title)
-            Spacer(minLength: 4)
-            if visible.contains(item) {
-                HStack(spacing: 2) {
-                    moveButton(item, by: -1, disabled: item == visible.first)
-                    moveButton(item, by: 1, disabled: item == visible.last)
-                }
-            }
-            Picker("카드 크기", selection: Binding(
-                get: { model.menuBarWidth(item) },
-                set: { model.menuBarWidths[item.rawValue] = $0 }
-            )) {
-                Text("1열").tag(1)
-                Text("2열").tag(2)
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 96)
-            .accessibilityLabel("\(item.title) 카드 크기")
-            Button {
-                if included {
-                    guard model.menuBarItems.count > 1 else { return }
-                    model.menuBarItems.removeAll { $0 == item }
-                } else {
-                    model.menuBarItems.append(item)
-                }
-            } label: {
-                Image(systemName: included ? "minus.circle" : "plus.circle.fill")
-                    .font(.system(size: 16))
-                    .foregroundStyle(included ? Color.secondary : Color.accentColor)
-                    .frame(width: 24, height: 24)
-            }
-            .buttonStyle(.plain)
-            .disabled(included && model.menuBarItems.count == 1)
-            .help(included ? "노치에서 제거" : "노치에 추가")
-            .accessibilityLabel("\(item.title) \(included ? "제거" : "추가")")
-        }
-        .frame(minHeight: 26)
-        .contentShape(Rectangle())
-        .onHover { inside in hovered = inside ? item : nil }
-    }
-
-    private func moveButton(_ item: MenuBarItem, by offset: Int, disabled: Bool) -> some View {
-        let label = offset < 0 ? "앞으로 이동" : "뒤로 이동"
-        return Button { model.moveMenuBarItem(item, by: offset) } label: {
-            Image(systemName: offset < 0 ? "chevron.up" : "chevron.down")
-                .font(.caption.weight(.semibold)).frame(width: 24, height: 24)
-        }
-        .buttonStyle(.borderless)
-        .disabled(disabled)
-        .accessibilityLabel("\(item.title) \(label)")
-        .help(label)
     }
 }

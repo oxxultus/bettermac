@@ -191,3 +191,8 @@ At 14:45, target 70% was reached: IOKit reported SOC 70, Amperage 0, IsCharging 
 
 - A signed Sparkle update from 0.5.5 to 0.6.0 preserved the app and helper policy, including a saved 65% limit. Both bundled helper processes remained running. The app reported a hold and macOS reported AC connected, 65% and not charging. Fan telemetry resumed on both channels.
 - This observation does not establish that inhibition caused the hold. No new control request, forced discharge, OFF/ON cycle or lid transition was induced. The notch uses the existing control views and does not implement a second charging path.
+
+## 0.6.2 · Notch controls (2026-12-21)
+
+- On the 0.6.1 upgrade, both live helper processes continued running, the saved limit matched the active helper policy, and macOS reported 65% on AC, not charging. Fan readings and the saved preset were still visible.
+- The new quick limits use the existing bounded charge-limit setting and require an explicit selection. Opening the disclosure or editing the tile list does not submit a policy. No backend or helper update is required. Live changes to the charging limit and closed-lid discharge remain untested in this revision.

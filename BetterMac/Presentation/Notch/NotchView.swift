@@ -75,11 +75,9 @@ struct NotchView: View {
                     .buttonStyle(.plain).accessibilityLabel("BetterMac 도구 열기")
             }
         }
-        // Only the lower edge is animated. The controls, hit targets and existing rows keep their final coordinates.
         .mask(alignment: .top) {
             if tools {
-                UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
-                    .frame(height: controller.toolsHeight)
+                NotchReveal(visibleHeight: controller.toolsHeight, radius: radius)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: controller.toolsHeight)
             } else { Rectangle() }
         }

@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.6.3</title>
-      <description><![CDATA[노치에서 위젯을 처음 누르거나 아래쪽 ∨로 추가 조작을 펼칠 때 눈과 위젯 줄이 잠시 가려지는 문제를 수정했습니다. 열린 화면은 그대로 유지되고 아래쪽만 부드럽게 펼쳐집니다.]]></description>
-      <pubDate>Sun, 20 Dec 2026 16:59:27 +0000</pubDate>
-      <sparkle:version>30</sparkle:version>
-      <sparkle:shortVersionString>0.6.3</sparkle:shortVersionString>
+      <title>BetterMac 0.7.0</title>
+      <description><![CDATA[사진, 문서, PDF를 노치나 파일 변환에 놓으면 맞는 도구가 나타납니다. 사진을 줄이고 문서를 PDF로 만들거나, 여러 파일을 합치고 원하는 페이지만 추출하세요. 변환 전에도 취소할 수 있습니다. 사이드바에서 업데이트 확인 버튼의 상시 강조를 없앴습니다.]]></description>
+      <pubDate>Sun, 20 Dec 2026 17:21:02 +0000</pubDate>
+      <sparkle:version>31</sparkle:version>
+      <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.3/BetterMac-0.6.3-arm64.dmg"
-                 sparkle:edSignature="NP9e3eCAoCLhLbYdaaSXpuTJ6IaYOSwX7S+SNf+lxhfbcKTFzxWw3AJZ2pOxQF0uv91eRhoQ8urtp/DOCAzYCA==" length="8168373" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.0/BetterMac-0.7.0-arm64.dmg"
+                 sparkle:edSignature="UaVnydCvAr4iCg6W29SUUEIfgpQbuGwCk3TKX5q0g9l5COZQPr50SReGegRR3n0XpIyYTWWb32WBpUnLk1WJBw==" length="8276749" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: PIaKXabx4h84YJk0uw1uzvOeaBwotjlUZ71kXH4sPHtxTFHLMO2GcqFelOrpXNAc5gPGlLKkmCfte7gPYrAuAw==
-length: 1263
+edSignature: rMyB6XcWXzI0dyywrrmnGAOpwDfjWoQOrqUcLyBC2nQkw1q6p6KwgSi2E+1SP2tTP/IxIDHOO5jtTGiNZfmvDg==
+length: 1361
 -->

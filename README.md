@@ -2,8 +2,8 @@
   <img src="docs/assets/icon.png" width="104" alt="BetterMac 기본 아이콘 D1 티타늄">
   <h1>BetterMac</h1>
   <p><strong>Mac의 충전 상한과 팬 속도를 노치에서 바로 조절하세요</strong><br>
-  눈 모양 버튼을 누르면 빠른 제어가 열립니다. 사진을 노치에 끌어 놓으면 파일 형식도 바꿀 수 있습니다.</p>
-  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.3/BetterMac-0.6.3-arm64.dmg"><strong>0.6.3 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
+  눈 모양 버튼을 누르면 빠른 제어가 열립니다. 사진이나 문서를 노치에 놓으면 파일에 맞는 변환 도구가 열립니다.</p>
+  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.0/BetterMac-0.7.0-arm64.dmg"><strong>0.7.0 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notch.png">
     <img src="docs/assets/notch-light.png" alt="노치 빠른 제어에서 배터리 상태 또는 잠자기 방지 타이머를 펼친 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.6.3)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.0)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -32,9 +32,28 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 - **노치** — 화면 상단 중앙에 마우스를 올리면 눈이 포인터를 따라갑니다. 눈을 클릭해 빠른 제어를 여세요. 배터리, 터빈, 잠자기 방지, 밝기, 네트워크, 파일 변환 중 하나를 누르면 아래로 조작부가 펼쳐집니다. 한 번 더 누르면 접힙니다.
 - **빠른 제어** — **모양과 노치 → 노치 빠른 제어**에서 표시 항목과 순서를 바꾸세요. 미리보기의 −로 숨기고 +로 다시 추가하세요. 화살표로 순서를 바꿀 수 있습니다. 숨긴 기능도 계속 작동합니다. 노치도 시스템 설정·라이트·블랙을 따릅니다.
 - **세부 조작** — 아래쪽 ∨를 누르거나 잠시 가리키면 프리셋과 추가 옵션이 펼쳐집니다. 포인터만 올려도 설정값은 그대로입니다. 노치 왼쪽 설정 버튼은 모양과 노치를, 열린 노치의 눈은 앱 개요를 엽니다. 노치를 끄면 Dock에서 앱을 열 수 있습니다. 종료는 **일반 설정 → 앱 실행**에서 할 수 있습니다.
-- **사진 변환** — 사진을 노치에 놓거나 사이드바에서 선택하고 JPEG, PNG, WebP와 저장 위치를 고르세요. 변환 중에도 다른 작업을 할 수 있습니다. 원본은 그대로 두고 이름이 겹치면 번호를 붙입니다. 원본 메타데이터는 복사하지 않습니다.
+- **파일 변환** — 노치에 파일을 놓거나 사이드바의 [파일 변환](#convert)에서 선택하세요. 노치의 ∨를 펼치면 크기, 품질, 저장 방식을 바꿀 수 있습니다.
 - **개인 설정** — 블랙, 라이트, 시스템 모드와 강조 색상을 고를 수 있습니다. **모양과 노치 → 앱 아이콘**에서 다크와 라이트 각 6종 중 하나를 고르세요. 선택한 아이콘은 앱과 실행 중인 Dock에 표시됩니다. Finder에는 기본 아이콘인 **D1 티타늄**이 표시됩니다.
 - **기능 관리** — 일반 설정에서 사용하지 않는 기능을 끄면 관련 작업이 멈추고 사이드바, 개요, 노치에서 사라집니다. 저장한 빠른 제어 순서는 유지됩니다.
+
+<a id="convert"></a>
+## 파일 변환
+
+한 번에 1~500개 파일을 놓을 수 있습니다. 파일을 놓은 뒤 **취소**하면 전체 선택이 비워집니다. 목록에서 **×**를 누르면 해당 파일만 빠집니다. 작업 도중 취소해도 이미 저장한 파일은 유지됩니다.
+
+| 넣은 파일 | 가능한 작업 |
+| --- | --- |
+| HEIC, HEIF, JPEG, PNG, WebP, TIFF 단일 이미지 | 원본 비율을 유지한 채 긴 변(px) 또는 비율(%)로 축소. JPEG·WebP 압축 품질 선택, PNG 무손실 저장, 사진을 PDF로 저장 |
+| DOCX, DOC, ODT, RTF, TXT, MD, CSV, TSV | 문서당 32MB까지 A4 또는 Letter PDF로 저장. MD, CSV, TSV는 텍스트로 처리 |
+| PDF 한 개 | `1-3, 5`처럼 쪽 번호를 입력해 페이지 추출 |
+| 사진·문서·PDF 여러 개 | 앱 목록의 화살표로 순서를 정해 하나의 PDF로 합치기 |
+
+변환은 Mac에서 진행하며 원본을 덮어쓰지 않습니다. 이름이 겹치면 번호를 붙입니다. 사진 메타데이터는 복사하지 않습니다. 문서의 표, 글꼴, 이미지와 쪽 나눔이 달라질 수 있고 PDF의 주석, 양식, 링크, 전자 서명은 보존되지 않을 수 있습니다.
+
+<details>
+<summary>사진 크기와 압축 품질 설정 보기</summary>
+<p align="center"><img src="docs/assets/conversion.png" alt="사진의 긴 변을 960px로 줄이고 JPEG 품질을 90%로 선택한 화면" width="580"></p>
+</details>
 
 ## 데스크탑 위젯
 
@@ -51,6 +70,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 | 기능 | 할 수 있는 일 |
 | --- | --- |
 | 노치 빠른 제어 | 미리보기에서 표시 항목과 순서 변경. 색상과 표시등으로 작동 상태를, 테두리로 선택 항목을 구분 |
+| 파일 변환 | 사진 크기·품질 조절, 문서 PDF 저장, 여러 파일 병합과 PDF 페이지 추출 |
 | 배터리 · 볼트 | 잔량, 온도, 사이클, 충전 추이 확인. 지원되는 헬퍼로 충전 상한 설정 |
 | 팬 · 터빈 | 온도와 팬별 RPM 확인. 제어가 지원되면 자동, 저소음, 균형, 최대, 사용자 프리셋과 온도별 속도 사용 |
 | 디스플레이 · 프리즘 | 화면별 밝기, HiDPI와 일반 해상도, 주사율 선택. 외장 모니터 밝기는 DDC와 연결 방식에 따라 제한 |
@@ -67,7 +87,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 **0.5.4 이하에서 업데이트할 때**는 기존 앱을 종료하고 아래 DMG로 한 번 교체하세요. 저장소 이전으로 업데이트 주소가 바뀌었습니다. 0.5.5부터는 앱에서 다음 버전을 받을 수 있습니다.
 
-1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.3/BetterMac-0.6.3-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.0/BetterMac-0.7.0-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 엽니다. 처음 실행하면 설명을 읽고 사용할 기능을 고른 뒤 **다음 → 설정 완료**를 누르세요. 선택한 기능에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 앱 사이드바 하단이나 **일반 설정 → 앱 업데이트**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
@@ -94,7 +114,7 @@ cd ox-bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.6.3 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.6.3.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle과 libwebp 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.7.0 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.7.0.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle과 libwebp 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 

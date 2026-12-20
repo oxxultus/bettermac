@@ -37,23 +37,34 @@ struct HelperProgressView: View {
     }
 }
 
-private struct NotificationSymbol: View {
-    let kind: AppNotification.Kind
-
-    private var appearance: (symbol: String, color: Color) {
-        switch kind {
-        case .success: ("checkmark.circle.fill", .green)
-        case .warning: ("exclamationmark.triangle.fill", .orange)
-        case .error: ("xmark.octagon.fill", .red)
+private extension AppNotification.Kind {
+    var tint: Color {
+        switch self {
+        case .success: .green
+        case .warning: .orange
+        case .error: .red
         }
     }
 
+    var symbol: String {
+        switch self {
+        case .success: "checkmark.circle.fill"
+        case .warning: "exclamationmark.triangle.fill"
+        case .error: "xmark.octagon.fill"
+        }
+    }
+}
+
+private struct NotificationSymbol: View {
+    let kind: AppNotification.Kind
+    var size: CGFloat = 32
+
     var body: some View {
-        Image(systemName: appearance.symbol)
-            .font(.system(size: 16, weight: .medium))
-            .foregroundStyle(appearance.color)
-            .frame(width: 32, height: 32)
-            .background(appearance.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        Image(systemName: kind.symbol)
+            .font(.system(size: size * 0.5, weight: .medium))
+            .foregroundStyle(kind.tint)
+            .frame(width: size, height: size)
+            .background(kind.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.31))
             .accessibilityHidden(true)
     }
 }
@@ -78,19 +89,33 @@ private struct CloseNoticeButton: View {
 }
 
 struct InAppNotificationBanner: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var remaining: CGFloat = 1
     let notification: AppNotification
     let open: () -> Void
     let dismiss: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        HStack(spacing: 12) {
             Button(action: open) {
                 HStack(spacing: 12) {
-                    NotificationSymbol(kind: notification.kind)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(notification.title).font(.headline)
-                        Text(notification.message).foregroundStyle(.secondary)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    NotificationSymbol(kind: notification.kind, size: 38)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 5) {
+                            Text(notification.title).font(.system(size: 13, weight: .semibold))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
+                        Text(notification.message)
+                            .font(.body)
+                            .foregroundStyle(.primary.opacity(contrast == .increased ? 1 : 0.78))
+                            .lineSpacing(2)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -100,12 +125,27 @@ struct InAppNotificationBanner: View {
             .help("알림에서 전체 내용 보기")
             .accessibilityHint("알림 목록에서 전체 내용을 봅니다.")
             CloseNoticeButton(label: "알림 닫기", action: dismiss)
+                .overlay {
+                    if !reduceMotion {
+                        Circle().trim(from: 0, to: remaining)
+                            .stroke(notification.kind.tint.opacity(0.82), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
         }
-        .padding(12)
-        .frame(maxWidth: 420)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary.opacity(0.12)) }
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+        .padding(14)
+        .frame(maxWidth: 382)
+        .background(scheme == .light ? Color.white : Color(nsColor: .controlBackgroundColor), in: shape)
+        .overlay { shape.strokeBorder(.primary.opacity(contrast == .increased ? 0.36 : 0.12)) }
+        .shadow(color: .black.opacity(scheme == .light ? 0.13 : 0.32), radius: 12, y: 4)
+        .onAppear {
+            guard !reduceMotion else { return }
+            let seconds = max(0, notification.duration + notification.date.timeIntervalSinceNow)
+            remaining = seconds / notification.duration
+            withAnimation(.linear(duration: seconds)) { remaining = 0 }
+        }
     }
 }
 

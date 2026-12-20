@@ -74,15 +74,15 @@ struct SettingsView: View {
         .onChange(of: model.activeNotification?.id) { _, id in
             if showsNotifications && id != nil { model.markNotificationsRead() }
         }
-        .overlay(alignment: .top) {
+        .overlay(alignment: .bottomTrailing) {
             if !showsNotifications, let notification = model.activeNotification {
                 InAppNotificationBanner(notification: notification, open: {
                     showsNotifications = true
                 }, dismiss: model.dismissActiveNotification)
                 .id(notification.id)
-                .padding(.top, 18)
-                .padding(.horizontal, 24)
-                .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -6)))
+                .padding(.bottom, 18)
+                .padding(.horizontal, 20)
+                .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 8)))
                 .zIndex(100)
             }
         }

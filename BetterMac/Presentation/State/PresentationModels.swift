@@ -52,4 +52,5 @@ struct AppNotification: Identifiable, Equatable {
     let date = Date()
     let kind: Kind
     var isRead = false
+    var duration: TimeInterval { kind == .success ? 3 : 7 }
 }

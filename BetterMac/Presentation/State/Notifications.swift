@@ -57,7 +57,7 @@ extension AppModel {
         if notifications.count > 100 { notifications.removeLast(notifications.count - 100) }
         activeNotification = item
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(kind == .success ? 3 : 7))
+            try? await Task.sleep(for: .seconds(item.duration))
             guard self?.activeNotification?.id == item.id else { return }
             self?.activeNotification = nil
         }

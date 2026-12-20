@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>자주 쓰는 맥 설정을 메뉴 막대와 데스크탑 위젯에서.</strong><br>
   밝기와 충전 상한을 조절하고 배터리, 팬, 네트워크 상태를 확인하세요.</p>
-  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.3/BetterMac-0.5.3-arm64.dmg"><strong>0.5.3 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.4/BetterMac-0.5.4-arm64.dmg"><strong>0.5.4 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compact.png">
     <img src="docs/assets/popup.png" alt="BetterMac 메뉴 막대에서 배터리와 팬 상태, 밝기, 잠자기 타이머, 네트워크 속도를 확인하는 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.5.3)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.5.4)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -54,11 +54,11 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 <a id="install"></a>
 ## 설치와 업데이트
 
-1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.5.3/BetterMac-0.5.3-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.5.4/BetterMac-0.5.4-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 열고 메뉴 막대의 아이콘을 선택합니다. 처음 실행하면 지원 기종에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 메뉴 막대나 사이드바의 **설정 오른쪽**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
-창 오른쪽 위 종 아이콘을 누르면 최근 알림을 볼 수 있습니다. **확인 필요**는 오류와 주의 사항만 표시합니다. 기록은 앱을 종료할 때 사라집니다.
+창 오른쪽 위 종 아이콘을 누르면 최근 알림을 볼 수 있습니다. **확인 필요**는 오류와 주의 사항만 표시합니다. 닫으려면 종 아이콘을 다시 누르거나 Esc를 누르세요. 기록은 앱을 종료할 때 사라집니다.
 
 **설정 → 앱 업데이트**에서 버전과 진행 상태를 확인할 수 있습니다. **새 버전 자동 확인**은 기본적으로 꺼져 있으며, 켜도 다운로드는 직접 시작합니다. 0.4.1은 이 화면의 **업데이트 확인…**에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요.
 
@@ -81,7 +81,7 @@ cd bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.5.3 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.5.3.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.5.4 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.5.4.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 

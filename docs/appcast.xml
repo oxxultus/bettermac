@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.5.5</title>
-      <description><![CDATA[저장소를 ox-bettermac으로 이전했습니다. 이번 버전부터 새 주소에서 업데이트를 확인합니다. 앱 이름과 기존 설정은 그대로 유지됩니다.]]></description>
-      <pubDate>Sun, 20 Dec 2026 05:01:33 +0000</pubDate>
-      <sparkle:version>26</sparkle:version>
-      <sparkle:shortVersionString>0.5.5</sparkle:shortVersionString>
+      <title>BetterMac 0.6.0</title>
+      <description><![CDATA[화면 상단에서 배터리와 팬을 확인하고 사진을 JPEG·PNG·WebP로 변환하세요. 모양과 노치에서 화면 색상과 아이콘을 바꾸고, 일반 설정에서 사용할 기능을 고를 수 있습니다. 기존 설정과 메뉴 카드 배치는 유지됩니다.]]></description>
+      <pubDate>Sun, 20 Dec 2026 16:05:24 +0000</pubDate>
+      <sparkle:version>27</sparkle:version>
+      <sparkle:shortVersionString>0.6.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg"
-                 sparkle:edSignature="oPtqEJ45ycGJXsLqU3QAUoA1YyCfo/jpwUxcYSZzAX5MiExD8bSguDYoacPoks8oXacUCqu9alisZHIfDQPZAQ==" length="4524257" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.0/BetterMac-0.6.0-arm64.dmg"
+                 sparkle:edSignature="B6t0eExd3JFbXnL71ZJeBNmczJs8cjYjRrtPjll9C3XZZpGG498x9KcWd9uRVUVSjU0362xBz3b5MihquO8PBw==" length="8274867" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 90e8zsMVnZkgGOE+P5TEp8ZNKQul2UTgIqVEdEVJQ3TD8/Z5F8tNhBytcm0FlRrIqIDc7u2CpDjnFDqyyqhCBA==
-length: 1201
+edSignature: uTHbeH2HaqNqKwwz+rMsVJR/Zt7odaYf5b+3bc/wfX8VG3pwbapwvwLYrAP2TnjNx92ScBES78E5sZAwZEP0Ag==
+length: 1307
 -->

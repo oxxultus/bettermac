@@ -221,3 +221,5 @@ footer .brand { margin-right: auto; font-size: 18px; color: var(--ink); }
   .widget-stage { min-height: min(350px, 90vw); border-radius: 23px; }
   .sizes button { padding-inline: 15px; }
 }
+
+.widgets .appearance { display: block; width: min(100%, 448px); height: auto; justify-self: center; border-radius: 20px; box-shadow: 0 22px 50px -20px #09132955; }

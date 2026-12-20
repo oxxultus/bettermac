@@ -34,14 +34,14 @@
       <div class="wrap stage">
         <div class="intro">
           <h1 id="headline">내 맥의 제어판을<br><span>원하는 자리에.</span></h1>
-          <p>메뉴 막대에서 밝기와 충전 상한을 조절하고, 데스크탑 위젯에서 배터리와 팬을 확인하거나 잠자기 타이머를 시작하세요.</p>
+          <p>화면 상단의 눈을 클릭해 배터리와 팬을 확인하세요. 사진을 끌어 놓으면 Mac에서 바로 변환할 수 있습니다.</p>
           <div class="actions">
-            <a class="primary" href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg">
+            <a class="primary" href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.0/BetterMac-0.6.0-arm64.dmg">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>DMG 다운로드
             </a>
             <a class="guide" href="#install">설치 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           </div>
-          <small>v0.5.5 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
+          <small>v0.6.0 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
         </div>
         <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
           <div class="screens">
@@ -56,6 +56,15 @@
           </figcaption>
         </figure>
       </div>
+    </section>
+    <section class="wrap block widgets" id="notch" aria-labelledby="notch-title">
+      <div>
+        <h2 id="notch-title">화면 위에<br>작은 두 눈.</h2>
+        <p class="lead">화면 상단 중앙에 마우스를 올려 도구를 열거나, 사진을 끌어 놓으세요. 외장 모니터에서도 사용할 수 있습니다.</p>
+        <p>모양과 노치에서 블랙, 라이트, 시스템 모드를 선택하고 강조 색상을 정하세요. 기본 아이콘은 D1 티타늄입니다. 앱과 실행 중인 Dock에서는 12가지 색을 바꿔 쓸 수 있어요.</p>
+        <p>일반 설정에서 쓰지 않는 기능을 끄면 사이드바, 개요, 메뉴 막대에서도 사라집니다. 다시 켜면 저장한 배치를 복원합니다.</p>
+      </div>
+      <img class="appearance" src="assets/appearance.png" loading="lazy" width="1400" height="1758" alt="모양과 노치에서 화면, 강조 색상, 외장 디스플레이와 아이콘을 선택하는 화면">
     </section>
     <section class="wrap block widgets" id="widgets" aria-labelledby="widgets-title">
       <div>
@@ -82,6 +91,10 @@
       <h2 id="feature-title">메뉴 막대에서 바로 할 수 있는 일</h2>
       <p class="lead">카드를 드래그해 순서를 바꾸고, 한 칸 또는 두 칸으로 넓이를 조절하세요. 카드를 잠시 숨겨도 선택한 너비는 유지됩니다.</p>
       <div class="features">
+        <article>
+          <svg class="blue" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="5"/><circle cx="21" cy="11" r="2"/><path d="m4 23 8-9 8 9 4-4 4 4"/></svg>
+          <h3>사진 변환</h3><p>노치나 파일 변환에서 사진을 선택하고 JPEG, PNG, WebP로 저장하세요. 변환은 Mac에서 진행하고 원본은 유지합니다.</p>
+        </article>
         <article>
           <svg class="green" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="24" height="16" rx="4"/><path d="M30 14v4M15 11l-4 6h6l-4 5"/></svg>
           <h3>배터리</h3><p>잔량과 온도, 충전 흐름을 확인합니다. 지원 기종에서는 헬퍼를 설치해 충전 상한을 정할 수 있어요.</p>
@@ -122,13 +135,13 @@
         <p class="lead">Developer ID로 서명하고 Apple 공증을 받은 설치 파일입니다. Xcode 없이 사용할 수 있습니다.</p>
         <p><strong>0.5.4 이하를 사용 중이라면</strong> 기존 앱을 종료하고 DMG로 한 번 교체하세요. 업데이트 주소가 바뀌어 0.5.5부터 앱에서 다음 버전을 받을 수 있습니다.</p>
         <div class="policy-links"><a href="privacy.html"><strong>개인정보 처리방침</strong></a><a href="terms.html">이용약관</a></div>
-        <a class="guide" href="https://github.com/oxxultus/ox-bettermac/releases/tag/v0.5.5">v0.5.5 릴리스 정보 <span aria-hidden="true">↗</span></a>
+        <a class="guide" href="https://github.com/oxxultus/ox-bettermac/releases/tag/v0.6.0">v0.6.0 릴리스 정보 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="steps">
         <ol class="install-list">
-          <li><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg">BetterMac 0.5.5 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
+          <li><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.0/BetterMac-0.6.0-arm64.dmg">BetterMac 0.6.0 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
           <li>BetterMac을 응용 프로그램 폴더로 끌어 놓고, 기존 앱이 있으면 ‘대치’를 선택하세요.</li>
-          <li>응용 프로그램에서 BetterMac을 열고 메뉴 막대 아이콘을 클릭하세요.</li>
+          <li>BetterMac을 처음 열면 기능별 설명을 읽고 사용할 기능을 선택한 후 ‘다음’과 ‘설정 완료’를 누르세요. 기존 사용자는 일반 설정에서 안내를 다시 볼 수 있습니다.</li>
         </ol>
         <details>
           <summary>놓친 알림은 어디에서 볼 수 있나요?</summary>
@@ -157,14 +170,14 @@ bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMa
         </details>
         <details>
           <summary>충전과 팬 제어도 사용하려면?</summary>
-          <p>앱에 포함된 헬퍼를 자동으로 등록합니다. macOS가 요청하면 시스템 설정에서 BetterMac의 백그라운드 실행을 허용하세요. 기존 헬퍼가 있으면 새 헬퍼의 승인과 실행을 확인한 뒤 관리자 인증을 거쳐 기존 파일을 정리합니다. 문제가 생겼을 때만 설정 → 앱 관리 → 고급 관리에서 연결 상태를 확인하세요.</p>
+          <p>앱에 포함된 헬퍼를 자동으로 등록합니다. macOS가 요청하면 시스템 설정에서 BetterMac의 백그라운드 실행을 허용하세요. 기존 헬퍼가 있으면 새 헬퍼의 승인과 실행을 확인한 뒤 관리자 인증을 거쳐 기존 파일을 정리합니다. 문제가 생겼을 때만 일반 설정 → 앱 관리 → 고급 관리에서 연결 상태를 확인하세요.</p>
           <p>MacBook은 졸피뎀에서 ‘화면을 닫아도 잠자기 방지’를 켜고 macOS가 요청하면 백그라운드 실행을 승인하세요. 앱, 메뉴 막대, 위젯에서 타이머를 시작하면 적용됩니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에는 타이머를 끄세요.</p>
           <a href="https://github.com/oxxultus/ox-bettermac#helpers">인증서 선택과 헬퍼 관리 방법 ↗</a>
         </details>
         <details>
           <summary>업데이트하거나 삭제하려면?</summary>
-          <p>메뉴 막대나 사이드바에서 설정 오른쪽의 업데이트 확인 아이콘을 누르세요. 새 버전이 있으면 파란 다운로드 버튼으로 바뀝니다. 다운로드 후 설치를 선택하면 앱을 교체하고 다시 엽니다. 자동 확인은 설정 → 앱 업데이트에서 켤 수 있습니다.</p>
-          <p>재실행 후 헬퍼 업데이트를 확인합니다. 승인이 필요하거나 작업이 보류되면 설정 → 앱 관리에서 확인하세요. 삭제할 때는 같은 화면에서 BetterMac 제거를 선택하세요. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다.</p>
+          <p>메뉴 막대의 설정 오른쪽이나 사이드바 하단에서 업데이트 확인을 누르세요. 새 버전이 있으면 파란 다운로드 버튼으로 바뀝니다. 다운로드 후 설치를 선택하면 앱을 교체하고 다시 엽니다. 자동 확인은 일반 설정 → 앱 업데이트에서 켤 수 있습니다.</p>
+          <p>재실행 후 헬퍼 업데이트를 확인합니다. 승인이 필요하거나 작업이 보류되면 일반 설정 → 앱 관리에서 확인하세요. 삭제할 때는 같은 화면에서 BetterMac 제거를 선택하세요. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다.</p>
         </details>
       </div>
     </section>

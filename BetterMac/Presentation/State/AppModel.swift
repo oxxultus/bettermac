@@ -132,6 +132,9 @@ final class AppModel: ObservableObject {
     @Published var notifications: [AppNotification] = []
     @Published var activeNotification: AppNotification?
     @Published var helperBatchStage: String?
+    @Published var waitingForHelperApproval: Set<HelperKind> = []
+    @Published var helpersToIntegrate: Set<HelperKind> = []
+    var automaticHelperSetupPending = false
     @Published var batteryHelperState: HelperState = .notInstalled
     @Published var batteryHelperResponsive = false
     @Published var batteryHelperControlAvailable = false
@@ -263,6 +266,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.pollTick += 1
+                self.resumeHelperSetupIfNeeded()
                 self.syncLidTimer()
                 let hasVisibleWindow = NSApplication.shared.windows.contains { $0.isVisible && $0.canBecomeKey }
                 guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {

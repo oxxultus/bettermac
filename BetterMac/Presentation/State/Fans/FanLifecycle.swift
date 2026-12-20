@@ -2,14 +2,15 @@ import SwiftUI
 
 extension AppModel {
     func installFanHelper() {
-        performFanHelperInstall(isUpdate: false)
+        manageHelpers(.setup)
     }
 
     func reinstallFanHelper() {
-        performFanHelperInstall(isUpdate: true)
+        if services.environment.isLegacy(.fan) { manageHelpers(.setup); return }
+        performFanHelperInstall()
     }
 
-    private func performFanHelperInstall(isUpdate: Bool) {
+    private func performFanHelperInstall() {
         guard !helperBusy, !unsupportedFeatures.contains(.turbine) else { return }
         fanLifecycleGeneration += 1
         fanHelperUpdateInProgress = true
@@ -24,15 +25,15 @@ extension AppModel {
                         return
                     }
                     try? await Task.sleep(for: .seconds(3))
-                    self.installPreparedFanHelper(isUpdate: isUpdate)
+                    self.installPreparedFanHelper()
                 }
             }
         } else {
-            installPreparedFanHelper(isUpdate: isUpdate)
+            installPreparedFanHelper()
         }
     }
 
-    private func installPreparedFanHelper(isUpdate: Bool) {
+    private func installPreparedFanHelper() {
         fanHelperUpdateStage = "관리자 승인 대기 중"
         fanAppliedTargets.removeAll()
         restoredFanControlAfterLaunch = false
@@ -64,7 +65,7 @@ extension AppModel {
                                     self.systemMessage = "팬 헬퍼 설치됨 · 팬 센서 응답을 기다리고 있습니다."
                                 } else {
                                     self.refreshThermals()
-                                    self.systemMessage = "Fan Helper \(isUpdate ? "업데이트" : "설치") 완료"
+                                    self.systemMessage = "팬 헬퍼 연결 확인 완료"
                                 }
                             } else {
                                 self.systemMessage = "Fan Helper 설치됨 · 팬 연결을 확인하세요."
@@ -119,6 +120,7 @@ extension AppModel {
         fanActivationAttempt = 0
         fanActivationProbeInFlight = false
         fanFeatureTransitioning = fanHelperState == .enabled && !fanHelperUpdateAvailable
+        if fanHelperState == .notInstalled { manageHelpers(.setup, automatic: true) }
         if fanFeatureTransitioning { refreshThermals() }
     }
 

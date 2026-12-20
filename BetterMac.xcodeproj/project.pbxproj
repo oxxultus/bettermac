@@ -58,9 +58,11 @@
 		7FD9DFC33D3616A757FF2CF9 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A73E6755F5F28F022A17EFD8 /* OverviewView.swift */; };
 		816B0771FBCA0480326212E0 /* FanControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943A313DF8A2B590BC9B47CD /* FanControls.swift */; };
 		82B1A26B24A26BD9CCF3A4E1 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D042B25FD6E2D8ED338DB488 /* main.swift */; };
+		82F7AF1540E1403616730088 /* BundledHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */; };
 		83085B3A2DE322677FF96C1F /* com.bettermac.fan-helper.plist in Resources */ = {isa = PBXBuildFile; fileRef = E070DE710DD859F9AD71F984 /* com.bettermac.fan-helper.plist */; };
 		846F4E973663B556B7AD4CB1 /* legal.css in Resources */ = {isa = PBXBuildFile; fileRef = 5A0CB497F17646212253D3FE /* legal.css */; };
 		875EEF4A7A630A4615F63437 /* HelperReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4564564A16E2C2C470233C33 /* HelperReply.swift */; };
+		89CF1E2278F18C00FFE8D643 /* BundledHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */; };
 		8C57BA9A83519BA04A5926A8 /* WidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0773576F1216C7DBFBF8C771 /* WidgetState.swift */; };
 		8D2B14448A03414B05DE6BAC /* com.bettermac.fan-helper-v9.plist in Resources */ = {isa = PBXBuildFile; fileRef = 72F8B91105CCAE776E404B1B /* com.bettermac.fan-helper-v9.plist */; };
 		8EE5FA94E73164632A6F057F /* FanHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28E06BC26BDB62791E4E53C /* FanHelperClient.swift */; };
@@ -87,6 +89,7 @@
 		B5F747B2E2AD57FF6C63DCC8 /* MacHelperRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FB1F88EC192AF8FB807DE89 /* MacHelperRegistry.swift */; };
 		B6973B6C6084BD68248C9D07 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CC6CF7A45A6FCB8E43D044 /* NetworkView.swift */; };
 		B8043C44E2476D774632D41E /* PowerUIChargeClient.m in Sources */ = {isa = PBXBuildFile; fileRef = EE5FACBE01609A9FEB4A675F /* PowerUIChargeClient.m */; };
+		B9539EDE41A9F531CE10278F /* BundledHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */; };
 		B9F4F2135554B55E63EBCD31 /* SparkleLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = 539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */; };
 		BDAF5B5AADB12B68744E6180 /* terms.html in Resources */ = {isa = PBXBuildFile; fileRef = D7E70A8E3C76BFA98288FD53 /* terms.html */; };
 		C25D4AF4949AE474869243C7 /* FanLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C571EFC64FB1F78C74FC6E /* FanLifecycle.swift */; };
@@ -237,6 +240,7 @@
 		AB09A303F96DF1F8A07E03E3 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		AB65458895BF0772BE202D9B /* MacSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSleep.swift; sourceTree = "<group>"; };
 		AD0345E938C1CF4A853AA613 /* Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
+		AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledHelper.swift; sourceTree = "<group>"; };
 		B28E06BC26BDB62791E4E53C /* FanHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanHelperClient.swift; sourceTree = "<group>"; };
 		B59CC04585BFDC7C4B969EB4 /* VirtualScreen.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VirtualScreen.h; sourceTree = "<group>"; };
 		B615F28466F7CD789C445E31 /* SummaryActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryActivity.swift; sourceTree = "<group>"; };
@@ -485,6 +489,7 @@
 			isa = PBXGroup;
 			children = (
 				639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */,
+				AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */,
 				FA9CEECF57E2FFC6FC98982A /* FanHelperProtocol.swift */,
 				B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */,
 				68C6A050B6156658F9CB77BA /* WidgetControl.swift */,
@@ -930,7 +935,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nHELPER_DIR=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices\"\nRESOURCE_DIR=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$HELPER_DIR\" \"$RESOURCE_DIR\"\ncp \"$BUILT_PRODUCTS_DIR/BetterMacBatteryHelper\" \"$HELPER_DIR/BetterMacBatteryHelper\"\ncp \"$SRCROOT/BetterMacBatteryHelper/com.bettermac.battery-helper-v5.plist\" \"$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist\"\nDAEMONS=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons\"\nmkdir -p \"$DAEMONS\"\nPLIST=\"$DAEMONS/com.bettermac.battery-helper-v5.plist\"\ncp \"$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist\" \"$PLIST\"\n/usr/bin/plutil -remove ProgramArguments \"$PLIST\"\n/usr/bin/plutil -insert BundleProgram -string \"Contents/Library/LaunchServices/BetterMacBatteryHelper\" \"$PLIST\"\nchmod 755 \"$HELPER_DIR/BetterMacBatteryHelper\"\n";
+			shellScript = "set -e\nHELPER_DIR=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices\"\nRESOURCE_DIR=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$HELPER_DIR\" \"$RESOURCE_DIR\"\ncp \"$BUILT_PRODUCTS_DIR/BetterMacBatteryHelper\" \"$HELPER_DIR/BetterMacBatteryHelper\"\ncp \"$SRCROOT/BetterMacBatteryHelper/com.bettermac.battery-helper-v5.plist\" \"$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist\"\nDAEMONS=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons\"\nmkdir -p \"$DAEMONS\"\nPLIST=\"$DAEMONS/com.bettermac.battery-helper-v5.plist\"\ncp \"$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist\" \"$PLIST\"\n/usr/bin/plutil -remove ProgramArguments \"$PLIST\"\n/usr/bin/plutil -insert BundleProgram -string \"Contents/Library/LaunchServices/BetterMacBatteryHelper\" \"$PLIST\"\nBUNDLED=\"$DAEMONS/com.bettermac.battery-helper-v5.bundled.plist\"\nsed 's/com[.]bettermac[.]battery-helper-v5/&.bundled/g' \"$PLIST\" > \"$BUNDLED\"\n/usr/bin/plutil -insert EnvironmentVariables -json '{\"BETTERMAC_BUNDLED\":\"1\"}' \"$BUNDLED\"\nchmod 755 \"$HELPER_DIR/BetterMacBatteryHelper\"\n";
 		};
 		86FB7BE6F6ADD17C1798BB98 /* Embed Fan Helper */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -949,7 +954,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nHELPER_DIR=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices\"\nRESOURCE_DIR=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$HELPER_DIR\" \"$RESOURCE_DIR\"\ncp \"$BUILT_PRODUCTS_DIR/BetterMacFanHelper\" \"$HELPER_DIR/BetterMacFanHelper\"\nchmod 755 \"$HELPER_DIR/BetterMacFanHelper\"\ncp \"$SRCROOT/BetterMacFanHelper/com.bettermac.fan-helper-v11.plist\" \"$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist\"\nDAEMONS=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons\"\nmkdir -p \"$DAEMONS\"\nPLIST=\"$DAEMONS/com.bettermac.fan-helper-v11.plist\"\ncp \"$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist\" \"$PLIST\"\n/usr/bin/plutil -remove ProgramArguments \"$PLIST\"\n/usr/bin/plutil -insert BundleProgram -string \"Contents/Library/LaunchServices/BetterMacFanHelper\" \"$PLIST\"\n";
+			shellScript = "set -e\nHELPER_DIR=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchServices\"\nRESOURCE_DIR=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\nmkdir -p \"$HELPER_DIR\" \"$RESOURCE_DIR\"\ncp \"$BUILT_PRODUCTS_DIR/BetterMacFanHelper\" \"$HELPER_DIR/BetterMacFanHelper\"\nchmod 755 \"$HELPER_DIR/BetterMacFanHelper\"\ncp \"$SRCROOT/BetterMacFanHelper/com.bettermac.fan-helper-v11.plist\" \"$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist\"\nDAEMONS=\"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons\"\nmkdir -p \"$DAEMONS\"\nPLIST=\"$DAEMONS/com.bettermac.fan-helper-v11.plist\"\ncp \"$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist\" \"$PLIST\"\n/usr/bin/plutil -remove ProgramArguments \"$PLIST\"\n/usr/bin/plutil -insert BundleProgram -string \"Contents/Library/LaunchServices/BetterMacFanHelper\" \"$PLIST\"\nBUNDLED=\"$DAEMONS/com.bettermac.fan-helper-v11.bundled.plist\"\nsed 's/com[.]bettermac[.]fan-helper-v11/&.bundled/g' \"$PLIST\" > \"$BUNDLED\"\n/usr/bin/plutil -insert EnvironmentVariables -json '{\"BETTERMAC_BUNDLED\":\"1\"}' \"$BUNDLED\"\n";
 		};
 		C72386308DFBB87768EA12F1 /* Record Build Info */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1013,6 +1018,7 @@
 				3EBCCC6B8DF0B05768FD58C0 /* BatteryPolicyEditor.swift in Sources */,
 				A64A14828871D7546BFC40A3 /* BatteryView.swift in Sources */,
 				76382DEE93F6C4013BC5F549 /* BetterMacApp.swift in Sources */,
+				B9539EDE41A9F531CE10278F /* BundledHelper.swift in Sources */,
 				DCD2AC10AA99EACEE4716BBF /* CaffeineView.swift in Sources */,
 				B402D1A692A5DC82E471CC29 /* ChargeControl.swift in Sources */,
 				5B67E59232B6EBFCAF3427BB /* DashboardCard.swift in Sources */,
@@ -1084,6 +1090,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				82F7AF1540E1403616730088 /* BundledHelper.swift in Sources */,
 				F9D166E20680ECF0C63A7F0E /* FanHelperProtocol.swift in Sources */,
 				A9244D02F75B1DC688691E9D /* FanHelperService.swift in Sources */,
 				4CEA9D8FC74B198352FD2BB2 /* FanSMCController.swift in Sources */,
@@ -1101,6 +1108,7 @@
 			files = (
 				D0F75AC824ABD94BD4DC896E /* BatteryHelperProtocol.swift in Sources */,
 				DB1011A1C303E29B9157E5DC /* BatteryPolicy.swift in Sources */,
+				89CF1E2278F18C00FFE8D643 /* BundledHelper.swift in Sources */,
 				551F7F41D89FB742D36DBBAA /* HelperTrust.swift in Sources */,
 				DD468B3FFC18FD083B1AC819 /* SMCController.swift in Sources */,
 				9DD3D43F55DE734A4BB0C3DD /* main.swift in Sources */,
@@ -1135,7 +1143,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -1143,7 +1151,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				OTHER_LDFLAGS = "$(inherited) \"$(SRCROOT)/.build/rust/libbettermac_core.a\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
@@ -1158,7 +1166,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1179,7 +1187,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -1187,7 +1195,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				OTHER_LDFLAGS = "$(inherited) \"$(SRCROOT)/.build/rust/libbettermac_core.a\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
@@ -1259,7 +1267,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1267,7 +1275,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;
@@ -1282,7 +1290,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1302,7 +1310,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1324,7 +1332,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1332,7 +1340,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.5.0;
+				MARKETING_VERSION = 0.5.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;
@@ -1347,7 +1355,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (

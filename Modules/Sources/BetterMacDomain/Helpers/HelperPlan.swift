@@ -4,7 +4,7 @@ public enum HelperKind: CaseIterable, Sendable {
     public var title: String { self == .battery ? "배터리" : "팬" }
 
     public func canAutoUpdate(installed: Int?, offered: Int?, legacy: Bool) -> Bool {
-        guard let installed, let offered, installed < offered else { return false }
+        guard let installed, let offered, legacy ? installed <= offered : installed < offered else { return false }
         // Older fan daemons require a manual HID safety check and may need a restart.
         return self != .fan || !legacy || installed >= 13
     }
@@ -27,10 +27,10 @@ public enum HelperState: Equatable {
 }
 
 public enum HelperAction: Equatable {
-    case setup, migrate, remove
+    case setup, remove
 }
 
-// Planning is side-effect free. A deliberate removal or denied approval survives app updates.
+// Inactive features stay off. Pending approval must not trigger registration loops.
 public struct HelperPlan {
     let supported: Bool
     let requested: Bool
@@ -48,14 +48,14 @@ public struct HelperPlan {
         self.outdated = outdated
     }
 
-    public func includes(_ action: HelperAction, firstLaunch: Bool = false, automatic: Bool = false) -> Bool {
+    public func includes(_ action: HelperAction, automatic: Bool = false) -> Bool {
         switch action {
         case .remove: return installed || pendingApproval || legacy
-        case .migrate: return supported && legacy
         case .setup:
             guard supported, !pendingApproval else { return false }
+            if legacy { return !automatic || outdated }
             if installed { return outdated }
-            return !automatic || (requested && firstLaunch)
+            return !automatic || requested
         }
     }
 }

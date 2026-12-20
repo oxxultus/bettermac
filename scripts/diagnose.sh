@@ -16,6 +16,13 @@ read_field() {
 }
 helper_status() {
     local label="com.bettermac.$1" job
+    if /bin/launchctl print "system/$label.bundled" >/dev/null 2>&1; then
+        if [[ -e /Library/PrivilegedHelperTools/$label || -e /Library/LaunchDaemons/$label.plist ]]; then
+            echo "$label.bundled  기존 헬퍼 정리 대기"
+        else
+            label="$label.bundled"
+        fi
+    fi
     printf '%s  ' "$label"
     if job=$(/bin/launchctl print "system/$label" 2>/dev/null); then
         printf '%s\n' "$job" | awk '

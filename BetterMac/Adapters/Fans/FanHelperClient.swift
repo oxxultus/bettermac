@@ -78,7 +78,7 @@ final class FanHelperClient: FanConnection {
         connectionLock.lock()
         defer { connectionLock.unlock() }
         if let connection { return connection }
-        let newConnection = NSXPCConnection(machServiceName: fanHelperMachService, options: .privileged)
+        let newConnection = NSXPCConnection(machServiceName: installation.connectionLabel, options: .privileged)
         newConnection.remoteObjectInterface = NSXPCInterface(with: FanHelperProtocol.self)
         let clear: () -> Void = { [weak self, weak newConnection] in
             guard let self else { return }

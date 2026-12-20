@@ -11,6 +11,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        AppModel.shared.resumeHelperSetupIfNeeded()
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         AppModel.shared.helperBatchStage == nil ? .terminateNow : .terminateCancel
     }

@@ -15,10 +15,10 @@ extension AppModel {
         helper == .battery ? batteryHelperState : fanHelperState
     }
 
-    var needsApproval: Bool { supportedHelpers.contains { helperState($0) == .requiresApproval } }
+    var needsApproval: Bool { !waitingForHelperApproval.isEmpty || supportedHelpers.contains { helperState($0) == .requiresApproval } }
     var helpersNeedUpdate: Bool { batteryHelperUpdateAvailable || fanHelperUpdateAvailable }
     var helpersNeedAttention: Bool {
-        needsApproval || helpersNeedUpdate || supportedHelpers.contains {
+        needsApproval || !helpersToIntegrate.isEmpty || helpersNeedUpdate || supportedHelpers.contains {
             let requested = $0 == .battery ? batteryFeatureRequested : fanFeatureRequested
             let responsive = $0 == .battery ? batteryHelperResponsive : fanHelperResponsive
             return requested && (helperState($0) != .enabled || !responsive)
@@ -28,6 +28,7 @@ extension AppModel {
     var helperSummary: String {
         if helperBatchStage != nil { return "헬퍼 관리 중" }
         if needsApproval { return "헬퍼 승인 필요" }
+        if !helpersToIntegrate.isEmpty { return "헬퍼 통합 대기" }
         if helpersNeedUpdate { return "헬퍼 업데이트" }
         if helpersNeedAttention { return "헬퍼 확인" }
         let connected = supportedHelpers.filter {
@@ -36,30 +37,80 @@ extension AppModel {
         return connected.isEmpty ? "헬퍼 관리" : connected.map(\.title).joined(separator: " · ") + " 연결됨"
     }
 
-    func manageHelpers(_ action: HelperAction, automatic: Bool = false) {
-        guard services.environment.canManage, !helperBusy, displayPreview == nil, !changingDisplayProfile else { return }
+    func refreshHelperRegistration() {
         let registry = services.environment
-        let defaults = UserDefaults.standard
-        let initialKey = "HelperSetupOfferedV1"
-        let first = !defaults.bool(forKey: initialKey)
-            && HelperKind.allCases.allSatisfy { registry.state(of: $0) == .notInstalled }
-        if automatic { defaults.set(true, forKey: initialKey) }
+        guard registry.canManage, helperBatchStage == nil else { return }
+        let legacy = Set(supportedHelpers.filter(registry.isLegacy))
+        let waiting = Set(supportedHelpers.filter { registry.bundledState(of: $0) == .requiresApproval })
+        let approved = waitingForHelperApproval.subtracting(waiting)
+        if legacy != helpersToIntegrate { helpersToIntegrate = legacy }
+        if waiting != waitingForHelperApproval { waitingForHelperApproval = waiting }
+        if approved.contains(where: { legacy.contains($0) && registry.bundledState(of: $0) == .enabled }) {
+            automaticHelperSetupPending = true
+        }
+    }
+
+    func resumeHelperSetupIfNeeded() {
+        if !waitingForHelperApproval.isEmpty { refreshHelperRegistration() }
+        if automaticHelperSetupPending, !dischargeRequested, !calibrationMode,
+           !(preventSleep && preventSleepWithLidClosed) {
+            manageHelpers(.setup, automatic: true)
+        }
+    }
+
+    func manageHelpers(_ action: HelperAction, automatic: Bool = false) {
+        let registry = services.environment
+        guard registry.canManage else { return }
+        if automatic { automaticHelperSetupPending = true }
+        guard !helperBusy, displayPreview == nil, !changingDisplayProfile else { return }
+        automaticHelperSetupPending = false
         let targets = HelperKind.allCases.filter { helper in
             let state = registry.state(of: helper)
             let plan = HelperPlan(supported: supportedHelpers.contains(helper),
                                   requested: helper == .battery ? batteryFeatureRequested || preventSleepWithLidClosed : fanFeatureRequested,
                                   installed: state == .enabled, pendingApproval: state == .requiresApproval,
                                   legacy: registry.isLegacy(helper), outdated: automatic ? registry.canAutoUpdate(helper) : registry.needsUpdate(helper))
-            return plan.includes(action, firstLaunch: first, automatic: automatic)
+            return plan.includes(action, automatic: automatic)
         }
         guard !targets.isEmpty || action == .remove else {
             if !automatic { systemMessage = needsApproval ? "시스템 설정에서 BetterMac을 승인하세요." : "설치할 헬퍼가 없습니다." }
             return
         }
+        if action == .setup && targets.contains(where: registry.isLegacy) {
+            helperBatchStage = "내장 헬퍼 승인 확인 중"
+            Task {
+                do {
+                    let ready = try await services.helpers.prepare(targets)
+                    helperBatchStage = nil
+                    refreshHelperRegistration()
+                    guard ready else {
+                        systemMessage = "시스템 설정에서 BetterMac을 승인하면 헬퍼 통합이 계속됩니다."
+                        if !automatic { registry.openApprovalSettings() }
+                        return
+                    }
+                    performHelperMaintenance(targets, action: action, automatic: automatic)
+                } catch {
+                    helperBatchStage = nil
+                    refreshHelperRegistration()
+                    systemMessage = Self.maintenanceError(error, action: "내장 헬퍼 등록")
+                }
+            }
+            return
+        }
+        performHelperMaintenance(targets, action: action, automatic: automatic)
+    }
+
+    private func performHelperMaintenance(_ targets: [HelperKind], action: HelperAction, automatic: Bool) {
+        let registry = services.environment
+        guard !helperBusy, displayPreview == nil, !changingDisplayProfile else {
+            if automatic { automaticHelperSetupPending = true }
+            return
+        }
         let battery = targets.contains(.battery)
         let fan = targets.contains(.fan)
         if battery && batteryHelperState == .enabled && (dischargeRequested || calibrationMode || (preventSleep && preventSleepWithLidClosed && action != .remove)) {
-            systemMessage = "방전·교정·덮개 보호가 끝난 뒤 설정에서 다시 시도하세요."
+            if automatic { automaticHelperSetupPending = true }
+            if !automatic { systemMessage = "방전·교정·덮개 보호가 끝난 뒤 설정에서 다시 시도하세요." }
             return
         }
         helperBatchStage = "시스템 제어 상태 확인 중"
@@ -101,7 +152,8 @@ extension AppModel {
                     stopPreventSleep()
                     services.battery.resetConnection()
                 }
-                if battery && batteryHelperState == .enabled && action != .setup {
+                // Handoff retains the policy file. Only uninstall returns charge control to macOS.
+                if battery && batteryHelperState == .enabled && action == .remove {
                     helperBatchStage = "기본 충전 상태 복구 중"
                     guard !nativeChargeLimitAvailable || services.battery.setNativeLimit(100) == nil else {
                         throw ServiceError("충전 제한을 해제하지 못했습니다.")
@@ -118,7 +170,11 @@ extension AppModel {
                         }
                     }
                 }
-                helperBatchStage = action == .remove ? "헬퍼 등록 해제 중" : "헬퍼 등록 및 승인 확인 중"
+                if action == .setup && targets.contains(where: registry.isLegacy) {
+                    helperBatchStage = "기존 헬퍼 정리 승인 대기 중"
+                } else {
+                    helperBatchStage = action == .remove ? "헬퍼 등록 해제 중" : "헬퍼 등록 및 승인 확인 중"
+                }
                 try await services.helpers.execute(targets, action: action)
                 if action == .remove {
                     guard HelperKind.allCases.allSatisfy({ registry.state(of: $0) == .notInstalled }) else {
@@ -131,7 +187,7 @@ extension AppModel {
                 } else {
                     let waiting = targets.contains { registry.state(of: $0) == .requiresApproval }
                     systemMessage = waiting ? "로그인 항목 및 확장 프로그램에서 BetterMac을 승인하세요." : "헬퍼 등록 후 연결 확인 중"
-                    if waiting { services.environment.openApprovalSettings() }
+                    if waiting && !automatic { services.environment.openApprovalSettings() }
                 }
             } catch {
                 systemMessage = Self.maintenanceError(error, action: "헬퍼 관리") + " · 설정에서 등록 상태를 확인하세요."

@@ -65,15 +65,15 @@ extension AppModel {
     }
 
     func installBatteryHelper() {
-        performBatteryHelperInstall(isUpdate: false)
+        manageHelpers(.setup)
     }
 
     func reinstallBatteryHelper() {
-        performBatteryHelperInstall(isUpdate: true)
+        if services.environment.isLegacy(.battery) { manageHelpers(.setup); return }
+        performBatteryHelperInstall()
     }
 
     func performBatteryHelperInstall(
-        isUpdate: Bool,
         completion: ((Bool, String) -> Void)? = nil
     ) {
         guard MacHardware.current.hasInternalBattery else {
@@ -107,7 +107,7 @@ extension AppModel {
                             self.batteryHelperUpdateInProgress = false
                             self.syncLidTimer()
                             let resultMessage = controlAvailable
-                                ? "Battery Helper \(isUpdate ? "업데이트" : "설치") 완료"
+                                ? "배터리 헬퍼 연결 확인 완료"
                                 : (responsive
                                    ? "Battery Helper 연결됨 · 현재 macOS 펌웨어에서 직접 SMC 제어를 사용할 수 없습니다."
                                    : "Battery Helper 설치됨 · 연결을 확인하세요.")

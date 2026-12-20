@@ -24,11 +24,10 @@ private struct UpdateCard: View {
 private struct HelperManagerCard: View {
     @ObservedObject var model: AppModel
     @State private var removing = false
-    @State private var migrating = false
 
     var body: some View {
         DashboardCard(title: "헬퍼 관리", symbol: "shield.lefthalf.filled", minimumHeight: 0,
-                      helpText: "첫 실행 시 필요한 헬퍼를 등록합니다. macOS에서 관리자 승인을 요청할 수 있습니다. 앱이 업데이트되면 변경된 헬퍼를 함께 확인합니다.") {
+                      helpText: "헬퍼는 앱에 포함되며 앱과 함께 업데이트됩니다. macOS에서 백그라운드 실행이나 기존 헬퍼 정리 승인을 요청할 수 있습니다.") {
             ForEach(model.supportedHelpers, id: \.self) { helper in
                 let state = model.helperState(helper)
                 let battery = helper == .battery
@@ -38,9 +37,10 @@ private struct HelperManagerCard: View {
                     Image(systemName: battery ? "battery.75percent" : "fan.fill")
                         .foregroundStyle(battery ? .green : .teal).frame(width: 24)
                     Text(helper.title).fontWeight(.medium)
-                    if state == .enabled { Text(model.services.environment.isLegacy(helper) ? "기존 설치" : "앱 내장").foregroundStyle(.secondary) }
+                    if state == .enabled { Text(model.helpersToIntegrate.contains(helper) ? "통합 대기" : "앱 내장").foregroundStyle(.secondary) }
                     Spacer()
-                    if state != .enabled { Text(state.label).foregroundStyle(.secondary) }
+                    if model.waitingForHelperApproval.contains(helper) { Text("승인 필요").foregroundStyle(.orange) }
+                    else if state != .enabled { Text(state.label).foregroundStyle(.secondary) }
                     else if outdated { Text("업데이트 필요").foregroundStyle(.orange) }
                     else if connected { Label("연결됨", systemImage: "checkmark.circle").foregroundStyle(.secondary) }
                     else { Text("연결 미확인").foregroundStyle(.secondary) }
@@ -50,16 +50,18 @@ private struct HelperManagerCard: View {
             if !model.services.environment.canManage {
                 Text("서명된 앱을 응용 프로그램 폴더에서 실행하면 헬퍼를 관리할 수 있습니다.").font(.callout)
             } else {
+                if !model.helpersToIntegrate.isEmpty {
+                    Text("내장 헬퍼가 승인되고 실행될 때까지 기존 헬퍼가 계속 작동합니다. 전환할 때 기존 파일을 정리하려면 관리자 승인이 필요합니다.")
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
+                }
                 HStack {
                     if model.needsApproval {
                         Button("시스템 설정에서 승인") { model.services.environment.openApprovalSettings() }
-                    }
-                    if model.helpersNeedUpdate || model.supportedHelpers.contains(where: { model.helperState($0) == .notInstalled }) {
-                        Button("설치 및 업데이트") { model.manageHelpers(.setup) }
                             .buttonStyle(.borderedProminent)
-                    }
-                    if model.supportedHelpers.contains(where: { model.services.environment.isLegacy($0) }) {
-                        Button("앱에 통합…") { migrating = true }
+                    } else if !model.helpersToIntegrate.isEmpty || model.helpersNeedUpdate
+                                || model.supportedHelpers.contains(where: { model.helperState($0) == .notInstalled }) {
+                        Button("내장 헬퍼 다시 연결") { model.manageHelpers(.setup) }
+                            .buttonStyle(.borderedProminent)
                     }
                     Spacer(minLength: 4)
                     Button("BetterMac 제거…", role: .destructive) { removing = true }
@@ -68,12 +70,6 @@ private struct HelperManagerCard: View {
                 Text("제거 시 충전과 팬을 macOS 제어로 되돌리고 헬퍼를 해제한 뒤 앱을 휴지통으로 옮깁니다.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-        }
-        .alert("기존 헬퍼를 앱에 통합할까요?", isPresented: $migrating) {
-            Button("취소", role: .cancel) {}
-            Button("통합") { model.manageHelpers(.migrate) }
-        } message: {
-            Text("충전과 팬을 자동 제어로 복구한 뒤 기존 설치를 지우고 내장 헬퍼를 등록합니다. macOS에서 다시 승인할 때까지 제어가 중단될 수 있습니다. 저장한 설정은 유지됩니다.")
         }
         .alert("BetterMac을 휴지통으로 옮길까요?", isPresented: $removing) {
             Button("취소", role: .cancel) {}

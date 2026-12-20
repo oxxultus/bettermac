@@ -30,13 +30,18 @@ extension AppModel {
         disabledFeatures.remove(.battery)
         UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
         batteryFeatureRequested = true
-        // With no helper, only the read-only battery dashboard can be enabled.
         guard batteryHelperState == .enabled else {
             batteryFeatureTransitioning = false
+            if batteryHelperState == .notInstalled { manageHelpers(.setup, automatic: true) }
+            return
+        }
+        if batteryPolicyNeedsUpdate && services.environment.isLegacy(.battery) {
+            batteryFeatureTransitioning = false
+            manageHelpers(.setup)
             return
         }
         if batteryPolicyNeedsUpdate {
-            performBatteryHelperInstall(isUpdate: true) { [weak self] success, message in
+            performBatteryHelperInstall { [weak self] success, message in
                 Task { @MainActor in
                     guard let self, self.batteryFeatureTransitioning else { return }
                     if success {

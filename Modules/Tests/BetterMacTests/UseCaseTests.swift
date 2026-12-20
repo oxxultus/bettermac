@@ -32,9 +32,9 @@ private final class Registry: HelperRegistry {
         if rejected == helper { throw CocoaError(.fileReadNoPermission) }
     }
     func isLegacy(_ helper: HelperKind) -> Bool { legacy.contains(helper) }
-    func maintainLegacy(_ helpers: [HelperKind], install: Bool) throws {
+    func removeLegacy(_ helpers: [HelperKind], handingOff: Bool) throws {
         events.append(helpers.map(\.title).joined())
-        if !install { legacy.subtract(helpers) }
+        legacy.subtract(helpers)
     }
     func unregister(_ helper: HelperKind) async throws {
         events.append("unregister")
@@ -44,7 +44,7 @@ private final class Registry: HelperRegistry {
         events.append("register")
         states[helper] = .requiresApproval
     }
-    func state(of helper: HelperKind) -> HelperState { states[helper] ?? .notInstalled }
+    func bundledState(of helper: HelperKind) -> HelperState { states[helper] ?? .notInstalled }
     func needsUpdate(_ helper: HelperKind) -> Bool { false }
 }
 
@@ -89,13 +89,24 @@ final class UseCaseTests: XCTestCase {
         registry.legacy = Set(targets)
         registry.rejected = .fan
         do {
-            try await manage.execute(targets, action: .migrate)
+            try await manage.execute(targets, action: .setup)
             XCTFail("Unsigned daemon should block the entire batch")
         } catch { XCTAssertTrue(registry.events.isEmpty) }
         registry.rejected = nil
-        try await manage.execute(targets, action: .migrate)
-        XCTAssertEqual(registry.events, ["팬배터리", "register", "register"])
-        XCTAssertEqual(registry.states[.fan], .requiresApproval)
+        let ready = try await manage.prepare(targets)
+        XCTAssertFalse(ready)
+        registry.states[.battery] = .enabled
+        do {
+            try await manage.execute(targets, action: .setup)
+            XCTFail("One service is still waiting for approval")
+        } catch {
+            XCTAssertEqual(registry.events, ["register", "register"])
+            XCTAssertEqual(registry.legacy, Set(targets))
+        }
+        registry.states[.fan] = .enabled
+        try await manage.execute(targets, action: .setup)
+        XCTAssertEqual(registry.events, ["register", "register", "팬배터리"])
+        XCTAssertTrue(registry.legacy.isEmpty)
         try await manage.execute(targets, action: .remove)
         XCTAssertEqual(registry.events.suffix(2), ["unregister", "unregister"])
         XCTAssertFalse(HelperKind.fan.canAutoUpdate(installed: 12, offered: 13, legacy: true))

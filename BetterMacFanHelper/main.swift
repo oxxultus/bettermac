@@ -1,6 +1,6 @@
 import Foundation
 
-let listener = NSXPCListener(machServiceName: fanHelperMachService)
+let listener = NSXPCListener(machServiceName: BundledHelper.waitForHandoff(fanHelperMachService))
 HelperTrust.restrictClients(of: listener)
 let service = FanHelperService()
 signal(SIGTERM, SIG_IGN)

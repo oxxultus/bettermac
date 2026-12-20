@@ -7,6 +7,7 @@ struct HelperStatusRow: View {
 
     private var name: String { battery ? "배터리 헬퍼" : "팬 헬퍼" }
     private var installed: Bool { (battery ? model.batteryHelperState : model.fanHelperState) == .enabled }
+    private var waiting: Bool { model.waitingForHelperApproval.contains(battery ? .battery : .fan) }
     private var update: Bool { battery ? model.batteryHelperUpdateAvailable : model.fanHelperUpdateAvailable }
     private var responsive: Bool { battery ? model.batteryHelperResponsive : model.fanHelperResponsive }
     private var supported: Bool { !model.unsupportedFeatures.contains(battery ? .battery : .turbine) }
@@ -16,11 +17,12 @@ struct HelperStatusRow: View {
             || (battery ? model.batteryFeatureTransitioning : model.fanControlsBusy)
     }
     private var status: String {
+        if waiting { return "내장 헬퍼 승인 필요" }
         if !supported { return installed ? "설치됨 · 이 Mac에서는 사용 안 함" : "설치 불필요" }
         if !model.services.environment.hasTeam { return "헬퍼를 사용하려면 팀 서명이 필요합니다" }
         if (battery ? model.batteryHelperState : model.fanHelperState) == .requiresApproval { return "승인 필요" }
         if !installed { return "설치 필요" }
-        if battery && update && !model.batteryPolicyNeedsUpdate { return "덮개 잠자기 방지용 업데이트" }
+        if battery && update && !model.lidTimerSupported && !model.batteryPolicyNeedsUpdate { return "덮개 잠자기 방지용 업데이트" }
         if update { return "업데이트 필요" }
         if !monitoring { return "설치됨 · 모니터링 꺼짐" }
         if !responsive { return "응답 확인 필요" }
@@ -39,10 +41,10 @@ struct HelperStatusRow: View {
                 VStack(alignment: .leading, spacing: 2) { summary }
             }
             Spacer(minLength: 4)
-            if (battery ? model.batteryHelperState : model.fanHelperState) == .requiresApproval {
+            if waiting || (battery ? model.batteryHelperState : model.fanHelperState) == .requiresApproval {
                 Button("승인하기") { model.services.environment.openApprovalSettings() }
             } else if !installed && supported && model.services.environment.hasTeam {
-                Button("설치") { battery ? model.installBatteryHelper() : model.installFanHelper() }
+                Button("내장 헬퍼 연결") { battery ? model.installBatteryHelper() : model.installFanHelper() }
                     .buttonStyle(.borderedProminent)
             } else if installed && model.services.environment.hasTeam {
                 if supported && (update || (monitoring && !responsive)) {

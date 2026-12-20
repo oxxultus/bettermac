@@ -1,6 +1,5 @@
 import BetterMacDomain
 import BetterMacApplication
-import CryptoKit
 import Foundation
 import Security
 import ServiceManagement
@@ -15,13 +14,28 @@ extension HelperKind {
     private var manifest: URL? { Bundle.main.url(forResource: label, withExtension: "plist") }
 
     fileprivate var registrationKey: String { "BundledHelperRevision." + label }
-    fileprivate var service: SMAppService { .daemon(plistName: label + ".plist") }
+    // 0.5.0 could already be running an in-bundle job under the original label.
+    // Retain that registration. A separate label allows pre-approval alongside a legacy job.
+    private var bundledLabel: String {
+        let next = BundledHelper.label(for: label)
+        if hasLegacyFiles { return next }
+        let status = SMAppService.daemon(plistName: next + ".plist").status
+        if status == .enabled || status == .requiresApproval { return next }
+        let previous = SMAppService.daemon(plistName: label + ".plist").status
+        return previous == .enabled || previous == .requiresApproval ? label : next
+    }
+    var connectionLabel: String { hasLegacyFiles ? label : bundledLabel }
+    fileprivate var service: SMAppService { .daemon(plistName: bundledLabel + ".plist") }
+
     var hasLegacyFiles: Bool {
         FileManager.default.fileExists(atPath: installed.path) || FileManager.default.fileExists(atPath: daemon.path)
     }
 
     var state: HelperState {
-        if hasLegacyFiles { return .enabled }
+        hasLegacyFiles ? .enabled : bundledState
+    }
+
+    var bundledState: HelperState {
         guard HelperTrust.team != nil else { return .notInstalled }
         switch service.status {
         case .enabled: return .enabled
@@ -73,38 +87,25 @@ extension HelperKind {
     var updateAvailable: Bool {
         guard state == .enabled else { return false }
         guard let local = installedRevision, let offered = revision(at: bundled) else { return true }
-        return local < offered
+        // A healthy standalone daemon remains usable until its replacement is approved.
+        return hasLegacyFiles ? local < (self == .fan ? 13 : 8) : local < offered
     }
 
     private static func failure(_ reason: String) -> NSError {
         NSError(domain: "BetterMac.Helper", code: 1, userInfo: [NSLocalizedDescriptionKey: reason])
     }
 
-    fileprivate func legacyCommand(install: Bool) throws -> [String] {
-        guard let rule = HelperTrust.requirement(for: identifier),
-              let appRule = HelperTrust.requirement(for: "com.bettermac.app"),
-              let scriptURL = Bundle.main.url(forResource: "maintain-helper", withExtension: "sh")
-        else { throw Self.failure("앱과 헬퍼에 동일한 Apple 개발팀 서명이 필요합니다.") }
+    fileprivate func legacyRemoval(handingOff: Bool) throws -> [String] {
+        guard let rule = HelperTrust.requirement(for: "com.bettermac.app"),
+              let scriptURL = Bundle.main.url(forResource: "maintain-helper", withExtension: "sh") else {
+            throw Self.failure("기존 헬퍼 정리 도구를 찾을 수 없습니다.")
+        }
         let script = try String(contentsOf: scriptURL, encoding: .utf8)
-        var arguments = [install ? "install" : "remove", label]
-        if install {
-            guard let manifest, let offered = revision(at: bundled) else {
-                throw Self.failure("내장 헬퍼의 서명 또는 버전을 확인할 수 없습니다.")
-            }
-            if let current = revision(at: installed), current > offered {
-                throw Self.failure("더 최신 헬퍼가 설치되어 있습니다. 앱을 먼저 업데이트하세요.")
-            }
-            let files = [bundled, manifest]
-            arguments += files.map(\.path)
-            arguments += try files.map { url in
-                SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
-            }
-            arguments.append(rule)
+        guard Self.verifiedInfo(at: Bundle.main.bundleURL, requirement: rule) != nil else {
+            throw Self.failure("앱 서명을 확인할 수 없습니다.")
         }
-        guard Self.verifiedInfo(at: Bundle.main.bundleURL, requirement: appRule) != nil else {
-            throw Self.failure("앱 서명 확인에 실패했습니다. 앱을 다시 설치하세요.")
-        }
-        return ["/bin/sh", "-c", script, "maintain-helper"] + arguments
+        return ["/bin/sh", "-c", script, "maintain-helper",
+                handingOff ? "handoff" : "remove", label]
     }
 
     fileprivate func verifyBundle() throws -> Int {
@@ -112,6 +113,11 @@ extension HelperKind {
               Self.verifiedInfo(at: Bundle.main.bundleURL, requirement: appRule) != nil,
               let revision = revision(at: bundled) else {
             throw Self.failure("서명된 BetterMac을 응용 프로그램 폴더에서 실행하세요.")
+        }
+        if hasLegacyFiles, FileManager.default.fileExists(atPath: installed.path) {
+            guard let current = self.revision(at: installed), current <= revision else {
+                throw Self.failure("기존 헬퍼의 서명과 버전을 확인하세요.")
+            }
         }
         guard revision >= (installedRevision ?? 0) else { throw Self.failure("더 최신 헬퍼가 설치되어 있습니다.") }
         return revision
@@ -151,8 +157,9 @@ struct MacHelperRegistry: HelperEnvironment {
 
     func verify(_ helper: HelperKind) throws { _ = try helper.verifyBundle() }
     func isLegacy(_ helper: HelperKind) -> Bool { helper.hasLegacyFiles }
-    func maintainLegacy(_ helpers: [HelperKind], install: Bool) throws {
-        try AdministratorCommand.runTogether(helpers.map { try $0.legacyCommand(install: install) })
+    func bundledState(of helper: HelperKind) -> HelperState { helper.bundledState }
+    func removeLegacy(_ helpers: [HelperKind], handingOff: Bool) throws {
+        try AdministratorCommand.runTogether(helpers.map { try $0.legacyRemoval(handingOff: handingOff) })
     }
 
     func unregister(_ helper: HelperKind) async throws {

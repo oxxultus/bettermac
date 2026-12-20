@@ -138,7 +138,7 @@ final class BatteryHelperClient: BatteryConnection {
         connectionLock.lock()
         defer { connectionLock.unlock() }
         if let connection { return connection }
-        let newConnection = NSXPCConnection(machServiceName: batteryHelperMachService, options: .privileged)
+        let newConnection = NSXPCConnection(machServiceName: installation.connectionLabel, options: .privileged)
         newConnection.remoteObjectInterface = NSXPCInterface(with: BatteryHelperProtocol.self)
         newConnection.invalidationHandler = { [weak self, weak newConnection] in
             guard let self else { return }

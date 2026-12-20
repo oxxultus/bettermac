@@ -1,11 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Core tests must stay independent of app, device and UI frameworks.
-if grep -Enr '^[[:space:]]*import (AppKit|SwiftUI|IOKit|ServiceManagement|Sparkle|WidgetKit|BetterMac)$' Modules/Sources; then
-  echo 'The core modules cannot depend on macOS adapters.' >&2
-  exit 1
-fi
+bash scripts/check-architecture.sh
 swift test --package-path Modules --scratch-path "$PWD/.build/modules"
 bash scripts/build-core.sh test
 mkdir -p .build/checks .build/swift-module-cache
@@ -49,12 +45,18 @@ for configuration in Debug Release; do
   done
   for pair in battery-helper-v5:Battery fan-helper-v11:Fan; do
     label="com.bettermac.${pair%:*}"
-    plist="$bundle/Library/LaunchDaemons/$label.plist"
-    program=$(plutil -extract BundleProgram raw -o - "$plist")
-    test "$program" = "Contents/Library/LaunchServices/BetterMac${pair#*:}Helper"
-    test -x "${bundle%/Contents}/$program"
-    test "$(plutil -extract Label raw -o - "$plist")" = "$label"
-    if plutil -extract ProgramArguments xml1 -o - "$plist" >/dev/null 2>&1; then exit 1; fi
+    for suffix in "" .bundled; do
+      plist="$bundle/Library/LaunchDaemons/$label$suffix.plist"
+      program=$(plutil -extract BundleProgram raw -o - "$plist")
+      test "$program" = "Contents/Library/LaunchServices/BetterMac${pair#*:}Helper"
+      test -x "${bundle%/Contents}/$program"
+      test "$(plutil -extract Label raw -o - "$plist")" = "$label$suffix"
+      plutil -extract MachServices xml1 -o - "$plist" | grep -Fq "<key>$label$suffix</key>"
+      if [[ -n "$suffix" ]]; then
+        test "$(plutil -extract EnvironmentVariables.BETTERMAC_BUNDLED raw -o - "$plist")" = 1
+      fi
+      if plutil -extract ProgramArguments xml1 -o - "$plist" >/dev/null 2>&1; then exit 1; fi
+    done
   done
   widget="$bundle/PlugIns/BetterMacWidget.appex/Contents"
   if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then

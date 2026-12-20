@@ -75,7 +75,7 @@ final class BatteryHelperService: NSObject, BatteryHelperProtocol, NSXPCListener
 
 }
 
-let listener = NSXPCListener(machServiceName: batteryHelperMachService)
+let listener = NSXPCListener(machServiceName: BundledHelper.waitForHandoff(batteryHelperMachService))
 HelperTrust.restrictClients(of: listener)
 let service = BatteryHelperService()
 BatteryPolicyController.shared.start()

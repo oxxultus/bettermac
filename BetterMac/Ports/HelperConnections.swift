@@ -28,6 +28,7 @@ protocol FanConnection: HelperConnection, FanControlPort {
 }
 
 protocol HelperEnvironment: HelperRegistry {
+    func state(of helper: HelperKind) -> HelperState
     var hasTeam: Bool { get }
     var canManage: Bool { get }
     func canAutoUpdate(_ kind: HelperKind) -> Bool

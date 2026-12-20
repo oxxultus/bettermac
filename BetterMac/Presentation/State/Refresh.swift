@@ -32,6 +32,7 @@ extension AppModel {
             requestNetworkRefresh()
         }
         if !periodic || pollTick.isMultiple(of: 6) {
+            refreshHelperRegistration()
             let launchAtLogin = MacLogin.launchesAtLogin
             if self.launchAtLogin != launchAtLogin { self.launchAtLogin = launchAtLogin }
             let available = services.battery.supportsNativeLimit

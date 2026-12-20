@@ -21,11 +21,12 @@ targets:
       - path: BetterMacFanHelper
       - path: Shared/FanHelperProtocol.swift
       - path: Shared/HelperTrust.swift
+      - path: Shared/BundledHelper.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.fan-helper
         PRODUCT_NAME: BetterMacFanHelper
-        CURRENT_PROJECT_VERSION: 13
+        CURRENT_PROJECT_VERSION: 14
         GENERATE_INFOPLIST_FILE: YES
         CREATE_INFOPLIST_SECTION_IN_BINARY: YES
         CODE_SIGN_STYLE: Automatic
@@ -39,11 +40,12 @@ targets:
       - path: BetterMacBatteryHelper
       - path: Shared/BatteryHelperProtocol.swift
       - path: Shared/HelperTrust.swift
+      - path: Shared/BundledHelper.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bettermac.battery-helper
         PRODUCT_NAME: BetterMacBatteryHelper
-        CURRENT_PROJECT_VERSION: 8
+        CURRENT_PROJECT_VERSION: 9
         GENERATE_INFOPLIST_FILE: YES
         CREATE_INFOPLIST_SECTION_IN_BINARY: YES
         CODE_SIGN_STYLE: Automatic
@@ -71,8 +73,8 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: 0.5.0
-        CURRENT_PROJECT_VERSION: 20
+        MARKETING_VERSION: 0.5.1
+        CURRENT_PROJECT_VERSION: 21
   BetterMac:
     type: application
     platform: macOS
@@ -111,8 +113,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
-        MARKETING_VERSION: 0.5.0
-        CURRENT_PROJECT_VERSION: 20
+        MARKETING_VERSION: 0.5.1
+        CURRENT_PROJECT_VERSION: 21
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h
@@ -148,6 +150,9 @@ targets:
           cp "$RESOURCE_DIR/com.bettermac.battery-helper-v5.plist" "$PLIST"
           /usr/bin/plutil -remove ProgramArguments "$PLIST"
           /usr/bin/plutil -insert BundleProgram -string "Contents/Library/LaunchServices/BetterMacBatteryHelper" "$PLIST"
+          BUNDLED="$DAEMONS/com.bettermac.battery-helper-v5.bundled.plist"
+          sed 's/com[.]bettermac[.]battery-helper-v5/&.bundled/g' "$PLIST" > "$BUNDLED"
+          /usr/bin/plutil -insert EnvironmentVariables -json '{"BETTERMAC_BUNDLED":"1"}' "$BUNDLED"
           chmod 755 "$HELPER_DIR/BetterMacBatteryHelper"
       - name: Embed Fan Helper
         basedOnDependencyAnalysis: false
@@ -165,3 +170,6 @@ targets:
           cp "$RESOURCE_DIR/com.bettermac.fan-helper-v11.plist" "$PLIST"
           /usr/bin/plutil -remove ProgramArguments "$PLIST"
           /usr/bin/plutil -insert BundleProgram -string "Contents/Library/LaunchServices/BetterMacFanHelper" "$PLIST"
+          BUNDLED="$DAEMONS/com.bettermac.fan-helper-v11.bundled.plist"
+          sed 's/com[.]bettermac[.]fan-helper-v11/&.bundled/g' "$PLIST" > "$BUNDLED"
+          /usr/bin/plutil -insert EnvironmentVariables -json '{"BETTERMAC_BUNDLED":"1"}' "$BUNDLED"

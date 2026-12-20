@@ -9,7 +9,7 @@ case "$label" in
     com.bettermac.battery-helper-v5|com.bettermac.fan-helper-v11) ;;
     *) exit 64 ;;
 esac
-case "$operation" in install|remove) ;; *) exit 64 ;; esac
+case "$operation" in handoff|remove) ;; *) exit 64 ;; esac
 service="system/$label"
 tool="/Library/PrivilegedHelperTools/$label"
 plist="/Library/LaunchDaemons/$label.plist"
@@ -50,15 +50,19 @@ trap 'exit 1' HUP INT TERM
 [ ! -L "$tool" ] && [ ! -L "$plist" ] || exit 1
 if [ -f "$tool" ]; then cp -p "$tool" "$work/old"; fi
 if [ -f "$plist" ]; then cp -p "$plist" "$work/old.plist"; fi
-if [ "$operation" = install ]; then
-    install -o root -g wheel -m 755 "$3" "$work/new"
-    install -o root -g wheel -m 644 "$4" "$work/new.plist"
-    [ "$(shasum -a 256 "$work/new" | cut -d' ' -f1)" = "$5" ] || exit 1
-    [ "$(shasum -a 256 "$work/new.plist" | cut -d' ' -f1)" = "$6" ] || exit 1
-    codesign --verify --strict -R="$7" "$work/new"
-    plutil -lint "$work/new.plist" >/dev/null
-    [ "$(plutil -extract Label raw "$work/new.plist")" = "$label" ] || exit 1
-    [ "$(plutil -extract ProgramArguments.0 raw "$work/new.plist")" = "$tool" ] || exit 1
+if [ "$operation" = handoff ]; then
+    # The separately named, approved daemon waits for the transaction to finish.
+    ready=0
+    for i in $(seq 1 25); do
+        if launchctl print "$service.bundled" >"$work/next" 2>/dev/null &&
+           grep -q '^[[:space:]]*state = running$' "$work/next" &&
+           grep -Eq '^[[:space:]]*pid = [1-9][0-9]*$' "$work/next"; then
+            ready=1
+            break
+        fi
+        sleep 0.2
+    done
+    [ "$ready" = 1 ] || { echo "내장 헬퍼 실행이 확인되지 않아 기존 헬퍼를 유지합니다." >&2; exit 1; }
 fi
 if launchctl print "$service" >"$work/state" 2>/dev/null; then
     loaded=1
@@ -90,21 +94,5 @@ elif [ "$?" != 113 ]; then
     exit 1
 fi
 changed=1
-if [ "$operation" = install ]; then
-    mv -f "$work/new" "$tool"
-    mv -f "$work/new.plist" "$plist"
-    launchctl bootstrap system "$plist"
-    for i in $(seq 1 50); do
-        if launchctl print "$service" | grep -q 'state = running'; then
-            sleep 0.5
-            launchctl print "$service" | grep -q 'state = running' || exit 1
-            changed=0
-            exit 0
-        fi
-        sleep 0.1
-    done
-    echo "새 헬퍼가 시작되지 않았습니다." >&2
-    exit 1
-fi
 rm -f "$tool" "$plist"
 changed=0

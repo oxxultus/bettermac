@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>자주 쓰는 맥 설정을 메뉴 막대와 데스크탑 위젯에서.</strong><br>
   밝기와 충전 상한을 조절하고 배터리, 팬, 네트워크 상태를 확인하세요.</p>
-  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.0/BetterMac-0.5.0-arm64.dmg"><strong>0.5.0 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.1/BetterMac-0.5.1-arm64.dmg"><strong>0.5.1 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compact.png">
     <img src="docs/assets/popup.png" alt="BetterMac 메뉴 막대에서 배터리와 팬 상태, 밝기, 잠자기 타이머, 네트워크 속도를 확인하는 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.5.0)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.5.1)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -54,7 +54,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 <a id="install"></a>
 ## 설치와 업데이트
 
-1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.5.0/BetterMac-0.5.0-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.5.1/BetterMac-0.5.1-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 열고 메뉴 막대의 아이콘을 선택합니다. 처음 실행하면 지원 기종에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 메뉴 막대나 사이드바의 **설정 오른쪽**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
@@ -79,7 +79,7 @@ cd bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.5.0 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.5.0.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.5.1 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.5.1.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 
@@ -117,9 +117,9 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 2. 기본 빌드를 종료하고, 마지막 줄에 출력된 경로의 서명된 앱을 실행하세요. 계속 사용할 경우 해당 앱을 응용 프로그램 폴더에 복사해 두세요.
 3. 응용 프로그램에서 서명된 앱을 열고 **설정 → 헬퍼 관리**를 확인하세요. 승인이 필요하면 **시스템 설정에서 승인**을 선택합니다. 연결 상태와 실제 센서 값을 확인한 다음 제어를 사용하세요.
 
-**기존 사용자**는 설치된 헬퍼를 계속 쓸 수 있습니다. **앱에 통합…**을 선택하면 기존 헬퍼를 정리한 뒤 앱에 포함된 헬퍼를 등록합니다. 다시 승인할 때까지 충전·팬 제어가 일시 중단될 수 있습니다.
+**헬퍼는 앱에 포함됩니다.** 응용 프로그램에서 실행하면 필요한 헬퍼의 등록과 업데이트를 자동으로 시도합니다. 승인 요청이 보이면 **시스템 설정 → 일반 → 로그인 항목 및 확장 프로그램**에서 BetterMac의 백그라운드 실행을 허용합니다.
 
-**설치 및 업데이트**는 지원하는 헬퍼를 함께 처리합니다. 새 앱을 실행할 때는 검증된 상위 버전만 자동 갱신합니다. 승인 대기, 방전·교정 중이거나 이전 팬 헬퍼의 안전 확인이 필요하면 안내에 따라 수동으로 진행하세요. 같은 버전은 볼트 또는 터빈의 **관리 → 재설치**에서 다시 설치할 수 있습니다.
+**기존 사용자**는 별도의 전환 메뉴를 선택할 필요가 없습니다. 기존 설치를 발견하면 내장 헬퍼가 승인되고 실행된 뒤 관리자 인증을 거쳐 예전 파일을 정리합니다. 관리자 인증을 취소하거나 안전 확인에 실패하면 **설정 → 헬퍼 관리**에서 상태를 확인하고 **내장 헬퍼 다시 연결**을 사용하세요. 방전·교정·덮개 보호 중에는 전환을 보류합니다.
 
 **삭제**는 **설정 → 헬퍼 관리 → BetterMac 제거…**에서 진행하세요. 헬퍼 등록을 해제한 뒤 앱을 휴지통으로 옮깁니다. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다. 개인 설정과 네이티브 HiDPI 등록은 별도로 관리합니다. 충전과 팬 제어를 macOS에 반환하는 과정에서 오류가 나면 앱을 유지하고 메시지를 확인하세요. 이전 팬 헬퍼의 센서 연결 누적 경고가 표시되면 교체를 강행하지 마세요. [팬 복구 기록](docs/fan-lifecycle.md)과 [헬퍼 업데이트 구조](docs/helper-build-isolation.md)를 참고하세요.
 
@@ -150,7 +150,7 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 
 ## 개발과 검증
 
-[구조와 디버깅 가이드](docs/architecture.md)에서 기능별 진입점과 중단점, 상태 확인 순서를 볼 수 있습니다. Swift 패키지의 도메인과 실행 모듈은 실제 헬퍼 없이 테스트할 수 있습니다. Rust는 메뉴 배치, 전송 속도와 팬 목표 RPM을 계산합니다.
+[프로젝트 구현 규칙](CONTRIBUTING.md)과 [구조 및 디버깅 가이드](docs/architecture.md)에서 기능별 진입점과 중단점, 상태 확인 순서를 볼 수 있습니다. Swift 패키지의 도메인과 실행 모듈은 실제 헬퍼 없이 테스트할 수 있습니다. Rust는 메뉴 배치, 전송 속도와 팬 목표 RPM을 계산합니다.
 
 ```bash
 bash scripts/diagnose.sh

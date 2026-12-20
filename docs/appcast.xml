@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.6.1</title>
-      <description><![CDATA[메뉴 막대 아이콘의 기능을 화면 상단 중앙의 노치로 통합했습니다. 눈을 클릭하고 원하는 기능을 누르면 아래에 조작부가 펼쳐집니다. 모양과 노치에서 표시 항목과 순서를 바꾸고, 격자 버튼으로 기존 전체 카드를 여세요. 노치를 끄면 Dock에서 앱을 열 수 있습니다.]]></description>
-      <pubDate>Sun, 20 Dec 2026 16:25:06 +0000</pubDate>
-      <sparkle:version>28</sparkle:version>
-      <sparkle:shortVersionString>0.6.1</sparkle:shortVersionString>
+      <title>BetterMac 0.6.2</title>
+      <description><![CDATA[노치에서 원하는 기능을 선택하고 아래 ∨를 누르거나 가리켜 보세요. 추가 설정이 그 자리에서 펼쳐집니다. 모양과 노치의 미리보기에서는 표시할 항목과 순서를 바로 편집합니다. 이전 격자 화면을 제거하고 노치의 눈, 작동 표시등과 측정 기록 애니메이션을 다듬었습니다.]]></description>
+      <pubDate>Sun, 20 Dec 2026 16:46:21 +0000</pubDate>
+      <sparkle:version>29</sparkle:version>
+      <sparkle:shortVersionString>0.6.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.1/BetterMac-0.6.1-arm64.dmg"
-                 sparkle:edSignature="NGPVj0xqAAtfY8QCx/mA7HZr1p5DxG6YjnwJahifv51YEQfN4aljkBWbEvlHTkBtpct+RS7VAJnipXGE6Wk9Bg==" length="8315537" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.2/BetterMac-0.6.2-arm64.dmg"
+                 sparkle:edSignature="J9sigrjbncvcYq++qHpLZfHd2JwWdu+JKmVbStW7D8cBd9tIhxuVOa8xGNgFia4sFp4yn61Q8r4FXTlzSOv+Dw==" length="8164987" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: O34t1T901jlwfEfLHcqmvQjD+XG/J+y++5j+3Iv1cOTXzIluv4LRNRTz7ZzQeVA/+UkBDBlhAClCpvzJGLY2Ag==
-length: 1375
+edSignature: 88cv9jH2sers1PXdD7FjdmBojuKSmpUE++8ZuOY9XyYvsDVQCIxXzbzCD7zU9SVKM7RxE7aSSc3/wWq+lFUSCw==
+length: 1387
 -->

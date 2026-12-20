@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>노치와 위젯으로 관리하는 내 Mac</strong><br>
   충전과 팬을 관리하고 화면 상단에서 사진을 변환하세요.</p>
-  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.1/BetterMac-0.6.1-arm64.dmg"><strong>0.6.1 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.2/BetterMac-0.6.2-arm64.dmg"><strong>0.6.2 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notch.png">
     <img src="docs/assets/notch-light.png" alt="노치에서 여섯 기능과 잠자기 타이머를 펼친 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.6.1)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.6.2)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -29,12 +29,12 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 <img src="docs/assets/appearance.png" width="380" alt="블랙 모드의 모양과 노치 설정과 A1 아이콘 12종">
 
-- **노치** — 화면 상단 중앙에 마우스를 올리고 눈을 클릭하세요. 배터리, 터빈, 잠자기 방지, 밝기, 네트워크, 파일 변환 중 하나를 누르면 아래로 조작부가 펼쳐집니다. 한 번 더 누르면 접힙니다.
-- **빠른 제어** — **모양과 노치 → 노치 빠른 제어**에서 표시 항목과 순서를 바꾸세요. 여기서 숨겨도 기능은 유지됩니다. 노치도 시스템 설정·라이트·블랙을 따릅니다.
-- **전체 카드** — 노치 왼쪽의 격자 버튼으로 엽니다. 편집, 설정, 업데이트와 앱 종료는 여기에서 할 수 있습니다. 별도 메뉴 막대 아이콘은 없습니다. 노치를 끄면 Dock에서 앱을 열 수 있습니다.
+- **노치** — 화면 상단 중앙에 마우스를 올리면 눈이 포인터를 따라갑니다. 눈을 클릭해 빠른 제어를 여세요. 배터리, 터빈, 잠자기 방지, 밝기, 네트워크, 파일 변환 중 하나를 누르면 아래로 조작부가 펼쳐집니다. 한 번 더 누르면 접힙니다.
+- **빠른 제어** — **모양과 노치 → 노치 빠른 제어**에서 표시 항목과 순서를 바꾸세요. 미리보기의 −로 숨기고 +로 다시 추가하세요. 화살표로 순서를 바꿀 수 있습니다. 숨긴 기능도 계속 작동합니다. 노치도 시스템 설정·라이트·블랙을 따릅니다.
+- **세부 조작** — 아래쪽 ∨를 누르거나 잠시 가리키면 프리셋과 추가 옵션이 펼쳐집니다. 포인터만 올려도 설정값은 그대로입니다. 노치 왼쪽 설정 버튼은 모양과 노치를, 열린 노치의 눈은 앱 개요를 엽니다. 노치를 끄면 Dock에서 앱을 열 수 있습니다. 종료는 **일반 설정 → 앱 실행**에서 할 수 있습니다.
 - **사진 변환** — 사진을 노치에 놓거나 사이드바에서 선택하고 JPEG, PNG, WebP와 저장 위치를 고르세요. 변환 중에도 다른 작업을 할 수 있습니다. 원본은 그대로 두고 이름이 겹치면 번호를 붙입니다. 원본 메타데이터는 복사하지 않습니다.
 - **개인 설정** — 블랙, 라이트, 시스템 모드와 강조 색상을 고를 수 있습니다. 아이콘 12종은 앱과 실행 중인 Dock에 적용합니다. Finder에서는 기본 D1 티타늄을 사용합니다.
-- **기능 관리** — 일반 설정에서 사용하지 않는 기능을 끄면 관련 작업이 멈추고 사이드바, 개요, 노치에서 사라집니다. 저장한 카드 순서와 너비는 유지됩니다.
+- **기능 관리** — 일반 설정에서 사용하지 않는 기능을 끄면 관련 작업이 멈추고 사이드바, 개요, 노치에서 사라집니다. 저장한 빠른 제어 순서는 유지됩니다.
 
 ## 데스크탑 위젯
 
@@ -50,7 +50,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 | 기능 | 할 수 있는 일 |
 | --- | --- |
-| 노치 전체 카드 | 편집 모드에서 카드를 끌어 순서 변경, 너비를 1칸 또는 2칸으로 지정, 숨긴 카드의 설정 보존 |
+| 노치 빠른 제어 | 미리보기에서 표시 항목과 순서 변경. 색상과 표시등으로 작동 상태를, 테두리로 선택 항목을 구분 |
 | 배터리 · 볼트 | 잔량, 온도, 사이클, 충전 추이 확인. 지원되는 헬퍼로 충전 상한 설정 |
 | 팬 · 터빈 | 온도와 팬별 RPM 확인. 제어가 지원되면 자동, 저소음, 균형, 최대, 사용자 프리셋과 온도별 속도 사용 |
 | 디스플레이 · 프리즘 | 화면별 밝기, HiDPI와 일반 해상도, 주사율 선택. 외장 모니터 밝기는 DDC와 연결 방식에 따라 제한 |
@@ -58,8 +58,8 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 | 잠자기 방지 · 졸피뎀 | 프리셋, 최대 24시간 타이머, 무기한 유지, MacBook 덮개를 닫아도 잠자기 방지 |
 
 <details>
-<summary>카드 배치와 너비를 바꾸는 화면 보기</summary>
-<p align="center"><img src="docs/assets/editing.png" alt="편집 모드에서 카드별 1열과 2열을 선택하는 화면" width="620"></p>
+<summary>노치에서 터빈 프리셋을 펼친 화면 보기</summary>
+<p align="center"><img src="docs/assets/notch-fan.png" alt="팬 회전수 아래에 기본 프리셋과 저장한 프리셋이 표시되는 예시" width="620"></p>
 </details>
 
 <a id="install"></a>
@@ -67,9 +67,9 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 **0.5.4 이하에서 업데이트할 때**는 기존 앱을 종료하고 아래 DMG로 한 번 교체하세요. 저장소 이전으로 업데이트 주소가 바뀌었습니다. 0.5.5부터는 앱에서 다음 버전을 받을 수 있습니다.
 
-1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.1/BetterMac-0.6.1-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.2/BetterMac-0.6.2-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 엽니다. 처음 실행하면 설명을 읽고 사용할 기능을 고른 뒤 **다음 → 설정 완료**를 누르세요. 선택한 기능에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
-3. 노치의 전체 카드에서 설정 오른쪽 또는 앱 사이드바 하단에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
+3. 앱 사이드바 하단이나 **일반 설정 → 앱 업데이트**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
 창 오른쪽 위 종 아이콘을 누르면 최근 알림을 볼 수 있습니다. **확인 필요**는 오류와 주의 사항만 표시합니다. 닫으려면 종 아이콘을 다시 누르거나 Esc를 누르세요. 기록은 앱을 종료할 때 사라집니다.
 
@@ -94,7 +94,7 @@ cd ox-bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.6.1 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.6.1.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle과 libwebp 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.6.2 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.6.2.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle과 libwebp 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 
@@ -155,7 +155,7 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 | M 시리즈 Mac mini, iMac, Mac Studio, Mac Pro | 내장 배터리가 없으면 충전 관리 숨김. 외장 UPS 제외 | 데스크톱과 UPS 모의 테스트 |
 
 - 팬 센서가 일시적으로 비어 있어도 사용자의 기능 설정을 변경하지 않습니다. 읽기 전용 센서에는 저장한 속도를 쓰지 않습니다.
-- 배터리 개요와 노치 카드의 색은 충전 중(초록), 어댑터 사용(주황), 자동 방전(보라), 배터리 사용(파랑)을 나타냅니다.
+- 배터리 개요와 노치의 배터리 색은 충전 중(초록), 어댑터 사용(주황), 자동 방전(보라), 배터리 사용(파랑)을 나타냅니다.
 - 충전 제한과 자동 방전을 켜고 어댑터를 연결한 상태에서 상한을 초과해 실제로 방전되면 보라색으로 표시합니다. 이 표시는 전력 흐름을 나타내며 차단 성공 여부는 따로 확인합니다.
 - 배터리 상한은 30~100% 범위에서 설정하며 80% 미만은 명시적으로 허용해야 합니다. macOS와 펌웨어에 따라 적용되지 않을 수 있습니다. 충전 보류와 어댑터 차단은 별개입니다.
 - [macOS 잔량 보정](https://support.apple.com/ko-kr/102338) 중에는 설정한 상한을 넘어 100%까지 충전될 수 있습니다. 자동 방전을 켜면 보정 상태가 남아 있어도 배터리가 완충을 보고하고 충전 중지가 10초 이상 확인된 뒤 상한으로 한 번 복귀합니다.
@@ -166,7 +166,7 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 
 ## 개발과 검증
 
-[프로젝트 구현 규칙](CONTRIBUTING.md)과 [구조 및 디버깅 가이드](docs/architecture.md)에서 기능별 진입점과 중단점, 상태 확인 순서를 볼 수 있습니다. Swift 패키지의 도메인과 실행 모듈은 실제 헬퍼 없이 테스트할 수 있습니다. Rust는 메뉴 배치, 전송 속도와 팬 목표 RPM을 계산합니다.
+[프로젝트 구현 규칙](CONTRIBUTING.md)과 [구조 및 디버깅 가이드](docs/architecture.md)에서 기능별 진입점과 중단점, 상태 확인 순서를 볼 수 있습니다. Swift 패키지의 도메인과 실행 모듈은 실제 헬퍼 없이 테스트할 수 있습니다. Rust는 전송 속도와 팬 목표 RPM을 계산합니다.
 
 ```bash
 bash scripts/diagnose.sh
@@ -175,7 +175,7 @@ bash scripts/verify.sh
 bash scripts/build-info.sh
 ```
 
-검증 스크립트는 디스플레이 모드 선택과 크기 제한, 메뉴 배치와 기기 감지, 충전 관찰, 팬 제어 및 복구, 임시 환경의 헬퍼 유지보수 테스트를 실행한 뒤 Debug와 Release를 빌드합니다. 실제 헬퍼를 교체하거나 하드웨어에 값을 쓰지 않습니다.
+검증 스크립트는 디스플레이 모드 선택과 크기 제한, 노치 배치와 기기 감지, 충전 관찰, 팬 제어 및 복구, 임시 환경의 헬퍼 유지보수 테스트를 실행한 뒤 Debug와 Release를 빌드합니다. 실제 헬퍼를 교체하거나 하드웨어에 값을 쓰지 않습니다.
 
 빌드 정보의 첫 줄은 소스와 리소스, 프로젝트 설정을 포함한 SHA-256입니다. 설정 화면의 소스 ID와 비교할 수 있습니다. Git 체크아웃에서는 커밋도 표시합니다. 타깃 파일을 추가하거나 빌드 구성을 바꿀 때는 `project.yml` 수정 후 `xcodegen generate`를 실행하세요.
 

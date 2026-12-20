@@ -1,14 +1,14 @@
 <div align="center">
-  <img src="docs/assets/icon.png" width="88" alt="">
+  <img src="docs/assets/icon.png" width="104" alt="BetterMac 기본 아이콘 D1 티타늄">
   <h1>BetterMac</h1>
-  <p><strong>노치와 위젯으로 관리하는 내 Mac</strong><br>
-  충전과 팬을 관리하고 화면 상단에서 사진을 변환하세요.</p>
+  <p><strong>Mac의 충전 상한과 팬 속도를 노치에서 바로 조절하세요</strong><br>
+  눈 모양 버튼을 누르면 빠른 제어가 열립니다. 사진을 노치에 끌어 놓으면 파일 형식도 바꿀 수 있습니다.</p>
   <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.6.3/BetterMac-0.6.3-arm64.dmg"><strong>0.6.3 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notch.png">
-    <img src="docs/assets/notch-light.png" alt="노치에서 여섯 기능과 잠자기 타이머를 펼친 화면" width="660">
+    <img src="docs/assets/notch-light.png" alt="노치 빠른 제어에서 배터리 상태 또는 잠자기 방지 타이머를 펼친 화면" width="660">
   </picture>
-  <p><sub>실제 앱에 예시 데이터를 표시한 화면입니다. 기종과 사용 중인 기능에 따라 보이는 카드가 달라집니다.</sub></p>
+  <p><sub>실제 앱에 예시 데이터를 표시한 화면입니다. 기종과 설정에 따라 노치에 표시되는 기능이 달라집니다.</sub></p>
 </div>
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
@@ -27,13 +27,13 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 ## 화면 상단에서 바로 열기
 
-<img src="docs/assets/appearance.png" width="380" alt="블랙 모드의 모양과 노치 설정과 A1 아이콘 12종">
+<img src="docs/assets/appearance.png" width="380" alt="블랙 모드의 모양과 노치 설정, 빠른 제어 순서와 앱 아이콘 선택 화면">
 
 - **노치** — 화면 상단 중앙에 마우스를 올리면 눈이 포인터를 따라갑니다. 눈을 클릭해 빠른 제어를 여세요. 배터리, 터빈, 잠자기 방지, 밝기, 네트워크, 파일 변환 중 하나를 누르면 아래로 조작부가 펼쳐집니다. 한 번 더 누르면 접힙니다.
 - **빠른 제어** — **모양과 노치 → 노치 빠른 제어**에서 표시 항목과 순서를 바꾸세요. 미리보기의 −로 숨기고 +로 다시 추가하세요. 화살표로 순서를 바꿀 수 있습니다. 숨긴 기능도 계속 작동합니다. 노치도 시스템 설정·라이트·블랙을 따릅니다.
 - **세부 조작** — 아래쪽 ∨를 누르거나 잠시 가리키면 프리셋과 추가 옵션이 펼쳐집니다. 포인터만 올려도 설정값은 그대로입니다. 노치 왼쪽 설정 버튼은 모양과 노치를, 열린 노치의 눈은 앱 개요를 엽니다. 노치를 끄면 Dock에서 앱을 열 수 있습니다. 종료는 **일반 설정 → 앱 실행**에서 할 수 있습니다.
 - **사진 변환** — 사진을 노치에 놓거나 사이드바에서 선택하고 JPEG, PNG, WebP와 저장 위치를 고르세요. 변환 중에도 다른 작업을 할 수 있습니다. 원본은 그대로 두고 이름이 겹치면 번호를 붙입니다. 원본 메타데이터는 복사하지 않습니다.
-- **개인 설정** — 블랙, 라이트, 시스템 모드와 강조 색상을 고를 수 있습니다. 아이콘 12종은 앱과 실행 중인 Dock에 적용합니다. Finder에서는 기본 D1 티타늄을 사용합니다.
+- **개인 설정** — 블랙, 라이트, 시스템 모드와 강조 색상을 고를 수 있습니다. **모양과 노치 → 앱 아이콘**에서 다크와 라이트 각 6종 중 하나를 고르세요. 선택한 아이콘은 앱과 실행 중인 Dock에 표시됩니다. Finder에는 기본 아이콘인 **D1 티타늄**이 표시됩니다.
 - **기능 관리** — 일반 설정에서 사용하지 않는 기능을 끄면 관련 작업이 멈추고 사이드바, 개요, 노치에서 사라집니다. 저장한 빠른 제어 순서는 유지됩니다.
 
 ## 데스크탑 위젯

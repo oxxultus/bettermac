@@ -37,11 +37,19 @@ extension HelperKind {
 
     var bundledState: HelperState {
         guard HelperTrust.team != nil else { return .notInstalled }
-        switch service.status {
+        let name = bundledLabel + ".plist"
+        switch SMAppService.daemon(plistName: name).status {
         case .enabled: return .enabled
         case .requiresApproval: return .requiresApproval
         case .notRegistered: return .notInstalled
-        case .notFound: return .unavailable("내장 헬퍼를 찾을 수 없습니다.")
+        case .notFound:
+            // macOS can report a missing background-task record before first registration.
+            let plist = Bundle.main.bundleURL.appendingPathComponent("Contents/Library/LaunchDaemons/").appendingPathComponent(name)
+            guard FileManager.default.isReadableFile(atPath: plist.path),
+                  FileManager.default.isExecutableFile(atPath: bundled.path) else {
+                return .unavailable("내장 헬퍼 파일을 찾을 수 없습니다.")
+            }
+            return .notInstalled
         @unknown default: return .unavailable("등록 상태 확인 필요")
         }
     }
@@ -128,7 +136,12 @@ extension HelperKind {
         let daemon = service
         if daemon.status == .requiresApproval { throw Self.failure("시스템 설정에서 BetterMac을 승인하세요.") }
         do { try daemon.register() }
-        catch { if daemon.status != .requiresApproval { throw error } }
+        catch {
+            if daemon.status != .requiresApproval {
+                let detail = error as NSError
+                throw Self.failure("\(title) 등록 오류 · \(detail.domain) \(detail.code) · \(detail.localizedDescription)")
+            }
+        }
         guard daemon.status == .enabled || daemon.status == .requiresApproval else {
             throw Self.failure("\(title) 헬퍼 등록을 확인하지 못했습니다.")
         }

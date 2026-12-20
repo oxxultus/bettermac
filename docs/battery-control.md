@@ -164,3 +164,6 @@ At 14:45, target 70% was reached: IOKit reported SOC 70, Amperage 0, IsCharging 
 
 - Battery helper 9 waits for the legacy files and cleanup transaction to disappear before starting its controller. The old controller releases transient assertions when it exits. Handoff deliberately preserves the policy file, including sub-80 targets. Explicit removal still restores system control. No SMC register or threshold behavior changed.
 - The signed 0.5.0 baseline reported 65% on the adapter with charging inhibited. Fake registry and isolated launchd tests covered missing approval, failed startup, failed bootout, repeated cleanup and excessive fan HID clients. Production authorization, XPC reconnection and actual power observations require separate checks.
+
+- Installed 0.5.1 through Sparkle. All 86 bundle entries matched. The automatic path ran but stopped before registering. macOS reported no background-task management record for either .bundled service despite both plists being present. Existing jobs, 65% upper limit and adapter hold remained in place.
+- 0.5.2 distinguishes the first missing record from a missing manifest or executable. Signature and version checks still precede registration. Registration must return enabled or awaiting approval before any further action.

@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>Mac의 충전 상한과 팬 속도를 노치에서 바로 조절하세요</strong><br>
   눈 모양 버튼을 누르면 빠른 제어가 열립니다. 사진이나 문서를 노치에 놓으면 파일에 맞는 변환 도구가 열립니다.</p>
-  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.0/BetterMac-0.7.0-arm64.dmg"><strong>0.7.0 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg"><strong>0.7.1 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notch.png">
     <img src="docs/assets/notch-light.png" alt="노치 빠른 제어에서 배터리 상태 또는 잠자기 방지 타이머를 펼친 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.0)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.1)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -43,12 +43,20 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 | 넣은 파일 | 가능한 작업 |
 | --- | --- |
-| HEIC, HEIF, JPEG, PNG, WebP, TIFF 단일 이미지 | 원본 비율을 유지한 채 긴 변(px) 또는 비율(%)로 축소. JPEG·WebP 압축 품질 선택, PNG 무손실 저장, 사진을 PDF로 저장 |
-| DOCX, DOC, ODT, RTF, TXT, MD, CSV, TSV | 문서당 32MB까지 A4 또는 Letter PDF로 저장. MD, CSV, TSV는 텍스트로 처리 |
+| 사진 여러 장 | 한 번에 놓으면 **PDF로 합치기**가 선택됩니다. 목록의 화살표로 순서를 바꾸거나 파일별 PDF를 선택하세요. |
+| HEIC, HEIF, JPEG, PNG, WebP, TIFF | 비율 또는 긴 변 길이로 축소. JPEG·WebP는 품질이나 사진당 목표 KB를 선택하고 PNG는 무손실로 저장 |
+| 사진·PDF | 기기에서 한국어·영어 문자 인식(OCR) 후 파일별 TXT 저장 |
+| XLSX, PPTX, DOCX | Excel·PowerPoint·Word가 설치돼 있으면 해당 앱으로 PDF 내보내기. 없으면 내장 엔진으로 자동 전환 |
+| XLS, PPT, DOC | 해당 Microsoft 앱에서 PDF 내보내기. 원본 앱이 필요한 구형 형식 |
+| HWP, HWPX | 한글 설치 없이 내장 엔진으로 PDF 저장 |
+| ODT, RTF, TXT, MD, CSV, TSV | 문서당 32MB까지 A4 또는 Letter PDF로 저장. MD·CSV·TSV는 텍스트로 처리 |
 | PDF 한 개 | `1-3, 5`처럼 쪽 번호를 입력해 페이지 추출 |
-| 사진·문서·PDF 여러 개 | 앱 목록의 화살표로 순서를 정해 하나의 PDF로 합치기 |
+| 사진·문서·PDF 여러 개 | 목록 순서대로 PDF 한 개로 합치기 |
+| 일반 파일 | 공통 이름과 시작 번호로 사본 일괄 저장, ZIP 압축 또는 해제. 압축은 2GB까지, 해제는 ZIP당 2GB·10,000개 항목까지 |
 
-변환은 Mac에서 진행하며 원본을 덮어쓰지 않습니다. 이름이 겹치면 번호를 붙입니다. 사진 메타데이터는 복사하지 않습니다. 문서의 표, 글꼴, 이미지와 쪽 나눔이 달라질 수 있고 PDF의 주석, 양식, 링크, 전자 서명은 보존되지 않을 수 있습니다.
+**원본 서식과 차트가 중요할 때** 자동 모드를 사용하세요. 해당 Microsoft 앱에서 임시 사본을 열며, 자동화와 파일 접근 권한을 요청할 수 있습니다. 앱이 내보내지 못했다면 최신 형식에 한해 **내장 엔진으로 다시 시도**를 선택할 수 있습니다. 내장 엔진은 128MB까지 지원합니다. 글꼴, 차트 색상과 수치 레이블, 쪽 나눔은 원본과 다를 수 있습니다. 내보낸 뒤 **PDF 열기**로 결과를 확인하세요.
+
+원본과 별도 파일로 저장합니다. 이름 일괄 변경은 기존 파일과 이름이 겹치면 해당 사본을 건너뜁니다. 목표 용량을 맞추기 위해 사진 해상도가 낮아질 수 있습니다. 사진의 위치 정보는 옮기지 않습니다. PDF 병합·추출 시 주석, 링크, 양식, 전자 서명은 보존되지 않을 수 있습니다. ZIP은 일반 파일만 지원하며 암호화된 항목과 심볼릭 링크는 풀지 않습니다.
 
 <details>
 <summary>사진 크기와 압축 품질 설정 보기</summary>
@@ -70,7 +78,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 | 기능 | 할 수 있는 일 |
 | --- | --- |
 | 노치 빠른 제어 | 미리보기에서 표시 항목과 순서 변경. 색상과 표시등으로 작동 상태를, 테두리로 선택 항목을 구분 |
-| 파일 변환 | 사진 크기·품질 조절, 문서 PDF 저장, 여러 파일 병합과 PDF 페이지 추출 |
+| 파일 변환 | 사진 크기·용량 조절, 한글·Office 문서 PDF 저장, PDF 합치기·추출, OCR, 파일명 일괄 변경, ZIP |
 | 배터리 · 볼트 | 잔량, 온도, 사이클, 충전 추이 확인. 지원되는 헬퍼로 충전 상한 설정 |
 | 팬 · 터빈 | 온도와 팬별 RPM 확인. 제어가 지원되면 자동, 저소음, 균형, 최대, 사용자 프리셋과 온도별 속도 사용 |
 | 디스플레이 · 프리즘 | 화면별 밝기, HiDPI와 일반 해상도, 주사율 선택. 외장 모니터 밝기는 DDC와 연결 방식에 따라 제한 |
@@ -87,7 +95,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 **0.5.4 이하에서 업데이트할 때**는 기존 앱을 종료하고 아래 DMG로 한 번 교체하세요. 저장소 이전으로 업데이트 주소가 바뀌었습니다. 0.5.5부터는 앱에서 다음 버전을 받을 수 있습니다.
 
-1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.0/BetterMac-0.7.0-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 엽니다. 처음 실행하면 설명을 읽고 사용할 기능을 고른 뒤 **다음 → 설정 완료**를 누르세요. 선택한 기능에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 앱 사이드바 하단이나 **일반 설정 → 앱 업데이트**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
@@ -114,7 +122,7 @@ cd ox-bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.7.0 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.7.0.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle과 libwebp 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.7.1 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.7.1.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle, libwebp, Rust 의존성과 Skia를 받을 인터넷 연결이 필요합니다. 파일 도구는 별도의 Cargo 프로젝트로 빌드됩니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 

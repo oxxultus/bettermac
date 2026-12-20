@@ -44,6 +44,8 @@ for configuration in Debug Release; do
     -derivedDataPath .build build -quiet
   if [[ $configuration == Debug ]]; then bash scripts/verify-conversion.sh; fi
   bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
+  test -x "$bundle/Helpers/BetterMacFiles"
+  grep -q "rhwp 0.9.3" "$bundle/Resources/BetterMacFiles-LICENSE.txt"
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
   for document in privacy.html terms.html legal.css; do
     cmp "docs/$document" "$bundle/Resources/$document"

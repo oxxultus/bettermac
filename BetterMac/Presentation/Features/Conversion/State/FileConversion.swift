@@ -2,12 +2,16 @@ import AppKit
 import SwiftUI
 
 enum ConversionTarget: Hashable {
-    case image(PhotoFormat), pdf
+    case image(PhotoFormat), pdf, ocr, rename, zip, unzip
 
     var title: String {
         switch self {
         case .image(let format): format.rawValue
         case .pdf: "PDF"
+        case .ocr: "TXT"
+        case .rename: "사본"
+        case .zip: "ZIP"
+        case .unzip: "폴더"
         }
     }
 }
@@ -36,6 +40,13 @@ final class FileConversion: ObservableObject {
     @Published var longEdge = "1920"
     @Published var percent = "50"
     @Published var quality = 90.0
+    @Published var useLimit = false
+    @Published var limitKB = "500"
+    @Published var prefix = "파일"
+    @Published var firstNumber = "1"
+    @Published var engine = OfficeEngine.automatic
+    @Published private(set) var retryable: [URL] = []
+    @Published private(set) var usedEmbedded = false
     @Published var paper = PaperSize.a4
     @Published var merge = false
     @Published var pages = ""
@@ -46,6 +57,27 @@ final class FileConversion: ObservableObject {
 
     var files: [URL] { selection.files }
     var combining: Bool { target == .pdf && files.count > 1 && (merge || selection.requiresMerge) }
+    var photoTarget: ConversionTarget {
+        if case .image = target { return target }
+        return .image(.jpeg)
+    }
+    var capped: Bool { useLimit && (target == .image(.jpeg) || target == .image(.webP)) }
+    var command: String {
+        switch target {
+        case .pdf: return selection.extracting ? "페이지 추출" : (combining ? "PDF로 합치기" : "PDF로 저장")
+        case .image: return "사진 변환"
+        case .ocr: return "문자 추출"
+        case .rename: return "사본 저장"
+        case .zip: return "ZIP 압축"
+        case .unzip: return "압축 풀기"
+        }
+    }
+
+    func previewName(_ index: Int) -> String? {
+        guard target == .rename, let start = Int(firstNumber), (0...999999).contains(start) else { return nil }
+        return try? FileTools.numberedName(files[index], prefix: prefix, number: start + index)
+    }
+
     var summary: String {
         if selection.extracting { return pageCount.map { "PDF · \($0)쪽" } ?? "PDF" }
         let name = selection.kinds.count == 1 ? selection.kinds.first?.rawValue : nil
@@ -73,12 +105,21 @@ final class FileConversion: ObservableObject {
     }
 
     var validation: String? {
-        if selection.extracting {
+        if target == .rename {
+            guard files.indices.allSatisfy({ previewName($0) != nil }) else { return "이름과 번호(0~999999)를 확인하세요." }
+        } else if target == .zip {
+            let names = files.map { $0.lastPathComponent.precomposedStringWithCanonicalMapping.lowercased() }
+            if Set(names).count < files.count { return "ZIP에 넣을 파일 이름이 겹칩니다." }
+            if (inputBytes ?? 0) > 2_000_000_000 { return "한 번에 최대 2GB까지 압축할 수 있습니다." }
+        } else if target == .pdf, let missing = selection.legacyApps.first(where: { !$0.installed }) {
+            return "구형 파일은 Microsoft \(missing.rawValue)이 필요합니다. 최신 형식으로 저장한 뒤 다시 넣어도 됩니다."
+        } else if target == .pdf && selection.extracting {
             guard let pageCount else { return "페이지 확인 중" }
             if pageCount == 0 { return ConversionError.pdf.localizedDescription }
             if pages.isEmpty { return "추출할 페이지를 입력하세요. 예: 1-3, 5" }
             if (try? PDFExporter.pageRanges(pages, count: pageCount)) == nil { return ConversionError.range.localizedDescription }
-        } else if target != .pdf {
+        } else if case .image = target {
+            if capped && !(1...100000).contains(Int(limitKB) ?? 0) { return "목표 용량은 1~100,000KB로 입력하세요." }
             if resize == .edge && !(1...16383).contains(Int(longEdge) ?? 0) { return "긴 변은 1~16,383px로 입력하세요." }
             if resize == .percent && !(1...100).contains(Int(percent) ?? 0) { return "비율은 1~100%로 입력하세요." }
         }
@@ -91,7 +132,6 @@ final class FileConversion: ObservableObject {
         panel.canChooseDirectories = directory
         panel.canChooseFiles = !directory
         panel.allowsMultipleSelection = !directory
-        if !directory { panel.allowedContentTypes = FileKind.inputs }
         panel.prompt = directory ? "여기에 저장" : "파일 선택"
         isPicking = true
         NSApp.activate(ignoringOtherApps: true)
@@ -109,7 +149,9 @@ final class FileConversion: ObservableObject {
         reset()
         do { selection = try FileSelection(urls) }
         catch { message = error.localizedDescription; return }
-        if selection.onlyPhotos {
+        if selection.kinds == [.archive] { target = .unzip }
+        else if !selection.supportsPDF { target = .zip }
+        else if selection.onlyPhotos && files.count == 1 {
             if urls.allSatisfy({ $0.pathExtension.lowercased() == "png" }) { target = .image(.png) }
             else if urls.allSatisfy({ $0.pathExtension.lowercased() == "webp" }) { target = .image(.webP) }
             else { target = .image(.jpeg) }
@@ -130,8 +172,11 @@ final class FileConversion: ObservableObject {
         remaining.remove(at: index)
         guard !remaining.isEmpty else { cancel(); return }
         let wasPhotos = selection.onlyPhotos, previous = target, combined = merge
+        let previousEngine = engine, previousLimit = useLimit
         load(remaining)
-        if wasPhotos { target = previous }
+        engine = previousEngine
+        useLimit = previousLimit
+        if wasPhotos || [.zip, .rename, .ocr].contains(previous) { target = previous }
         if wasPhotos || !selection.onlyPhotos { merge = combined }
     }
 
@@ -164,16 +209,21 @@ final class FileConversion: ObservableObject {
         guard enabled, stage == .ready, !files.isEmpty, !isPicking, validation == nil else { return }
         stage = .running
         message = nil
-        let groups = combining ? [files] : files.map { [$0] }
-        let directory = folder, output = target, sheet = paper, token = batch
+        usedEmbedded = target == .pdf && files.contains { file in
+            guard let app = NativeDocument(file) else { return false }
+            return app.useEmbedded(file, engine: engine, installed: app.installed)
+        }
+        let groups = combining || target == .zip ? [files] : files.map { [$0] }
+        let directory = folder, output = target, sheet = paper, token = batch, backend = engine
         let ranges = selection.extracting ? pages : nil
         let edge = resize == .edge ? Int(longEdge) : nil
         let scale = resize == .percent ? Int(percent) ?? 100 : 100
-        let compression = Int(quality)
+        let compression = Int(quality), limit = capped ? Int(limitKB) : nil
+        let stem = prefix, startNumber = Int(firstNumber) ?? 1
         operation = Task { [self] in
             var failures = 0
             var reason: String?
-            for group in groups {
+            for (offset, group) in groups.enumerated() {
                 guard !Task.isCancelled, let first = group.first else { break }
                 current = first.lastPathComponent
                 let worker = Task.detached(priority: .userInitiated) { [self] in
@@ -181,9 +231,12 @@ final class FileConversion: ObservableObject {
                         switch output {
                         case .image(let format):
                             return try PhotoEncoder.convert(first, to: format, in: directory, maxEdge: edge,
-                                                            percent: scale, quality: compression)
+                                                            percent: scale, quality: compression, limitKB: limit)
+                        case .ocr: return try TextRecognition.extract(first, in: directory)
+                        case .rename: return try FileTools.copy(first, in: directory, prefix: stem, number: startNumber + offset)
+                        case .zip, .unzip: return try FileTools.archive(group, unpack: output == .unzip, in: directory)
                         case .pdf:
-                            return try PDFExporter.export(group, in: directory, paper: sheet, pages: ranges) { index in
+                            return try PDFExporter.export(group, in: directory, paper: sheet, pages: ranges, engine: backend) { index in
                                 guard group.count > 1 else { return }
                                 Task { @MainActor [weak self] in
                                     guard let self, self.batch == token, self.stage == .running else { return }
@@ -199,8 +252,9 @@ final class FileConversion: ObservableObject {
                 case .success(let saved): results.append(saved)
                 case .failure(let error):
                     if !(error is CancellationError) {
+                        if case ConversionError.nativeExport = error { retryable.append(contentsOf: group) }
                         failures += 1
-                        let name = group.count == 1 ? first.lastPathComponent : "PDF 합치기"
+                        let name = group.count == 1 ? first.lastPathComponent : command
                         if reason == nil { reason = "\(name) · \(error.localizedDescription)" }
                     }
                 }
@@ -212,8 +266,18 @@ final class FileConversion: ObservableObject {
             if Task.isCancelled { message = "변환을 취소했습니다. 이미 저장된 파일은 유지됩니다." }
             else if let reason { message = "\(failures)건 실패 · \(reason)" }
             stage = .finished
-            if !results.isEmpty { readInfo(results, output: true) }
+            if !results.isEmpty && output != .unzip { readInfo(results, output: true) }
         }
+    }
+
+    func retryEmbedded() {
+        guard stage == .finished, !retryable.isEmpty, !isPicking, enabled else { return }
+        let combined = combining
+        load(retryable)
+        merge = combined
+        target = .pdf
+        engine = .embedded
+        start()
     }
 
     func cancel() {
@@ -235,6 +299,10 @@ final class FileConversion: ObservableObject {
         outputBytes = nil
         pageCount = nil
         pages = ""
+        useLimit = false
+        engine = .automatic
+        retryable = []
+        usedEmbedded = false
         message = nil
         current = ""
         processed = 0

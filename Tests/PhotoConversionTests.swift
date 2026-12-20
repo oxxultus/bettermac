@@ -64,10 +64,10 @@ struct PhotoConversionTests {
             precondition(resized.width == 24 && resized.height == 32)
         }
 
-        let doc = root.appendingPathComponent("sample.docx")
+        let doc = root.appendingPathComponent("sample.rtf")
         let title = NSAttributedString(string: "한글 문서 Hello")
         let data = try title.data(from: NSRange(location: 0, length: title.length),
-                                  documentAttributes: [.documentType: NSAttributedString.DocumentType.officeOpenXML])
+                                  documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf])
         try data.write(to: doc)
         let text = root.appendingPathComponent("notes.txt")
         try String(repeating: "first page\n", count: 90).appending("last page").write(to: text, atomically: true, encoding: .utf8)
@@ -119,6 +119,52 @@ struct PhotoConversionTests {
         let afterFailure = try fm.contentsOfDirectory(atPath: root.path)
         let unchangedDocument = try Data(contentsOf: doc)
         precondition(Set(beforeFailure) == Set(afterFailure) && unchangedDocument == data)
-        print("Resizing, format routing, Korean DOCX, pagination, merge, extraction and collision safety passed")
+        state.load([input, half])
+        precondition(state.target == .pdf && state.combining)
+        let imagesPDF = try PDFExporter.export(state.files, in: root)
+        precondition(PDFDocument(url: imagesPDF)?.pageCount == 2)
+        let capped = try PhotoEncoder.convert(input, to: .jpeg, in: root, limitKB: 2)
+        let cappedBytes = try Data(contentsOf: capped)
+        precondition(cappedBytes.count <= 2000)
+        let renamed = try FileTools.copy(text, in: root, prefix: "자료", number: 7)
+        let saved = try Data(contentsOf: renamed)
+        precondition(renamed.lastPathComponent == "자료_007.txt" && saved == (try? Data(contentsOf: text)))
+        for prefix in ["자료", "../escape"] {
+            do {
+                _ = try FileTools.copy(text, in: root, prefix: prefix, number: 7)
+                fatalError("Allowed overwrite or invalid name")
+            } catch ConversionError.tool {}
+        }
+        let archive = try FileTools.archive([input, renamed], unpack: false, in: root)
+        let unpacked = try FileTools.archive([archive], unpack: true, in: root)
+        let roundTrip = try Data(contentsOf: unpacked.appendingPathComponent(renamed.lastPathComponent))
+        precondition(roundTrip == saved)
+        let malicious = root.appendingPathComponent("escape.zip")
+        try Data(base64Encoded: "UEsDBBQAAAAAAKsVlV37OSuCAwAAAAMAAAAKAAAALi4vb3V0c2lkZWJhZFBLAQIUAxQAAAAAAKsVlV37OSuCAwAAAAMAAAAKAAAAAAAAAAAAAACAAQAAAAAuLi9vdXRzaWRlUEsFBgAAAAABAAEAOAAAACsAAAAAAA==")!.write(to: malicious)
+        do {
+            _ = try FileTools.archive([malicious], unpack: true, in: root)
+            fatalError("Unsafe ZIP extracted")
+        } catch ConversionError.tool {}
+        precondition(!fm.fileExists(atPath: root.appendingPathComponent("escape").path))
+        let ocrSource = try PDFExporter.export([doc], in: root)
+        let recognized = try await Task.detached { try TextRecognition.extract(ocrSource, in: root) }.value
+        let words = try String(contentsOf: recognized, encoding: .utf8)
+        precondition(words.lowercased().contains("hello"))
+        let book = URL(fileURLWithPath: "상품.XLSX")
+        precondition(NativeDocument(book) == .excel)
+        precondition(NativeDocument.excel.useEmbedded(book, engine: .automatic, installed: false))
+        precondition(!NativeDocument.excel.useEmbedded(book, engine: .automatic, installed: true))
+        precondition(NativeDocument.excel.useEmbedded(book, engine: .embedded, installed: true))
+        let legacy = URL(fileURLWithPath: "기존.xls")
+        precondition(!NativeDocument.excel.useEmbedded(legacy, engine: .automatic, installed: false))
+        let word = root.appendingPathComponent("한글과 표.docx")
+        try title.data(from: NSRange(location: 0, length: title.length),
+                       documentAttributes: [.documentType: NSAttributedString.DocumentType.officeOpenXML]).write(to: word)
+        let exported = try await Task.detached { try PDFExporter.export([word], in: root, engine: .embedded) }.value
+        precondition(PDFDocument(url: exported)?.string?.contains("Hello") == true)
+        precondition(NativeDocument(URL(fileURLWithPath: "자료.ppt")) == .powerpoint)
+        precondition(NativeDocument(URL(fileURLWithPath: "문서.hwpx")) == .hangul)
+        print("Photo merge, target size, numbered copies, ZIP round trip, unsafe ZIP rejection and offline OCR passed")
+        print("Resizing, format routing, Korean RTF, pagination, merge, extraction and collision safety passed")
     }
 }

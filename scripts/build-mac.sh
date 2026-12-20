@@ -17,7 +17,7 @@ app=".build/Build/Products/Release/BetterMac.app"
 if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then
     pluginkit -r "$PWD/$app/Contents/PlugIns/BetterMacWidget.appex"
 fi
-for binary in MacOS/BetterMac PlugIns/BetterMacWidget.appex/Contents/MacOS/BetterMacWidget Library/LaunchServices/BetterMac{Battery,Fan}Helper; do
+for binary in MacOS/BetterMac Helpers/BetterMacFiles PlugIns/BetterMacWidget.appex/Contents/MacOS/BetterMacWidget Library/LaunchServices/BetterMac{Battery,Fan}Helper; do
     lipo "$app/Contents/$binary" -verify_arch arm64
 done
 codesign --verify --deep --strict "$app"

@@ -30,6 +30,7 @@ sign --preserve-metadata=entitlements "$version/XPCServices/Downloader.xpc"
 sign "$version/Autoupdate"
 sign "$version/Updater.app"
 sign "$framework"
+sign "$app/Contents/Helpers/BetterMacFiles"
 for helper in BetterMacBatteryHelper BetterMacFanHelper; do
     tool="$app/Contents/Library/LaunchServices/$helper"
     sign "$tool"

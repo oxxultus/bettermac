@@ -76,8 +76,8 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: 0.7.0
-        CURRENT_PROJECT_VERSION: 31
+        MARKETING_VERSION: 0.7.1
+        CURRENT_PROJECT_VERSION: 32
   BetterMac:
     type: application
     platform: macOS
@@ -118,8 +118,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
-        MARKETING_VERSION: 0.7.0
-        CURRENT_PROJECT_VERSION: 31
+        MARKETING_VERSION: 0.7.1
+        CURRENT_PROJECT_VERSION: 32
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h
@@ -134,6 +134,12 @@ targets:
         script: |
           /bin/bash "$SRCROOT/scripts/build-core.sh"
     postBuildScripts:
+      - name: Embed File Tools
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - "$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/BetterMacFiles"
+        script: |
+          /bin/bash "$SRCROOT/scripts/build-files.sh"
       - name: Record Build Info
         basedOnDependencyAnalysis: false
         outputFiles:

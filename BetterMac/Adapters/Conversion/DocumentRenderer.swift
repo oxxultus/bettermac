@@ -6,8 +6,6 @@ enum DocumentRenderer {
         guard (1...32_000_000).contains(size) else { throw ConversionError.document }
         let type: NSAttributedString.DocumentType
         switch url.pathExtension.lowercased() {
-        case "docx": type = .officeOpenXML
-        case "doc": type = .docFormat
         case "odt": type = .openDocument
         case "rtf": type = .rtf
         default:

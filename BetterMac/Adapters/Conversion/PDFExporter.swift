@@ -11,7 +11,7 @@ enum PaperSize: String, CaseIterable {
 
 enum PDFExporter {
     static func export(_ urls: [URL], in folder: URL, paper: PaperSize = .a4,
-                       pages: String? = nil, progress: (Int) -> Void = { _ in }) throws -> URL {
+                       pages: String? = nil, engine: OfficeEngine = .automatic, progress: (Int) -> Void = { _ in }) throws -> URL {
         try Task.checkCancellation()
         let selection = try FileSelection(urls)
         guard folder.isFileURL, let first = urls.first, selection.extracting == (pages != nil) else {
@@ -21,6 +21,13 @@ enum PDFExporter {
         let scratch = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask,
                                  appropriateFor: folder, create: true)
         defer { try? fm.removeItem(at: scratch) }
+        if urls.count == 1, let renderer = NativeDocument(first) {
+            let pdf = try renderer.export(first, in: scratch, engine: engine)
+            try Task.checkCancellation()
+            return try ConversionFiles.save(first, suffix: "pdf", folder: folder) {
+                try fm.moveItem(at: pdf, to: $0)
+            }
+        }
         let temporary = scratch.appendingPathComponent("output.pdf")
         var box = CGRect(origin: .zero, size: paper.size)
         guard let context = CGContext(temporary as CFURL, mediaBox: &box, nil) else { throw ConversionError.save }
@@ -45,10 +52,15 @@ enum PDFExporter {
                         context.endPDFPage()
                         return 1
                     case .document:
+                        if let renderer = NativeDocument(url) {
+                            let pdf = try renderer.export(url, in: scratch, engine: engine)
+                            defer { try? fm.removeItem(at: pdf) }
+                            return try append(pdf, pages: nil, into: context)
+                        }
                         return try DocumentRenderer.draw(url, into: context, size: paper.size)
                     case .pdf:
                         return try append(url, pages: pages, into: context)
-                    case nil: throw ConversionError.unsupported(url.lastPathComponent)
+                    case .other, .archive: throw ConversionError.unsupported(url.lastPathComponent)
                     }
                 }
             }

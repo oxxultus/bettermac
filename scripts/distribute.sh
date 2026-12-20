@@ -22,6 +22,7 @@ verify() {
     cmp "$stage/leaf0" "$stage/current0"
 }
 verify "$app"
+verify "$app/Contents/Helpers/BetterMacFiles"
 verify "$app/Contents/PlugIns/BetterMacWidget.appex"
 framework="$app/Contents/Frameworks/Sparkle.framework"
 verify "$framework"

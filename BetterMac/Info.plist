@@ -47,6 +47,8 @@
     <true/>
     <key>LSUIElement</key>
     <true/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>선택한 문서의 표와 차트를 PDF로 저장하기 위해 해당 Microsoft Office 앱에서 복사본을 엽니다.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSLocationWhenInUseUsageDescription</key>

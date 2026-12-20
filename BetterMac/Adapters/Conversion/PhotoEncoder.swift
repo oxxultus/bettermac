@@ -25,12 +25,42 @@ enum PhotoEncoder {
     }
 
     static func convert(_ url: URL, to format: PhotoFormat, in folder: URL,
-                        maxEdge: Int? = nil, percent: Int = 100, quality: Int = 90) throws -> URL {
+                        maxEdge: Int? = nil, percent: Int = 100, quality: Int = 90, limitKB: Int? = nil) throws -> URL {
         let image = try decode(url, maxEdge: maxEdge, percent: percent)
         try Task.checkCancellation()
-        let bytes = try encode(image, as: format, quality: min(100, max(1, quality)))
+        let bytes: Data
+        if let limitKB {
+            guard format != .png, (1...100_000).contains(limitKB) else { throw Failure.encoding }
+            bytes = try compressed(image, source: url, as: format, limit: limitKB * 1000)
+        } else {
+            bytes = try encode(image, as: format, quality: min(100, max(1, quality)))
+        }
+        try Task.checkCancellation()
         return try ConversionFiles.save(url, suffix: format.suffix, folder: folder) {
             try bytes.write(to: $0, options: .withoutOverwriting)
+        }
+    }
+
+    private static func compressed(_ original: CGImage, source: URL, as format: PhotoFormat, limit: Int) throws -> Data {
+        var image = original
+        while true {
+            try Task.checkCancellation()
+            let smallest = try autoreleasepool { try encode(image, as: format, quality: 25) }
+            if smallest.count <= limit {
+                var best = smallest
+                var low = 26, high = 100
+                while low <= high {
+                    try Task.checkCancellation()
+                    let q = (low + high) / 2
+                    let data = try autoreleasepool { try encode(image, as: format, quality: q) }
+                    if data.count <= limit { best = data; low = q + 1 } else { high = q - 1 }
+                }
+                return best
+            }
+            let edge = max(image.width, image.height)
+            let smaller = Int(Double(edge) * sqrt(Double(limit) / Double(smallest.count)) * 0.9)
+            guard smaller >= 1, smaller < edge else { throw ConversionError.tool("목표 용량을 늘려 주세요.") }
+            image = try decode(source, maxEdge: smaller)
         }
     }
 

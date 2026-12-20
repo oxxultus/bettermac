@@ -63,7 +63,11 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 
 ## 파일 변환
 
-노치와 사이드바는 [FileConversion](../BetterMac/Presentation/Features/Conversion/State/FileConversion.swift)을 공유합니다. [FileSelection](../BetterMac/Adapters/Conversion/ConversionFiles.swift)이 입력 조합을 분류하고 [PhotoEncoder](../BetterMac/Adapters/Conversion/PhotoEncoder.swift)와 [PDFExporter](../BetterMac/Adapters/Conversion/PDFExporter.swift)가 백그라운드에서 저장합니다. 문서 페이지는 [DocumentRenderer](../BetterMac/Adapters/Conversion/DocumentRenderer.swift)가 그립니다.
+노치와 사이드바는 [FileConversion](../BetterMac/Presentation/Features/Conversion/State/FileConversion.swift)을 공유합니다. [FileSelection](../BetterMac/Adapters/Conversion/ConversionFiles.swift)이 입력 조합을 분류하고 [PhotoEncoder](../BetterMac/Adapters/Conversion/PhotoEncoder.swift)와 [PDFExporter](../BetterMac/Adapters/Conversion/PDFExporter.swift)가 백그라운드에서 저장합니다. 텍스트·RTF·ODT는 [DocumentRenderer](../BetterMac/Adapters/Conversion/DocumentRenderer.swift)가 그립니다. 사진과 PDF의 OCR은 Vision을 사용합니다.
+
+[NativeDocument](../BetterMac/Adapters/Conversion/NativeDocument.swift)는 파일별로 Word·Excel·PowerPoint를 찾습니다. 자동 모드에서 해당 앱이 있으면 임시 사본을 열고 PDF로 내보냅니다. 단일 문서는 원본 앱의 PDF를 그대로 이동합니다. 앱이 없으면 DOCX·XLSX·PPTX는 내장 엔진을 사용합니다. 원본 앱이 실패하면 사용자가 실패분만 내장 엔진으로 재시도합니다. DOC·XLS·PPT는 원본 앱이 필요합니다. HWP·HWPX는 항상 내장 엔진을 사용합니다.
+
+[Core/Files](../Core/Files)는 office2pdf, rhwp, ZIP을 묶은 일반 사용자 권한의 단기 프로세스입니다. XPC 서비스나 시작 항목으로 등록하지 않습니다. [빌드 스크립트](../scripts/build-files.sh)가 Cargo.lock 기준으로 빌드하고 앱에 넣습니다. [FileTools](../BetterMac/Adapters/Conversion/FileTools.swift)가 임시 위치에서 완료된 결과만 게시합니다. 내장 엔진은 취소 시 종료하며 외부 Office 앱은 임시 사본을 닫을 때까지 기다립니다.
 
 준비 중 취소하면 선택을 비웁니다. 실행 중 취소하면 작성 중인 임시 PDF를 정리하고 이미 저장한 파일은 유지합니다. Debug 빌드 후 `bash scripts/verify-conversion.sh`로 회전, 크기, 문서 페이지, 혼합 병합, 취소와 덮어쓰기 방지를 확인합니다.
 

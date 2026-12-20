@@ -151,10 +151,12 @@ struct InAppNotificationBanner: View {
 
 struct NotificationCenterView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var attentionOnly = false
+    let dismiss: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         let attention = model.notifications.filter { $0.kind != .success }
         let visible = attentionOnly ? attention : model.notifications
         VStack(spacing: 0) {
@@ -166,7 +168,7 @@ struct NotificationCenterView: View {
                         .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
                 }
-                CloseNoticeButton(label: "알림 목록 닫기") { dismiss() }
+                CloseNoticeButton(label: "알림 목록 닫기", action: dismiss)
                     .keyboardShortcut(.cancelAction)
             }
             .padding(16)
@@ -204,6 +206,12 @@ struct NotificationCenterView: View {
             }
         }
         .frame(width: 404, height: model.notifications.isEmpty ? 226 : 396)
+        .background(.regularMaterial, in: shape)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(.primary.opacity(contrast == .increased ? 0.36 : 0.12)) }
+        .shadow(color: .black.opacity(0.16), radius: 14, y: 5)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .onChange(of: model.notifications.isEmpty) { _, empty in
             if empty { attentionOnly = false }
         }

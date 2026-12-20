@@ -63,8 +63,20 @@ struct SettingsView: View {
                 }
                 .help("알림")
                 .accessibilityLabel(model.unreadNotificationCount > 0 ? "읽지 않은 알림 \(model.unreadNotificationCount)개" : "알림")
-                .popover(isPresented: $showsNotifications, arrowEdge: .bottom) {
-                    NotificationCenterView().environmentObject(model)
+                .accessibilityAddTraits(showsNotifications ? .isSelected : [])
+            }
+        }
+        // Live readings can rebuild the toolbar item and dismiss a popover anchored to it.
+        .overlay {
+            if showsNotifications {
+                ZStack(alignment: .topTrailing) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { showsNotifications = false }
+                        .accessibilityHidden(true)
+                    NotificationCenterView { showsNotifications = false }
+                        .padding(.top, 8)
+                        .padding(.trailing, 14)
                 }
             }
         }

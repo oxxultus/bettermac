@@ -18,10 +18,9 @@ func storedFanModes() -> [Int: Bool] {
     return Dictionary(uniqueKeysWithValues: values.compactMap { key, value in Int(key).map { ($0, value) } })
 }
 
-func storedDisabledFeatures() -> Set<Feature> {
-    let defaults = UserDefaults.standard
+func storedDisabledFeatures(from defaults: UserDefaults = .standard) -> Set<Feature> {
     if let values = defaults.stringArray(forKey: "DisabledFeatures") {
-        return Set(values.compactMap(Feature.init(rawValue:)))
+        return Set(values.compactMap(Feature.init(rawValue:)).filter(\.canDisable))
     }
     return defaults.object(forKey: "DisplayFeatureEnabled") as? Bool == false ? [.display] : []
 }

@@ -41,7 +41,7 @@ struct BetterMacApp: App {
                 .onOpenURL { url in
                     guard let kind = WidgetState.Kind(url: url),
                           let feature = Feature(rawValue: kind.rawValue) else { return }
-                    model.selectedFeature = model.isFeatureEnabled(feature) ? feature : .appSettings
+                    model.selectFeature(feature)
                 }
         }
         .defaultSize(width: 960, height: 640)

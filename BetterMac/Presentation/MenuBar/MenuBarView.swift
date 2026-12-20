@@ -33,7 +33,7 @@ struct MenuBarView: View {
 
     private func open(_ feature: Feature) {
         endEditing()
-        model.selectedFeature = feature
+        model.selectFeature(feature)
         NSApp.activate(ignoringOtherApps: true)
         openWindow(id: "settings")
     }

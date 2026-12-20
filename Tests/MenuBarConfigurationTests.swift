@@ -19,6 +19,21 @@ struct MenuBarConfigurationTests {
         precondition(layout.visible(disabled: air.unavailable.union([.caffeine]), showChargeLimit: true) == [.chargeLimit])
         precondition(layout.visible(disabled: unknown.unavailable, showChargeLimit: true) == layout)
 
+        // Settings and Overview are permanent, including when migrating legacy preferences.
+        defaults.set(false, forKey: "DisplayFeatureEnabled")
+        precondition(storedDisabledFeatures(from: defaults) == [.display])
+        defaults.set(["battery", "network", "unknown", "overview", "appSettings"], forKey: "DisabledFeatures")
+        let hidden = storedDisabledFeatures(from: defaults).union(air.unavailable)
+        precondition(Feature.sidebar(excluding: hidden) == [.overview, .caffeine, .display])
+        precondition(Feature.network.destination(excluding: hidden) == .appSettings)
+        precondition(Feature.display.destination(excluding: hidden) == .display)
+        let allOff = Set(Feature.configurable)
+        precondition(Feature.sidebar(excluding: allOff) == [.overview])
+        precondition(Feature.appSettings.destination(excluding: allOff) == .appSettings)
+        precondition(MenuBarItem.allCases.visible(disabled: allOff, showChargeLimit: true).isEmpty)
+        defaults.set([String](), forKey: "DisabledFeatures")
+        precondition(storedDisabledFeatures(from: defaults).isEmpty)
+
         let original = MenuBarItem.load(from: defaults)
         precondition(original == MenuBarItem.allCases)
         defaults.set(["volume", "unknown", "brightness", "volume"], forKey: "MenuBarItems")

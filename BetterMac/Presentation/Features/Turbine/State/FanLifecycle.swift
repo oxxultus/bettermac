@@ -111,8 +111,7 @@ extension AppModel {
         fanAppliedTargets.removeAll()
         fanLifecycleGeneration += 1
         fanSnapshotFailureCount = 0
-        disabledFeatures.remove(.turbine)
-        UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+        recordFeature(.turbine, enabled: true)
         fanFeatureRequested = true
         fanFeatureDisabling = false
         fanActivationAttempt = 0
@@ -134,8 +133,7 @@ extension AppModel {
     }
 
     func finishFanDeactivation() {
-        disabledFeatures.insert(.turbine)
-        UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+        recordFeature(.turbine, enabled: false)
         fanFeatureRequested = false
     }
 

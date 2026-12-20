@@ -1,6 +1,8 @@
 import SwiftUI
 
 extension AppModel {
+    var displayFeatureEnabled: Bool { isFeatureEnabled(.display) }
+
     func changeDisplayProfile(_ display: DisplaySnapshot, size: DisplaySize, action: NativeDisplayModel.Action) {
         guard !changingDisplayProfile, displayPreview == nil, displayFeatureEnabled,
               let identity = display.identity, identity.connected,
@@ -52,6 +54,7 @@ extension AppModel {
     }
 
     func setDisplayBrightness(displayID: CGDirectDisplayID, percent: Double) {
+        guard displayFeatureEnabled else { return }
         if displayID == self.displayID { brightness = percent }
         do {
             let method = try MacDisplays.setDisplayBrightness(displayID: displayID, percent: percent)
@@ -77,6 +80,13 @@ extension AppModel {
     }
 
     func setDisplayFeatureEnabled(_ enabled: Bool) {
-        setFeatureEnabled(.display, enabled: enabled)
+        recordFeature(.display, enabled: enabled)
+        if enabled {
+            reloadDisplays()
+        } else {
+            restoreDisplay()
+            MacDisplays.restoreSoftwareDisplayDimming()
+            displays = []
+        }
     }
 }

@@ -11,42 +11,48 @@
 		02DAC87A9713492E5CD5EA99 /* FanSMCValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F3B7DE8F95B2169A62F5E6 /* FanSMCValue.swift */; };
 		054DDBFD2A07C562CB2E8CFE /* com.bettermac.fan-helper-v2.plist in Resources */ = {isa = PBXBuildFile; fileRef = B9E52B413237142AD8D759E3 /* com.bettermac.fan-helper-v2.plist */; };
 		07313D6E5AB8D8B3BB207424 /* com.bettermac.fan-helper-v3.plist in Resources */ = {isa = PBXBuildFile; fileRef = EC98F34B129521F376D48865 /* com.bettermac.fan-helper-v3.plist */; };
+		0AF3E5E4E9DFD16A0641C076 /* FanControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B979EA29C6C604409E1D7A2 /* FanControl.swift */; };
 		0BAE5A3B0C57D65F7C9236F5 /* HelperConnections.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87F817F05CC95BA523823D0B /* HelperConnections.swift */; };
 		0C022576751652A3E74989D3 /* ServiceError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3E847D7EDF9337D2B8A01C /* ServiceError.swift */; };
+		0EF7BBB767737B1C761943DE /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0288205404F133329906C55C /* AppPreferences.swift */; };
 		134210CCA7A4B927BB1B1CF5 /* DisplayModes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C59629EACE85C446AEE6D0A /* DisplayModes.swift */; };
-		1380D8150066BBCF61FAF600 /* TurbineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BED70706A2317FBEBC2DD9D /* TurbineView.swift */; };
-		14EAEA44A5F667311468F636 /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = E355524F5EEDB5E90ABF09A2 /* Network.swift */; };
+		144AE9E89B1BA1E819669F22 /* FanControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2CAF8C416A3EAAC292DB32 /* FanControls.swift */; };
 		175B26249642C00F0603DA68 /* com.bettermac.battery-helper-v4.plist in Resources */ = {isa = PBXBuildFile; fileRef = 88839CBA4267698AFCE91480 /* com.bettermac.battery-helper-v4.plist */; };
 		1812A0D0476A4553C099FDEB /* com.bettermac.fan-helper-v5.plist in Resources */ = {isa = PBXBuildFile; fileRef = BE5B5C960C957EF26849BE75 /* com.bettermac.fan-helper-v5.plist */; };
 		1B235D9A2BA70BB6F9975AA7 /* com.bettermac.fan-helper-v4.plist in Resources */ = {isa = PBXBuildFile; fileRef = 2C26B696E837227B38BB175B /* com.bettermac.fan-helper-v4.plist */; };
 		1BB9F81FDD6AA96706C963BF /* com.bettermac.battery-helper.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B828E80A98D45DD6C2EB3DB /* com.bettermac.battery-helper.plist */; };
 		1EE01C8B54582E425B46056A /* BetterMacDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 7CC8AE7E405EE91E2EDE1B6B /* BetterMacDomain */; };
-		252CA69149430C51BF7F6259 /* BatteryOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 150B43B1604A24BB819D00DB /* BatteryOverview.swift */; };
+		28DF712F9CF0702E535152DC /* FeatureControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE13C06A207AC04A38997A6 /* FeatureControl.swift */; };
 		2A28322A522DB2A4745F47BC /* MacNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BDE497C073B4FFAC4253AC /* MacNetwork.swift */; };
 		2B9F0E74945472A7747B192F /* FanHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9CEECF57E2FFC6FC98982A /* FanHelperProtocol.swift */; };
-		2C4F1FFFA2A8AE03A3881D89 /* SleepPreventionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83B37F7415DC95EA3A11523 /* SleepPreventionMenu.swift */; };
 		3269731D3C6414A8AAD48D56 /* HelperTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */; };
 		333C7E94704D24FCD2F3EE6E /* WidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0773576F1216C7DBFBF8C771 /* WidgetState.swift */; };
+		346AD1479BC1192A1E2F6E44 /* BatteryHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172F37427D4C3067F2A3245C /* BatteryHelper.swift */; };
 		39538316D67629A0A96D83A6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B6D0DFBF900A960F311F8B /* AppModel.swift */; };
-		3EBCCC6B8DF0B05768FD58C0 /* BatteryPolicyEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F6695C54835A88E52C79446 /* BatteryPolicyEditor.swift */; };
 		400BAA7E7ACB1DEA3B1E91CA /* MacSleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB65458895BF0772BE202D9B /* MacSleep.swift */; };
 		404DFB64CAD66293077F77AB /* VirtualScreen.m in Sources */ = {isa = PBXBuildFile; fileRef = 607B50ADD8900F9C773134B7 /* VirtualScreen.m */; };
+		4079B9ACCE3D5F5737DA0F45 /* DisplayControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D02EC4727E188CC7CB7B434 /* DisplayControl.swift */; };
+		434590575856D875715269CB /* FeatureManagementCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97640D022BC1138AFCF7574A /* FeatureManagementCard.swift */; };
+		4587F0C7C117B7A30190D172 /* BatteryLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85B9E956BCEDBC33894DB9E4 /* BatteryLifecycle.swift */; };
 		4AB833C70A15D4E5BCA58258 /* MacDisplays.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC429A1462C41E8122653A2 /* MacDisplays.swift */; };
 		4B85975FCD0FDBF7D94B7C12 /* LegalDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F744EB90D0CC7017631A7B /* LegalDocuments.swift */; };
 		4C39BFB39FEAD0E9F8CAD648 /* com.bettermac.battery-helper-v5.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3006650EB48C8122DBF5F49E /* com.bettermac.battery-helper-v5.plist */; };
 		4C582AF9D2DFE4C5E8BC5975 /* com.bettermac.battery-helper-v2.plist in Resources */ = {isa = PBXBuildFile; fileRef = EAB011D84E7909890EC075D1 /* com.bettermac.battery-helper-v2.plist */; };
+		4C801648E1E22AA26340C3A3 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867EE5F642619C2999A3FDB3 /* NetworkView.swift */; };
 		4CEA9D8FC74B198352FD2BB2 /* FanSMCController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A036DFFBCD12C250BB1D8B8D /* FanSMCController.swift */; };
+		4FCB239D5CCDCC4ACECD3812 /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A003B1CEFB4CD25E9CE294 /* Network.swift */; };
 		54797251387AB3E47D75EBF0 /* BetterMacDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B2DDC0FD2FFE29A165544A54 /* BetterMacDomain */; };
 		551F7F41D89FB742D36DBBAA /* HelperTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */; };
 		5751AE83D25A5243276482B0 /* MacBattery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3818DD7074EACB3FFCE689 /* MacBattery.swift */; };
 		580715039A61A460EFAA2433 /* privacy.html in Resources */ = {isa = PBXBuildFile; fileRef = 0990F9B4155C34321E2A8311 /* privacy.html */; };
+		580CA82670D0172E4898693A /* FanMonitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E3F4F7786AC29775D5EC1C /* FanMonitoring.swift */; };
 		5B67E59232B6EBFCAF3427BB /* DashboardCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112A7D41519321E2CFC7C2BC /* DashboardCard.swift */; };
 		5C8F09B380B5AE27F68BC2CD /* AppUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 807008EBB866971988779E84 /* AppUpdates.swift */; };
 		5E0BB6BB442008AEEF5A7E82 /* Refresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430980646C56AAA997F8CA98 /* Refresh.swift */; };
 		63491B433C656FD66FB24AAE /* BetterMacWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EA5BC85840EF8035A77364 /* BetterMacWidget.swift */; };
-		6CC2AA1787A9D4FEE5B94865 /* DisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2889618C6CEF36AB95C84AF /* DisplayView.swift */; };
 		6DCA758C2924ADDFF0201278 /* HelperStatusRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B2F812D81BB1ECBA8DB25E /* HelperStatusRow.swift */; };
-		6EF76FD0D0E35346BC1E8109 /* DisplayControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B5E4B54FC741D08B5C9703 /* DisplayControl.swift */; };
+		6F055870812BE3C4D1680901 /* BatteryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA27D0F158FC772329E00EE4 /* BatteryView.swift */; };
+		6F3965E82B860E1EBDDF516E /* BatteryPolicyEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9229BF80A4D2601BF084B1EC /* BatteryPolicyEditor.swift */; };
 		703F3580EB7A83D253FF7D2D /* com.bettermac.battery-helper-v3.plist in Resources */ = {isa = PBXBuildFile; fileRef = 42FEF7251E2E277D5D86E7FA /* com.bettermac.battery-helper-v3.plist */; };
 		7226983057E7C3695441E88D /* NativeHiDPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5D231E3E5EA1142903F262 /* NativeHiDPI.swift */; };
 		747C59E7BC61A680951CE6C7 /* HelperManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C4F45A1DC2CFFBE07DFAA14 /* HelperManagement.swift */; };
@@ -55,8 +61,9 @@
 		7AFA462BE436E658718054FA /* PageHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DB6C6B6CF6CAA4FFD473B49 /* PageHeader.swift */; };
 		7BA302808C8C1C9B1B17453D /* BatteryHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */; };
 		7D5E635F7AA1BD26A17FBE26 /* com.bettermac.fan-helper-v8.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3F088766360298372D5C5142 /* com.bettermac.fan-helper-v8.plist */; };
+		7FBC0E25F91AC46AA132ECFE /* BatteryMonitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E474EAF742879E2E0EA3B92 /* BatteryMonitoring.swift */; };
 		7FD9DFC33D3616A757FF2CF9 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A73E6755F5F28F022A17EFD8 /* OverviewView.swift */; };
-		816B0771FBCA0480326212E0 /* FanControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 943A313DF8A2B590BC9B47CD /* FanControls.swift */; };
+		82575400C73A244CA942E6F9 /* DisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB1F43458790376693E0388 /* DisplayView.swift */; };
 		82B1A26B24A26BD9CCF3A4E1 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D042B25FD6E2D8ED338DB488 /* main.swift */; };
 		82F7AF1540E1403616730088 /* BundledHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */; };
 		83085B3A2DE322677FF96C1F /* com.bettermac.fan-helper.plist in Resources */ = {isa = PBXBuildFile; fileRef = E070DE710DD859F9AD71F984 /* com.bettermac.fan-helper.plist */; };
@@ -66,52 +73,50 @@
 		8C57BA9A83519BA04A5926A8 /* WidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0773576F1216C7DBFBF8C771 /* WidgetState.swift */; };
 		8D2B14448A03414B05DE6BAC /* com.bettermac.fan-helper-v9.plist in Resources */ = {isa = PBXBuildFile; fileRef = 72F8B91105CCAE776E404B1B /* com.bettermac.fan-helper-v9.plist */; };
 		8EE5FA94E73164632A6F057F /* FanHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28E06BC26BDB62791E4E53C /* FanHelperClient.swift */; };
+		9039B15B44626E1538A0F754 /* Feature.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69A1A5B0D2F289639C8B748 /* Feature.swift */; };
+		929C256289D67A62DA74A342 /* FeatureSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D5F9FCD0B7CE0A96050B78F /* FeatureSwitch.swift */; };
 		976C94691FA0AD377DD03D5B /* AdministratorCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C25CE6EB7C08F25ACAE6B48 /* AdministratorCommand.swift */; };
 		9777A105A69CE9187082DF3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FBEF632998CEE08AB39C8C88 /* Assets.xcassets */; };
-		987012E45F8D6C0539DEBFD1 /* FanMonitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06135357E7BD43B9B3F87942 /* FanMonitoring.swift */; };
 		9C4207FCA6328DFCEB49B763 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD05EC424B26DB31AE90B15F /* Notifications.swift */; };
 		9DD3D43F55DE734A4BB0C3DD /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA4A3939558CB03211E506E2 /* main.swift */; };
-		9F1563CF888D1373709B1F1B /* Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0345E938C1CF4A853AA613 /* Features.swift */; };
+		9FAF70A61EDA0AC6AF1E4460 /* FeatureDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B06D8033A331A31FA91771 /* FeatureDestination.swift */; };
 		A072DCBC2F1DA2842DA6561C /* com.bettermac.fan-helper-v11.plist in Resources */ = {isa = PBXBuildFile; fileRef = 9823C7A60705119936881823 /* com.bettermac.fan-helper-v11.plist */; };
-		A1279D17C5059C2E758598AF /* DisplayPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5EA5FFF58DADAFBBDB7B2F /* DisplayPreview.swift */; };
-		A2C8677BFFBC6017503AE443 /* BatteryHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50CFB6FBA0301C96C56CC68A /* BatteryHelper.swift */; };
 		A2FED20C2093FDDF8E02D758 /* WidgetControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C6A050B6156658F9CB77BA /* WidgetControl.swift */; };
 		A3332CF35F18AED6B516BF74 /* SummaryActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B615F28466F7CD789C445E31 /* SummaryActivity.swift */; };
 		A58B99236119D33454968040 /* SummaryDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB5BBF55E9EAB475184C47E /* SummaryDial.swift */; };
 		A63EB160A007597025AF7F74 /* BatteryHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FF7A1762D84AF717654A33B /* BatteryHelperClient.swift */; };
-		A64A14828871D7546BFC40A3 /* BatteryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79AB45C8308E2E8BE7B9394C /* BatteryView.swift */; };
+		A7ECE912614DED9D78598087 /* DisplayPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05BA892D9D62630C599A8383 /* DisplayPreview.swift */; };
+		A89BCF2B6973A829463A6027 /* SleepTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635648891C025ADB6D404597 /* SleepTimer.swift */; };
 		A8D831AA1C07A5FE6E6294A8 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8E226BC7A5D2BE767AC5F26 /* WidgetBridge.swift */; };
 		A9244D02F75B1DC688691E9D /* FanHelperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC697F88A4630E47DFA4FAF /* FanHelperService.swift */; };
+		AA60DF8EB17E875CCE60762E /* SpeedTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4E5F6DFB4DEEDD21FC25646 /* SpeedTest.swift */; };
 		AD9089F0C3BEB912B647DFE1 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB09A303F96DF1F8A07E03E3 /* MenuBarView.swift */; };
-		B402D1A692A5DC82E471CC29 /* ChargeControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B975AAF7C7006F4182812234 /* ChargeControl.swift */; };
 		B47B5D0FAE4A96167CC30CB6 /* com.bettermac.fan-helper-v10.plist in Resources */ = {isa = PBXBuildFile; fileRef = CE51AAD554CE839D6E181B8F /* com.bettermac.fan-helper-v10.plist */; };
 		B5B6F669B8D20F5489E7F288 /* NotificationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB94935187BC52B97D96C66 /* NotificationViews.swift */; };
 		B5F747B2E2AD57FF6C63DCC8 /* MacHelperRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FB1F88EC192AF8FB807DE89 /* MacHelperRegistry.swift */; };
-		B6973B6C6084BD68248C9D07 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CC6CF7A45A6FCB8E43D044 /* NetworkView.swift */; };
 		B8043C44E2476D774632D41E /* PowerUIChargeClient.m in Sources */ = {isa = PBXBuildFile; fileRef = EE5FACBE01609A9FEB4A675F /* PowerUIChargeClient.m */; };
 		B9539EDE41A9F531CE10278F /* BundledHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */; };
 		B9F4F2135554B55E63EBCD31 /* SparkleLicense.txt in Resources */ = {isa = PBXBuildFile; fileRef = 539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */; };
+		BA82961E41FDC182B315C45E /* CaffeineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F0E8E8BD458DE3DDD877E5 /* CaffeineView.swift */; };
+		BC9A328ED0EC91BE32B1EA0B /* BatteryOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01DC53986D4FE62D209345F /* BatteryOverview.swift */; };
 		BDAF5B5AADB12B68744E6180 /* terms.html in Resources */ = {isa = PBXBuildFile; fileRef = D7E70A8E3C76BFA98288FD53 /* terms.html */; };
-		C25D4AF4949AE474869243C7 /* FanLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C571EFC64FB1F78C74FC6E /* FanLifecycle.swift */; };
+		BE7A1210982A74DD341A0B77 /* ChargeControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B9EBFA919C47B31B860D696 /* ChargeControl.swift */; };
+		C78738611DFCE648FCE611D0 /* TurbineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D41363637CCB95487E0BBF /* TurbineView.swift */; };
 		CA0C31559BCBA186A3ED99A2 /* WidgetPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7743FFFD0A0223887FD544A5 /* WidgetPanel.swift */; };
-		CC1CE2DC5CAE77839ECABDE9 /* NativeHiDPIControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693EECC6CC8EA42E8AF3E3B0 /* NativeHiDPIControls.swift */; };
 		D0F75AC824ABD94BD4DC896E /* BatteryHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */; };
+		D1A4AF1BAA35581A3BDF678E /* SleepPreventionMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F40468C5FB25371BD7ECBC /* SleepPreventionMenu.swift */; };
 		D1EFD3FEC4DE4A688B8ECB61 /* maintain-helper.sh in Resources */ = {isa = PBXBuildFile; fileRef = A9779866A50A24CB2D276785 /* maintain-helper.sh */; };
-		D6599E01D07D5198195BC27C /* SpeedTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FA5323DD7A6447BF817C47 /* SpeedTest.swift */; };
+		D566148D913040D039CEF08D /* NativeHiDPIControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B5494276A23E1EBA5AF31A /* NativeHiDPIControls.swift */; };
 		D76F08E74E4BD0145D0E2EED /* MacLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60CD241C5368841B124DDBD /* MacLogin.swift */; };
+		DA5ABC9B4F540A56F767FFC2 /* FanLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB72B9F27022D989DB088F7 /* FanLifecycle.swift */; };
 		DA75C56C673EFB7AF1E97B3F /* AppUpdateButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C5AE81FCD7EB426291AB1F /* AppUpdateButton.swift */; };
-		DB05F642AECCC355AA65492A /* BatteryLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC338A5FC2B459FA9653961 /* BatteryLifecycle.swift */; };
 		DB1011A1C303E29B9157E5DC /* BatteryPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1D7BE4EFCDB450E49C36C8 /* BatteryPolicy.swift */; };
-		DBB0C75526178F883F13991E /* SleepTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 563C3261C14E83FEC28AFE94 /* SleepTimer.swift */; };
 		DBE9C9A3E6299D65179C28C9 /* StoredSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A19BA092F1D461EF3A83765 /* StoredSettings.swift */; };
-		DCD2AC10AA99EACEE4716BBF /* CaffeineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC89E2E51E34D9E95593F9C /* CaffeineView.swift */; };
 		DD468B3FFC18FD083B1AC819 /* SMCController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A0275553F4989C6115D0EA /* SMCController.swift */; };
 		DF2C9A5A77EB7AA5ACF4F0F6 /* MacHardware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CE2FDD2858571684794B7B /* MacHardware.swift */; };
 		DFA62A0BF8FDD9A07A7B802C /* com.bettermac.fan-helper-v6.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3A380B60C9EC79FD230221AD /* com.bettermac.fan-helper-v6.plist */; };
 		E1DD1F0253FB476C1B8D9E8C /* MenuBarConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379BB287978EC3D25E8CA897 /* MenuBarConfiguration.swift */; };
 		E285EB682AB7F88DEF5F89FF /* AppSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BF8C7634C41C991275C7387 /* AppSettingsView.swift */; };
-		E2F502D753E6695B025E7381 /* FanControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85517028ED78876EB36CB1D /* FanControl.swift */; };
-		E5F3D8C33756A683B2885F01 /* PresentationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E847F9637AAF2774BAF707 /* PresentationModels.swift */; };
 		E67D5BF64A9CB1A5A229B5CA /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = DDFF45AAAFDD9B571E079E80 /* Sparkle */; };
 		EC0640E8749AF57D6D22F81E /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02057F62860C2F966B198D35 /* AppServices.swift */; };
 		F506BF90437900F11B3BB738 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C0A72ADF95F13149713416 /* SettingsView.swift */; };
@@ -163,34 +168,36 @@
 
 /* Begin PBXFileReference section */
 		02057F62860C2F966B198D35 /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
+		0288205404F133329906C55C /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
+		05BA892D9D62630C599A8383 /* DisplayPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayPreview.swift; sourceTree = "<group>"; };
 		05EB9F2EDF6F9DBEBCAA7E87 /* BetterMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BetterMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		05F744EB90D0CC7017631A7B /* LegalDocuments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocuments.swift; sourceTree = "<group>"; };
-		06135357E7BD43B9B3F87942 /* FanMonitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanMonitoring.swift; sourceTree = "<group>"; };
 		0773576F1216C7DBFBF8C771 /* WidgetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetState.swift; sourceTree = "<group>"; };
 		0990F9B4155C34321E2A8311 /* privacy.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy.html; sourceTree = "<group>"; };
 		0A5D231E3E5EA1142903F262 /* NativeHiDPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPI.swift; sourceTree = "<group>"; };
+		0AB72B9F27022D989DB088F7 /* FanLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanLifecycle.swift; sourceTree = "<group>"; };
+		0AE13C06A207AC04A38997A6 /* FeatureControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureControl.swift; sourceTree = "<group>"; };
+		0D5F9FCD0B7CE0A96050B78F /* FeatureSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureSwitch.swift; sourceTree = "<group>"; };
+		0E474EAF742879E2E0EA3B92 /* BatteryMonitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryMonitoring.swift; sourceTree = "<group>"; };
 		112A7D41519321E2CFC7C2BC /* DashboardCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardCard.swift; sourceTree = "<group>"; };
+		12D41363637CCB95487E0BBF /* TurbineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurbineView.swift; sourceTree = "<group>"; };
 		13A0275553F4989C6115D0EA /* SMCController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCController.swift; sourceTree = "<group>"; };
-		13CC6CF7A45A6FCB8E43D044 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		14C0A72ADF95F13149713416 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		14C571EFC64FB1F78C74FC6E /* FanLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanLifecycle.swift; sourceTree = "<group>"; };
-		150B43B1604A24BB819D00DB /* BatteryOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryOverview.swift; sourceTree = "<group>"; };
+		14F0E8E8BD458DE3DDD877E5 /* CaffeineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaffeineView.swift; sourceTree = "<group>"; };
+		172F37427D4C3067F2A3245C /* BatteryHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHelper.swift; sourceTree = "<group>"; };
 		1BA8985DF33CFBFABE46025E /* Modules */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Modules; path = Modules; sourceTree = SOURCE_ROOT; };
 		1DDDA69055891E3D251BDCC9 /* HIDTemperatureReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDTemperatureReader.swift; sourceTree = "<group>"; };
 		217EC29BF17920D0F9A3E84F /* BetterMacBatteryHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = BetterMacBatteryHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		25C5AE81FCD7EB426291AB1F /* AppUpdateButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateButton.swift; sourceTree = "<group>"; };
-		2B5EA5FFF58DADAFBBDB7B2F /* DisplayPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayPreview.swift; sourceTree = "<group>"; };
-		2BED70706A2317FBEBC2DD9D /* TurbineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TurbineView.swift; sourceTree = "<group>"; };
+		2B979EA29C6C604409E1D7A2 /* FanControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanControl.swift; sourceTree = "<group>"; };
 		2C26B696E837227B38BB175B /* com.bettermac.fan-helper-v4.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v4.plist"; sourceTree = "<group>"; };
 		2EBBC57C6C8FAEBE5F3FF076 /* PowerUIChargeClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PowerUIChargeClient.h; sourceTree = "<group>"; };
 		2FB1F88EC192AF8FB807DE89 /* MacHelperRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHelperRegistry.swift; sourceTree = "<group>"; };
 		3006650EB48C8122DBF5F49E /* com.bettermac.battery-helper-v5.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v5.plist"; sourceTree = "<group>"; };
-		34B5E4B54FC741D08B5C9703 /* DisplayControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControl.swift; sourceTree = "<group>"; };
 		379BB287978EC3D25E8CA897 /* MenuBarConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarConfiguration.swift; sourceTree = "<group>"; };
 		3A380B60C9EC79FD230221AD /* com.bettermac.fan-helper-v6.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v6.plist"; sourceTree = "<group>"; };
 		3B828E80A98D45DD6C2EB3DB /* com.bettermac.battery-helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper.plist"; sourceTree = "<group>"; };
 		3C59629EACE85C446AEE6D0A /* DisplayModes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayModes.swift; sourceTree = "<group>"; };
-		3CC338A5FC2B459FA9653961 /* BatteryLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryLifecycle.swift; sourceTree = "<group>"; };
 		3F088766360298372D5C5142 /* com.bettermac.fan-helper-v8.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v8.plist"; sourceTree = "<group>"; };
 		415D11C72A1DD784697F4054 /* BetterMacWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BetterMacWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		42FEF7251E2E277D5D86E7FA /* com.bettermac.battery-helper-v3.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v3.plist"; sourceTree = "<group>"; };
@@ -206,30 +213,37 @@
 		4BF8C7634C41C991275C7387 /* AppSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsView.swift; sourceTree = "<group>"; };
 		4C4F45A1DC2CFFBE07DFAA14 /* HelperManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperManagement.swift; sourceTree = "<group>"; };
 		4D3818DD7074EACB3FFCE689 /* MacBattery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacBattery.swift; sourceTree = "<group>"; };
-		4F6695C54835A88E52C79446 /* BatteryPolicyEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryPolicyEditor.swift; sourceTree = "<group>"; };
 		4FF7A1762D84AF717654A33B /* BatteryHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHelperClient.swift; sourceTree = "<group>"; };
-		50CFB6FBA0301C96C56CC68A /* BatteryHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHelper.swift; sourceTree = "<group>"; };
 		539B4FF3C9E3C9BF5BAD3203 /* SparkleLicense.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = SparkleLicense.txt; sourceTree = "<group>"; };
-		563C3261C14E83FEC28AFE94 /* SleepTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimer.swift; sourceTree = "<group>"; };
+		55F40468C5FB25371BD7ECBC /* SleepPreventionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepPreventionMenu.swift; sourceTree = "<group>"; };
 		56A462E603FC9CA58E4AA786 /* SMCShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SMCShim.h; sourceTree = "<group>"; };
+		58B5494276A23E1EBA5AF31A /* NativeHiDPIControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPIControls.swift; sourceTree = "<group>"; };
 		5A0CB497F17646212253D3FE /* legal.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = legal.css; sourceTree = "<group>"; };
 		5C25CE6EB7C08F25ACAE6B48 /* AdministratorCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdministratorCommand.swift; sourceTree = "<group>"; };
 		607B50ADD8900F9C773134B7 /* VirtualScreen.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VirtualScreen.m; sourceTree = "<group>"; };
+		635648891C025ADB6D404597 /* SleepTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimer.swift; sourceTree = "<group>"; };
 		639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryHelperProtocol.swift; sourceTree = "<group>"; };
 		659FDCADE6B195E881B4EB73 /* BetterMacFanHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = BetterMacFanHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		68C6A050B6156658F9CB77BA /* WidgetControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetControl.swift; sourceTree = "<group>"; };
-		693EECC6CC8EA42E8AF3E3B0 /* NativeHiDPIControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHiDPIControls.swift; sourceTree = "<group>"; };
+		6CB1F43458790376693E0388 /* DisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayView.swift; sourceTree = "<group>"; };
 		6D1D7BE4EFCDB450E49C36C8 /* BatteryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryPolicy.swift; sourceTree = "<group>"; };
 		72F8B91105CCAE776E404B1B /* com.bettermac.fan-helper-v9.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v9.plist"; sourceTree = "<group>"; };
 		7743FFFD0A0223887FD544A5 /* WidgetPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPanel.swift; sourceTree = "<group>"; };
-		79AB45C8308E2E8BE7B9394C /* BatteryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryView.swift; sourceTree = "<group>"; };
+		7B9EBFA919C47B31B860D696 /* ChargeControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargeControl.swift; sourceTree = "<group>"; };
 		7BA889A4E2BC2B3848A852EA /* BetterMacFanHelper-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BetterMacFanHelper-Bridging-Header.h"; sourceTree = "<group>"; };
+		7C2CAF8C416A3EAAC292DB32 /* FanControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanControls.swift; sourceTree = "<group>"; };
 		7FB5BBF55E9EAB475184C47E /* SummaryDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryDial.swift; sourceTree = "<group>"; };
 		807008EBB866971988779E84 /* AppUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdates.swift; sourceTree = "<group>"; };
-		84E847F9637AAF2774BAF707 /* PresentationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationModels.swift; sourceTree = "<group>"; };
+		81B06D8033A331A31FA91771 /* FeatureDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureDestination.swift; sourceTree = "<group>"; };
+		81E3F4F7786AC29775D5EC1C /* FanMonitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanMonitoring.swift; sourceTree = "<group>"; };
+		85B9E956BCEDBC33894DB9E4 /* BatteryLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryLifecycle.swift; sourceTree = "<group>"; };
+		867EE5F642619C2999A3FDB3 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
+		87A003B1CEFB4CD25E9CE294 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
 		87F817F05CC95BA523823D0B /* HelperConnections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperConnections.swift; sourceTree = "<group>"; };
 		88839CBA4267698AFCE91480 /* com.bettermac.battery-helper-v4.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v4.plist"; sourceTree = "<group>"; };
-		943A313DF8A2B590BC9B47CD /* FanControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanControls.swift; sourceTree = "<group>"; };
+		8D02EC4727E188CC7CB7B434 /* DisplayControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControl.swift; sourceTree = "<group>"; };
+		9229BF80A4D2601BF084B1EC /* BatteryPolicyEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryPolicyEditor.swift; sourceTree = "<group>"; };
+		97640D022BC1138AFCF7574A /* FeatureManagementCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureManagementCard.swift; sourceTree = "<group>"; };
 		9823C7A60705119936881823 /* com.bettermac.fan-helper-v11.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v11.plist"; sourceTree = "<group>"; };
 		9DB6C6B6CF6CAA4FFD473B49 /* PageHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageHeader.swift; sourceTree = "<group>"; };
 		A036DFFBCD12C250BB1D8B8D /* FanSMCController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanSMCController.swift; sourceTree = "<group>"; };
@@ -239,38 +253,34 @@
 		A9B2F812D81BB1ECBA8DB25E /* HelperStatusRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperStatusRow.swift; sourceTree = "<group>"; };
 		AB09A303F96DF1F8A07E03E3 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		AB65458895BF0772BE202D9B /* MacSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSleep.swift; sourceTree = "<group>"; };
-		AD0345E938C1CF4A853AA613 /* Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
 		AEE29CC9BE534E81D49E91D2 /* BundledHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledHelper.swift; sourceTree = "<group>"; };
+		B01DC53986D4FE62D209345F /* BatteryOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryOverview.swift; sourceTree = "<group>"; };
 		B28E06BC26BDB62791E4E53C /* FanHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanHelperClient.swift; sourceTree = "<group>"; };
 		B59CC04585BFDC7C4B969EB4 /* VirtualScreen.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VirtualScreen.h; sourceTree = "<group>"; };
 		B615F28466F7CD789C445E31 /* SummaryActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryActivity.swift; sourceTree = "<group>"; };
 		B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperTrust.swift; sourceTree = "<group>"; };
-		B975AAF7C7006F4182812234 /* ChargeControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargeControl.swift; sourceTree = "<group>"; };
 		B9E52B413237142AD8D759E3 /* com.bettermac.fan-helper-v2.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v2.plist"; sourceTree = "<group>"; };
 		BA4A3939558CB03211E506E2 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		BD05EC424B26DB31AE90B15F /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		BE5B5C960C957EF26849BE75 /* com.bettermac.fan-helper-v5.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v5.plist"; sourceTree = "<group>"; };
 		C60CD241C5368841B124DDBD /* MacLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLogin.swift; sourceTree = "<group>"; };
 		C8E226BC7A5D2BE767AC5F26 /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		CA27D0F158FC772329E00EE4 /* BatteryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryView.swift; sourceTree = "<group>"; };
 		CAC697F88A4630E47DFA4FAF /* FanHelperService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanHelperService.swift; sourceTree = "<group>"; };
 		CE51AAD554CE839D6E181B8F /* com.bettermac.fan-helper-v10.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v10.plist"; sourceTree = "<group>"; };
-		CEC89E2E51E34D9E95593F9C /* CaffeineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaffeineView.swift; sourceTree = "<group>"; };
 		CFC429A1462C41E8122653A2 /* MacDisplays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDisplays.swift; sourceTree = "<group>"; };
 		D042B25FD6E2D8ED338DB488 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		D06B1CB74A63C487E7464F42 /* BetterMac-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BetterMac-Bridging-Header.h"; sourceTree = "<group>"; };
-		D2889618C6CEF36AB95C84AF /* DisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayView.swift; sourceTree = "<group>"; };
 		D7E70A8E3C76BFA98288FD53 /* terms.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = terms.html; sourceTree = "<group>"; };
-		D7FA5323DD7A6447BF817C47 /* SpeedTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedTest.swift; sourceTree = "<group>"; };
 		E070DE710DD859F9AD71F984 /* com.bettermac.fan-helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper.plist"; sourceTree = "<group>"; };
 		E27986A46E9A87EDDD6C2966 /* BetterMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterMacApp.swift; sourceTree = "<group>"; };
-		E355524F5EEDB5E90ABF09A2 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
-		E83B37F7415DC95EA3A11523 /* SleepPreventionMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepPreventionMenu.swift; sourceTree = "<group>"; };
 		EAB011D84E7909890EC075D1 /* com.bettermac.battery-helper-v2.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.battery-helper-v2.plist"; sourceTree = "<group>"; };
 		EC98F34B129521F376D48865 /* com.bettermac.fan-helper-v3.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v3.plist"; sourceTree = "<group>"; };
 		EE5FACBE01609A9FEB4A675F /* PowerUIChargeClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PowerUIChargeClient.m; sourceTree = "<group>"; };
 		F0E7DD1ADE8259489BC270E4 /* com.bettermac.fan-helper-v7.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "com.bettermac.fan-helper-v7.plist"; sourceTree = "<group>"; };
+		F4E5F6DFB4DEEDD21FC25646 /* SpeedTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedTest.swift; sourceTree = "<group>"; };
+		F69A1A5B0D2F289639C8B748 /* Feature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feature.swift; sourceTree = "<group>"; };
 		F7B6D0DFBF900A960F311F8B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		F85517028ED78876EB36CB1D /* FanControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanControl.swift; sourceTree = "<group>"; };
 		FA9CEECF57E2FFC6FC98982A /* FanHelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanHelperProtocol.swift; sourceTree = "<group>"; };
 		FBEF632998CEE08AB39C8C88 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -305,15 +315,6 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
-		08191622CB48BF7ADC9CEDDB /* Sleep */ = {
-			isa = PBXGroup;
-			children = (
-				CEC89E2E51E34D9E95593F9C /* CaffeineView.swift */,
-				E83B37F7415DC95EA3A11523 /* SleepPreventionMenu.swift */,
-			);
-			path = Sleep;
-			sourceTree = "<group>";
-		};
 		0AB91F382D6296821A79B97F /* BetterMacFanHelper */ = {
 			isa = PBXGroup;
 			children = (
@@ -338,6 +339,15 @@
 				56A462E603FC9CA58E4AA786 /* SMCShim.h */,
 			);
 			path = BetterMacFanHelper;
+			sourceTree = "<group>";
+		};
+		12BE3CE6BB539206CD697680 /* Turbine */ = {
+			isa = PBXGroup;
+			children = (
+				5E43AEE276E8E49318BB9357 /* State */,
+				EF2471FF6E826D86E563684E /* Views */,
+			);
+			path = Turbine;
 			sourceTree = "<group>";
 		};
 		1E82D97E1716C1DBC6A3B9FD = {
@@ -382,6 +392,25 @@
 			path = Network;
 			sourceTree = "<group>";
 		};
+		2E676C737F93294362678D51 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B01DC53986D4FE62D209345F /* BatteryOverview.swift */,
+				9229BF80A4D2601BF084B1EC /* BatteryPolicyEditor.swift */,
+				CA27D0F158FC772329E00EE4 /* BatteryView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		34918CF43A4F50FFF0828AF3 /* Volt */ = {
+			isa = PBXGroup;
+			children = (
+				36CEF53E50BCA3D53AA1495C /* State */,
+				2E676C737F93294362678D51 /* Views */,
+			);
+			path = Volt;
+			sourceTree = "<group>";
+		};
 		36ACE6F9DE35AF5A4AEA4B64 /* BetterMac */ = {
 			isa = PBXGroup;
 			children = (
@@ -395,6 +424,17 @@
 				82BF05299A9C9FD991132D5A /* Presentation */,
 			);
 			path = BetterMac;
+			sourceTree = "<group>";
+		};
+		36CEF53E50BCA3D53AA1495C /* State */ = {
+			isa = PBXGroup;
+			children = (
+				172F37427D4C3067F2A3245C /* BatteryHelper.swift */,
+				85B9E956BCEDBC33894DB9E4 /* BatteryLifecycle.swift */,
+				0E474EAF742879E2E0EA3B92 /* BatteryMonitoring.swift */,
+				7B9EBFA919C47B31B860D696 /* ChargeControl.swift */,
+			);
+			path = State;
 			sourceTree = "<group>";
 		};
 		37AB8EE11A4AB4F124F03BDF /* Helpers */ = {
@@ -424,15 +464,6 @@
 			path = MenuBar;
 			sourceTree = "<group>";
 		};
-		3AF07191C1341D9593E01CE6 /* Fans */ = {
-			isa = PBXGroup;
-			children = (
-				943A313DF8A2B590BC9B47CD /* FanControls.swift */,
-				2BED70706A2317FBEBC2DD9D /* TurbineView.swift */,
-			);
-			path = Fans;
-			sourceTree = "<group>";
-		};
 		40E8F5A5E2CEFF54352AA663 /* Hardware */ = {
 			isa = PBXGroup;
 			children = (
@@ -441,22 +472,30 @@
 			path = Hardware;
 			sourceTree = "<group>";
 		};
-		41217CC30016E2437092685B /* Display */ = {
+		454F4ACFC80861770A81E97C /* Prism */ = {
 			isa = PBXGroup;
 			children = (
-				D2889618C6CEF36AB95C84AF /* DisplayView.swift */,
-				693EECC6CC8EA42E8AF3E3B0 /* NativeHiDPIControls.swift */,
+				6E5A6938233F6B08C9B2EF2E /* State */,
+				AEE2FB7BFE66B1831D2B7CD5 /* Views */,
 			);
-			path = Display;
+			path = Prism;
 			sourceTree = "<group>";
 		};
-		44C71146B990F5C97ADDA394 /* Network */ = {
+		473A13BD4D733D71C832D79E /* State */ = {
 			isa = PBXGroup;
 			children = (
-				E355524F5EEDB5E90ABF09A2 /* Network.swift */,
-				D7FA5323DD7A6447BF817C47 /* SpeedTest.swift */,
+				635648891C025ADB6D404597 /* SleepTimer.swift */,
 			);
-			path = Network;
+			path = State;
+			sourceTree = "<group>";
+		};
+		4841E2236B5CBF95B7169225 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				14F0E8E8BD458DE3DDD877E5 /* CaffeineView.swift */,
+				55F40468C5FB25371BD7ECBC /* SleepPreventionMenu.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		4B269AD1D34843A67FECAEF0 /* Preferences */ = {
@@ -467,22 +506,22 @@
 			path = Preferences;
 			sourceTree = "<group>";
 		};
-		4E369D3F32A5056172EB2BC9 /* Battery */ = {
-			isa = PBXGroup;
-			children = (
-				50CFB6FBA0301C96C56CC68A /* BatteryHelper.swift */,
-				3CC338A5FC2B459FA9653961 /* BatteryLifecycle.swift */,
-				B975AAF7C7006F4182812234 /* ChargeControl.swift */,
-			);
-			path = Battery;
-			sourceTree = "<group>";
-		};
 		5D2D07E59D672D5EDC648142 /* Widget */ = {
 			isa = PBXGroup;
 			children = (
 				C8E226BC7A5D2BE767AC5F26 /* WidgetBridge.swift */,
 			);
 			path = Widget;
+			sourceTree = "<group>";
+		};
+		5E43AEE276E8E49318BB9357 /* State */ = {
+			isa = PBXGroup;
+			children = (
+				2B979EA29C6C604409E1D7A2 /* FanControl.swift */,
+				0AB72B9F27022D989DB088F7 /* FanLifecycle.swift */,
+				81E3F4F7786AC29775D5EC1C /* FanMonitoring.swift */,
+			);
+			path = State;
 			sourceTree = "<group>";
 		};
 		64A9D499F245C5804D980313 /* Shared */ = {
@@ -498,20 +537,23 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		6E5A6938233F6B08C9B2EF2E /* State */ = {
+			isa = PBXGroup;
+			children = (
+				8D02EC4727E188CC7CB7B434 /* DisplayControl.swift */,
+				05BA892D9D62630C599A8383 /* DisplayPreview.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
 		77D873E7E69F26C6F6B31D1D /* State */ = {
 			isa = PBXGroup;
 			children = (
 				F7B6D0DFBF900A960F311F8B /* AppModel.swift */,
-				AD0345E938C1CF4A853AA613 /* Features.swift */,
+				0288205404F133329906C55C /* AppPreferences.swift */,
 				BD05EC424B26DB31AE90B15F /* Notifications.swift */,
-				84E847F9637AAF2774BAF707 /* PresentationModels.swift */,
 				430980646C56AAA997F8CA98 /* Refresh.swift */,
-				4E369D3F32A5056172EB2BC9 /* Battery */,
-				80246C3FB230C86BD9137CBE /* Display */,
-				8461FB2D4B68AF41FEEB5639 /* Fans */,
 				37AB8EE11A4AB4F124F03BDF /* Helpers */,
-				44C71146B990F5C97ADDA394 /* Network */,
-				8FE08009B15C26BD71FAF11A /* Sleep */,
 			);
 			path = State;
 			sourceTree = "<group>";
@@ -520,6 +562,7 @@
 			isa = PBXGroup;
 			children = (
 				4BF8C7634C41C991275C7387 /* AppSettingsView.swift */,
+				97640D022BC1138AFCF7574A /* FeatureManagementCard.swift */,
 				05F744EB90D0CC7017631A7B /* LegalDocuments.swift */,
 				4AB94935187BC52B97D96C66 /* NotificationViews.swift */,
 				14C0A72ADF95F13149713416 /* SettingsView.swift */,
@@ -527,24 +570,18 @@
 			path = Settings;
 			sourceTree = "<group>";
 		};
-		80246C3FB230C86BD9137CBE /* Display */ = {
-			isa = PBXGroup;
-			children = (
-				34B5E4B54FC741D08B5C9703 /* DisplayControl.swift */,
-				2B5EA5FFF58DADAFBBDB7B2F /* DisplayPreview.swift */,
-			);
-			path = Display;
-			sourceTree = "<group>";
-		};
 		825FBD2C1D27A45F20F245B2 /* Features */ = {
 			isa = PBXGroup;
 			children = (
-				A0BC2CACEC9405B94BB4C914 /* Battery */,
-				41217CC30016E2437092685B /* Display */,
-				3AF07191C1341D9593E01CE6 /* Fans */,
+				F69A1A5B0D2F289639C8B748 /* Feature.swift */,
+				0AE13C06A207AC04A38997A6 /* FeatureControl.swift */,
+				81B06D8033A331A31FA91771 /* FeatureDestination.swift */,
 				E63FDEB0C9240601B919CFD4 /* Network */,
 				98D16DD69513C0A86F3227A8 /* Overview */,
-				08191622CB48BF7ADC9CEDDB /* Sleep */,
+				454F4ACFC80861770A81E97C /* Prism */,
+				12BE3CE6BB539206CD697680 /* Turbine */,
+				34918CF43A4F50FFF0828AF3 /* Volt */,
+				B7F76DB0775FCEB7D1CD7585 /* Zolpidem */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -559,16 +596,6 @@
 				77D873E7E69F26C6F6B31D1D /* State */,
 			);
 			path = Presentation;
-			sourceTree = "<group>";
-		};
-		8461FB2D4B68AF41FEEB5639 /* Fans */ = {
-			isa = PBXGroup;
-			children = (
-				F85517028ED78876EB36CB1D /* FanControl.swift */,
-				14C571EFC64FB1F78C74FC6E /* FanLifecycle.swift */,
-				06135357E7BD43B9B3F87942 /* FanMonitoring.swift */,
-			);
-			path = Fans;
 			sourceTree = "<group>";
 		};
 		8C0F633DC85320497A6974BA /* Adapters */ = {
@@ -590,19 +617,12 @@
 			path = Adapters;
 			sourceTree = "<group>";
 		};
-		8FE08009B15C26BD71FAF11A /* Sleep */ = {
-			isa = PBXGroup;
-			children = (
-				563C3261C14E83FEC28AFE94 /* SleepTimer.swift */,
-			);
-			path = Sleep;
-			sourceTree = "<group>";
-		};
 		9054670662805C1CB1A15337 /* Components */ = {
 			isa = PBXGroup;
 			children = (
 				25C5AE81FCD7EB426291AB1F /* AppUpdateButton.swift */,
 				112A7D41519321E2CFC7C2BC /* DashboardCard.swift */,
+				0D5F9FCD0B7CE0A96050B78F /* FeatureSwitch.swift */,
 				A9B2F812D81BB1ECBA8DB25E /* HelperStatusRow.swift */,
 				9DB6C6B6CF6CAA4FFD473B49 /* PageHeader.swift */,
 			);
@@ -627,16 +647,6 @@
 			path = Helpers;
 			sourceTree = "<group>";
 		};
-		A0BC2CACEC9405B94BB4C914 /* Battery */ = {
-			isa = PBXGroup;
-			children = (
-				150B43B1604A24BB819D00DB /* BatteryOverview.swift */,
-				4F6695C54835A88E52C79446 /* BatteryPolicyEditor.swift */,
-				79AB45C8308E2E8BE7B9394C /* BatteryView.swift */,
-			);
-			path = Battery;
-			sourceTree = "<group>";
-		};
 		A54BCA5E0654BC7A264AB793 /* BetterMacBatteryHelper */ = {
 			isa = PBXGroup;
 			children = (
@@ -659,6 +669,41 @@
 				7743FFFD0A0223887FD544A5 /* WidgetPanel.swift */,
 			);
 			path = BetterMacWidget;
+			sourceTree = "<group>";
+		};
+		AEE2FB7BFE66B1831D2B7CD5 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				6CB1F43458790376693E0388 /* DisplayView.swift */,
+				58B5494276A23E1EBA5AF31A /* NativeHiDPIControls.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		B1D1D5BD3A054B2727720254 /* State */ = {
+			isa = PBXGroup;
+			children = (
+				87A003B1CEFB4CD25E9CE294 /* Network.swift */,
+				F4E5F6DFB4DEEDD21FC25646 /* SpeedTest.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		B7F76DB0775FCEB7D1CD7585 /* Zolpidem */ = {
+			isa = PBXGroup;
+			children = (
+				473A13BD4D733D71C832D79E /* State */,
+				4841E2236B5CBF95B7169225 /* Views */,
+			);
+			path = Zolpidem;
+			sourceTree = "<group>";
+		};
+		CC607D82F49EFB09E6072909 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				867EE5F642619C2999A3FDB3 /* NetworkView.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		CC9667AA3B57592EAB7D4CE3 /* Fans */ = {
@@ -703,9 +748,19 @@
 		E63FDEB0C9240601B919CFD4 /* Network */ = {
 			isa = PBXGroup;
 			children = (
-				13CC6CF7A45A6FCB8E43D044 /* NetworkView.swift */,
+				B1D1D5BD3A054B2727720254 /* State */,
+				CC607D82F49EFB09E6072909 /* Views */,
 			);
 			path = Network;
+			sourceTree = "<group>";
+		};
+		EF2471FF6E826D86E563684E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7C2CAF8C416A3EAAC292DB32 /* FanControls.swift */,
+				12D41363637CCB95487E0BBF /* TurbineView.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		EF5FC517914A473494A392D5 /* Updates */ = {
@@ -1006,33 +1061,39 @@
 			files = (
 				976C94691FA0AD377DD03D5B /* AdministratorCommand.swift in Sources */,
 				39538316D67629A0A96D83A6 /* AppModel.swift in Sources */,
+				0EF7BBB767737B1C761943DE /* AppPreferences.swift in Sources */,
 				EC0640E8749AF57D6D22F81E /* AppServices.swift in Sources */,
 				E285EB682AB7F88DEF5F89FF /* AppSettingsView.swift in Sources */,
 				DA75C56C673EFB7AF1E97B3F /* AppUpdateButton.swift in Sources */,
 				5C8F09B380B5AE27F68BC2CD /* AppUpdates.swift in Sources */,
-				A2C8677BFFBC6017503AE443 /* BatteryHelper.swift in Sources */,
+				346AD1479BC1192A1E2F6E44 /* BatteryHelper.swift in Sources */,
 				A63EB160A007597025AF7F74 /* BatteryHelperClient.swift in Sources */,
 				7BA302808C8C1C9B1B17453D /* BatteryHelperProtocol.swift in Sources */,
-				DB05F642AECCC355AA65492A /* BatteryLifecycle.swift in Sources */,
-				252CA69149430C51BF7F6259 /* BatteryOverview.swift in Sources */,
-				3EBCCC6B8DF0B05768FD58C0 /* BatteryPolicyEditor.swift in Sources */,
-				A64A14828871D7546BFC40A3 /* BatteryView.swift in Sources */,
+				4587F0C7C117B7A30190D172 /* BatteryLifecycle.swift in Sources */,
+				7FBC0E25F91AC46AA132ECFE /* BatteryMonitoring.swift in Sources */,
+				BC9A328ED0EC91BE32B1EA0B /* BatteryOverview.swift in Sources */,
+				6F3965E82B860E1EBDDF516E /* BatteryPolicyEditor.swift in Sources */,
+				6F055870812BE3C4D1680901 /* BatteryView.swift in Sources */,
 				76382DEE93F6C4013BC5F549 /* BetterMacApp.swift in Sources */,
 				B9539EDE41A9F531CE10278F /* BundledHelper.swift in Sources */,
-				DCD2AC10AA99EACEE4716BBF /* CaffeineView.swift in Sources */,
-				B402D1A692A5DC82E471CC29 /* ChargeControl.swift in Sources */,
+				BA82961E41FDC182B315C45E /* CaffeineView.swift in Sources */,
+				BE7A1210982A74DD341A0B77 /* ChargeControl.swift in Sources */,
 				5B67E59232B6EBFCAF3427BB /* DashboardCard.swift in Sources */,
-				6EF76FD0D0E35346BC1E8109 /* DisplayControl.swift in Sources */,
+				4079B9ACCE3D5F5737DA0F45 /* DisplayControl.swift in Sources */,
 				134210CCA7A4B927BB1B1CF5 /* DisplayModes.swift in Sources */,
-				A1279D17C5059C2E758598AF /* DisplayPreview.swift in Sources */,
-				6CC2AA1787A9D4FEE5B94865 /* DisplayView.swift in Sources */,
-				E2F502D753E6695B025E7381 /* FanControl.swift in Sources */,
-				816B0771FBCA0480326212E0 /* FanControls.swift in Sources */,
+				A7ECE912614DED9D78598087 /* DisplayPreview.swift in Sources */,
+				82575400C73A244CA942E6F9 /* DisplayView.swift in Sources */,
+				0AF3E5E4E9DFD16A0641C076 /* FanControl.swift in Sources */,
+				144AE9E89B1BA1E819669F22 /* FanControls.swift in Sources */,
 				8EE5FA94E73164632A6F057F /* FanHelperClient.swift in Sources */,
 				2B9F0E74945472A7747B192F /* FanHelperProtocol.swift in Sources */,
-				C25D4AF4949AE474869243C7 /* FanLifecycle.swift in Sources */,
-				987012E45F8D6C0539DEBFD1 /* FanMonitoring.swift in Sources */,
-				9F1563CF888D1373709B1F1B /* Features.swift in Sources */,
+				DA5ABC9B4F540A56F767FFC2 /* FanLifecycle.swift in Sources */,
+				580CA82670D0172E4898693A /* FanMonitoring.swift in Sources */,
+				9039B15B44626E1538A0F754 /* Feature.swift in Sources */,
+				28DF712F9CF0702E535152DC /* FeatureControl.swift in Sources */,
+				9FAF70A61EDA0AC6AF1E4460 /* FeatureDestination.swift in Sources */,
+				434590575856D875715269CB /* FeatureManagementCard.swift in Sources */,
+				929C256289D67A62DA74A342 /* FeatureSwitch.swift in Sources */,
 				0BAE5A3B0C57D65F7C9236F5 /* HelperConnections.swift in Sources */,
 				747C59E7BC61A680951CE6C7 /* HelperManagement.swift in Sources */,
 				875EEF4A7A630A4615F63437 /* HelperReply.swift in Sources */,
@@ -1049,25 +1110,24 @@
 				E1DD1F0253FB476C1B8D9E8C /* MenuBarConfiguration.swift in Sources */,
 				AD9089F0C3BEB912B647DFE1 /* MenuBarView.swift in Sources */,
 				7226983057E7C3695441E88D /* NativeHiDPI.swift in Sources */,
-				CC1CE2DC5CAE77839ECABDE9 /* NativeHiDPIControls.swift in Sources */,
-				14EAEA44A5F667311468F636 /* Network.swift in Sources */,
-				B6973B6C6084BD68248C9D07 /* NetworkView.swift in Sources */,
+				D566148D913040D039CEF08D /* NativeHiDPIControls.swift in Sources */,
+				4FCB239D5CCDCC4ACECD3812 /* Network.swift in Sources */,
+				4C801648E1E22AA26340C3A3 /* NetworkView.swift in Sources */,
 				B5B6F669B8D20F5489E7F288 /* NotificationViews.swift in Sources */,
 				9C4207FCA6328DFCEB49B763 /* Notifications.swift in Sources */,
 				7FD9DFC33D3616A757FF2CF9 /* OverviewView.swift in Sources */,
 				7AFA462BE436E658718054FA /* PageHeader.swift in Sources */,
 				B8043C44E2476D774632D41E /* PowerUIChargeClient.m in Sources */,
-				E5F3D8C33756A683B2885F01 /* PresentationModels.swift in Sources */,
 				5E0BB6BB442008AEEF5A7E82 /* Refresh.swift in Sources */,
 				0C022576751652A3E74989D3 /* ServiceError.swift in Sources */,
 				F506BF90437900F11B3BB738 /* SettingsView.swift in Sources */,
-				2C4F1FFFA2A8AE03A3881D89 /* SleepPreventionMenu.swift in Sources */,
-				DBB0C75526178F883F13991E /* SleepTimer.swift in Sources */,
-				D6599E01D07D5198195BC27C /* SpeedTest.swift in Sources */,
+				D1A4AF1BAA35581A3BDF678E /* SleepPreventionMenu.swift in Sources */,
+				A89BCF2B6973A829463A6027 /* SleepTimer.swift in Sources */,
+				AA60DF8EB17E875CCE60762E /* SpeedTest.swift in Sources */,
 				DBE9C9A3E6299D65179C28C9 /* StoredSettings.swift in Sources */,
 				A3332CF35F18AED6B516BF74 /* SummaryActivity.swift in Sources */,
 				A58B99236119D33454968040 /* SummaryDial.swift in Sources */,
-				1380D8150066BBCF61FAF600 /* TurbineView.swift in Sources */,
+				C78738611DFCE648FCE611D0 /* TurbineView.swift in Sources */,
 				404DFB64CAD66293077F77AB /* VirtualScreen.m in Sources */,
 				A8D831AA1C07A5FE6E6294A8 /* WidgetBridge.swift in Sources */,
 				A2FED20C2093FDDF8E02D758 /* WidgetControl.swift in Sources */,

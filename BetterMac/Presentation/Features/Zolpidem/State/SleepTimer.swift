@@ -1,6 +1,36 @@
 import SwiftUI
 
+enum SleepPreventionDuration: Int, CaseIterable, Identifiable {
+    case fifteenMinutes = 15
+    case thirtyMinutes = 30
+    case oneHour = 60
+    case twoHours = 120
+    case fourHours = 240
+    case eightHours = 480
+    case twelveHours = 720
+
+    var id: Int { rawValue }
+    var title: String {
+        switch self {
+        case .fifteenMinutes: "15분"
+        case .thirtyMinutes: "30분"
+        case .oneHour: "1시간"
+        case .twoHours: "2시간"
+        case .fourHours: "4시간"
+        case .eightHours: "8시간"
+        case .twelveHours: "12시간"
+        }
+    }
+}
+
 extension AppModel {
+    var lidTimerSupported: Bool { batteryHelperState == .enabled && batteryHelperRevision >= 8 }
+    var preventSleepStatus: String {
+        guard preventSleep else { return "꺼짐" }
+        guard let preventSleepUntil else { return "항상 켜짐" }
+        return "\(preventSleepUntil.formatted(date: .omitted, time: .shortened))까지"
+    }
+
     func setPreventSleep(_ value: Bool) {
         value ? startPreventSleep(minutes: nil) : stopPreventSleep()
     }
@@ -11,7 +41,7 @@ extension AppModel {
 
     func syncLidTimer() {
         let remaining = preventSleepUntil?.timeIntervalSinceNow ?? 15
-        let requested = preventSleep && preventSleepWithLidClosed && remaining > 0
+        let requested = isFeatureEnabled(.caffeine) && preventSleep && preventSleepWithLidClosed && remaining > 0
         guard requested || lidTimerRequested else { return }
         guard MacHardware.current.hasInternalBattery, lidTimerSupported, !batteryHelperUpdateInProgress else {
             lidTimerGeneration += 1
@@ -46,6 +76,7 @@ extension AppModel {
     }
 
     func startPreventSleep(until end: Date?, startedAt: Date) {
+        guard isFeatureEnabled(.caffeine) else { return }
         defer { syncLidTimer(); publishWidgetState() }
         do {
             try MacSleep.setPreventSleep(true)

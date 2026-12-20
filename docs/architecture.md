@@ -36,13 +36,27 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 
 | 기능 | 시작점 | 정책과 실행 | macOS 접점 |
 | --- | --- | --- | --- |
-| 충전 상한 | [ChargeControl](../BetterMac/Presentation/State/Battery/ChargeControl.swift) | [ChargePolicy](../Modules/Sources/BetterMacDomain/Battery/ChargePolicy.swift) → [ApplyChargePolicy](../Modules/Sources/BetterMacApplication/Battery/ApplyChargePolicy.swift) | [BatteryHelperClient](../BetterMac/Adapters/Battery/BatteryHelperClient.swift) → [배터리 데몬](../BetterMacBatteryHelper/BatteryPolicy.swift) |
-| 실제 충전 확인 | [Refresh](../BetterMac/Presentation/State/Refresh.swift) | [BatteryLimitObservation](../Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift) | [MacBattery](../BetterMac/Adapters/Battery/MacBattery.swift) |
-| 팬 | [FanControl](../BetterMac/Presentation/State/Fans/FanControl.swift) | [FanCommand](../Modules/Sources/BetterMacDomain/Fans/FanCommand.swift) → [ControlFans](../Modules/Sources/BetterMacApplication/Fans/ControlFans.swift) | [FanHelperClient](../BetterMac/Adapters/Fans/FanHelperClient.swift) → [팬 데몬](../BetterMacFanHelper/FanHelperService.swift) |
+| 충전 상한 | [ChargeControl](../BetterMac/Presentation/Features/Volt/State/ChargeControl.swift) | [ChargePolicy](../Modules/Sources/BetterMacDomain/Battery/ChargePolicy.swift) → [ApplyChargePolicy](../Modules/Sources/BetterMacApplication/Battery/ApplyChargePolicy.swift) | [BatteryHelperClient](../BetterMac/Adapters/Battery/BatteryHelperClient.swift) → [배터리 데몬](../BetterMacBatteryHelper/BatteryPolicy.swift) |
+| 실제 충전 확인 | [BatteryMonitoring](../BetterMac/Presentation/Features/Volt/State/BatteryMonitoring.swift) | [BatteryLimitObservation](../Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift) | [MacBattery](../BetterMac/Adapters/Battery/MacBattery.swift) |
+| 팬 | [FanControl](../BetterMac/Presentation/Features/Turbine/State/FanControl.swift) | [FanCommand](../Modules/Sources/BetterMacDomain/Fans/FanCommand.swift) → [ControlFans](../Modules/Sources/BetterMacApplication/Fans/ControlFans.swift) | [FanHelperClient](../BetterMac/Adapters/Fans/FanHelperClient.swift) → [팬 데몬](../BetterMacFanHelper/FanHelperService.swift) |
 | 헬퍼 설치·해제 | [HelperManagement](../BetterMac/Presentation/State/Helpers/HelperManagement.swift) | [HelperPlan](../Modules/Sources/BetterMacDomain/Helpers/HelperPlan.swift) → [ManageHelpers](../Modules/Sources/BetterMacApplication/Helpers/ManageHelpers.swift) | [MacHelperRegistry](../BetterMac/Adapters/Helpers/MacHelperRegistry.swift) |
 | 카드 순서·너비 | [MenuBarView](../BetterMac/Presentation/MenuBar/MenuBarView.swift) | [MenuBarConfiguration](../BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift) | [Rust 계산](../Core/lib.rs) |
 
-디스플레이, 네트워크, 잠자기, 로그인은 [기능별 상태](../BetterMac/Presentation/State)에서 [각 macOS 구현](../BetterMac/Adapters)을 직접 호출합니다. 별도 실행 모듈은 충전·팬·헬퍼 관리에 적용했습니다. [Rust](../Core/lib.rs)는 카드 배치, 실시간 전송 속도, 온도별 팬 목표치만 계산합니다. 실제 제어와 인증은 기존 Swift·Objective-C 경로에서 수행합니다.
+디스플레이, 네트워크, 잠자기는 [기능별 상태](../BetterMac/Presentation/Features)에서, 로그인은 [앱 설정](../BetterMac/Presentation/State/AppPreferences.swift)에서 [각 macOS 구현](../BetterMac/Adapters)을 직접 호출합니다. 별도 실행 모듈은 충전·팬·헬퍼 관리에 적용했습니다. [Rust](../Core/lib.rs)는 카드 배치, 실시간 전송 속도, 온도별 팬 목표치만 계산합니다. 실제 제어와 인증은 기존 Swift·Objective-C 경로에서 수행합니다.
+
+## 사이드바 기능
+
+[Feature](../BetterMac/Presentation/Features/Feature.swift)는 순서·이름·아이콘과 표시 규칙을 정의합니다. [FeatureDestination](../BetterMac/Presentation/Features/FeatureDestination.swift)은 화면을, [FeatureControl](../BetterMac/Presentation/Features/FeatureControl.swift)은 설정과 각 화면의 공통 스위치를 연결합니다. 각 폴더의 `Views`는 화면, `State`는 동작을 담당합니다. 저장 프로퍼티는 [AppModel](../BetterMac/Presentation/State/AppModel.swift)에서 공유합니다.
+
+| 기능 | 폴더 | 저장 ID | 끌 때 처리 |
+| --- | --- | --- | --- |
+| 졸피뎀 | [Zolpidem](../BetterMac/Presentation/Features/Zolpidem) | `caffeine` | 타이머 종료, 잠자기 방지 해제 |
+| 볼트 | [Volt](../BetterMac/Presentation/Features/Volt) | `battery` | 기본 충전 정책 복구 후 잔량·온도 수집 중지 |
+| 터빈 | [Turbine](../BetterMac/Presentation/Features/Turbine) | `turbine` | 팬 자동 제어 복구 후 센서 조회 중지 |
+| 프리즘 | [Prism](../BetterMac/Presentation/Features/Prism) | `display` | 미리보기 취소, 소프트웨어 디밍 해제, 화면 검색 중지 |
+| 네트워크 | [Network](../BetterMac/Presentation/Features/Network) | `network` | 전송량 조회와 속도 측정 취소, Wi-Fi 상태 유지 |
+
+설정 → 기능 관리에는 다섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·메뉴 막대에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요와 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
 
 ## Xcode에서 한 기능만 확인하기
 

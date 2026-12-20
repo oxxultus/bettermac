@@ -1,6 +1,19 @@
 import SwiftUI
 
+struct AppNotification: Identifiable, Equatable {
+    enum Kind { case success, warning, error }
+    let id = UUID()
+    let title: String
+    let message: String
+    let date = Date()
+    let kind: Kind
+    var isRead = false
+    var duration: TimeInterval { kind == .success ? 3 : 7 }
+}
+
 extension AppModel {
+    var unreadNotificationCount: Int { notifications.lazy.filter { !$0.isRead }.count }
+
     func perform(_ action: () throws -> Void) {
         do {
             try action()

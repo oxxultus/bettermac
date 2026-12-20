@@ -14,7 +14,7 @@
 | 창, 메뉴 막대, 위젯 | `BetterMac/Presentation`, `BetterMacWidget` | 같은 기능은 같은 모델 동작을 호출합니다. |
 | 권한이 필요한 하드웨어 동작 | `BetterMacBatteryHelper`, `BetterMacFanHelper` | 자기 기능의 XPC 계약과 공통 신뢰 검증만 포함합니다. |
 
-예를 들어 충전 기준을 변경할 때는 `ChargePolicy`에 규칙을 두고 `ApplyChargePolicy`에서 실행합니다. 화면에서 PowerUI를 호출하거나 같은 계산을 반복하지 않습니다. `AppModel`에는 공유 상태와 초기화를 두고 기능별 처리는 `Presentation/State/<기능>`에 둡니다. 새 모듈은 독립적으로 빌드하거나 검증할 경계가 있을 때 추가합니다.
+예를 들어 충전 기준을 변경할 때는 `ChargePolicy`에 규칙을 두고 `ApplyChargePolicy`에서 실행합니다. 화면에서 PowerUI를 호출하거나 같은 계산을 반복하지 않습니다. `AppModel`에는 공유 상태와 초기화를 두고 기능별 화면과 동작은 `Presentation/Features/<기능>/Views`와 `State`에 모읍니다. 새 사이드바 기능은 [기능 목록과 연결 규칙](docs/architecture.md#사이드바-기능)에 따라 등록합니다. 새 모듈은 독립적으로 빌드하거나 검증할 경계가 있을 때 추가합니다.
 
 Swift는 플랫폼 연동과 UI를 담당합니다. Rust로 옮기는 계산은 입력·출력, 경계값, 잘못된 입력 처리와 성능상 이점을 먼저 확인합니다. C 인터페이스와 테스트를 함께 유지합니다.
 

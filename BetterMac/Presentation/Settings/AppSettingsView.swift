@@ -76,6 +76,7 @@ struct AppSettingsView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            FeatureManagementCard()
             UpdateCard()
             AppManagementCard(model: model)
             MenuBarCustomizationCard(model: model)
@@ -157,7 +158,7 @@ private struct MenuBarCustomizationCard: View {
                       helpText: "화살표로 순서를 바꾸거나 메뉴 막대의 편집 화면에서 카드를 드래그하세요. 빈칸에는 뒤에 있는 1열 카드가 먼저 들어갑니다.") {
             VStack(alignment: .leading, spacing: 12) {
                 if visible.isEmpty {
-                    Text("표시할 카드가 없습니다. 아래에서 카드를 추가하거나 사이드바에서 기능을 켜세요.")
+                    Text("표시할 카드가 없습니다. 카드를 추가하거나 위의 기능 관리에서 기능을 켜세요.")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 8)

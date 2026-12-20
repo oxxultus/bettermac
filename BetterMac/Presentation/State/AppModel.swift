@@ -7,8 +7,25 @@ final class AppModel: ObservableObject {
     var lastWidgetState: WidgetState?
     var lastWidgetReload = Date.distantPast
     var widgetFanRefreshPending = false
-    @Published var selectedFeature: Feature = .overview
-    @Published var disabledFeatures = storedDisabledFeatures()
+    @Published private(set) var selectedFeature: Feature = .overview
+    @Published private(set) var disabledFeatures = storedDisabledFeatures()
+
+    func selectFeature(_ feature: Feature) {
+        let destination = feature.destination(excluding: hiddenFeatures)
+        if selectedFeature != destination { selectedFeature = destination }
+    }
+
+    func recordFeature(_ feature: Feature, enabled: Bool) {
+        guard feature.canDisable, isFeatureEnabled(feature) != enabled else { return }
+        if enabled { disabledFeatures.remove(feature) }
+        else { disabledFeatures.insert(feature) }
+        UserDefaults.standard.set(disabledFeatures.map(\.rawValue).sorted(), forKey: "DisabledFeatures")
+        selectFeature(selectedFeature)
+        if feature == .battery || feature == .turbine || feature == .caffeine {
+            publishWidgetState(force: true)
+        }
+    }
+
     @Published var menuBarItems = MenuBarItem.load(from: .standard) {
         didSet { UserDefaults.standard.set(menuBarItems.map(\.rawValue), forKey: "MenuBarItems") }
     }
@@ -63,7 +80,6 @@ final class AppModel: ObservableObject {
             scheduleBatteryPolicyApply()
         }
     }
-    var displayFeatureEnabled: Bool { isFeatureEnabled(.display) }
     @Published var brightness = 68.0
     @Published var launchAtLogin = true
     @Published var menuBarOnly = UserDefaults.standard.object(forKey: "MenuBarOnly") as? Bool ?? true
@@ -87,21 +103,6 @@ final class AppModel: ObservableObject {
     @Published var batteryLevel = 0
     @Published var batteryAdapterPresent = false
     @Published var hasChargingTelemetry = false
-    var displayedChargeLimit: Int {
-        let minimum = nativeChargeLimitAvailable && !allowChargeLimitsBelow80 ? 80 : 30
-        return max(minimum, Int(chargeLimit.rounded()))
-    }
-    var batteryPowerState: BatteryPowerState {
-        let automatic = isProtectionActive && autoDischarge && !calibrationMode && hasChargingTelemetry
-        return BatteryPowerState(source: batteryState, charging: isBatteryCharging, current: batteryCurrentMilliAmps,
-                                 adapterPresent: batteryAdapterPresent, level: batteryLevel,
-                                 automaticDischargeLimit: automatic ? displayedChargeLimit : nil)
-    }
-    var batteryPowerHelp: String {
-        batteryPowerState == .automatic ? "어댑터 연결 · 상한 \(displayedChargeLimit)% 초과 · 방전 중"
-            : batteryLimitObservation.message ?? batteryPowerStatus
-    }
-    var batteryPowerStatus: String { batteryPowerState.rawValue }
     @Published var batteryState = "확인 중"
     @Published var cycleCount: Int?
     @Published var batteryHealth: Int?
@@ -124,8 +125,6 @@ final class AppModel: ObservableObject {
     @Published var ethernetConnected = false
     @Published var ethernetSpeed = "—"
     @Published var trafficHistory: [TrafficSample] = []
-    var liveDownloadMbps: Double? { trafficHistory.last?.received }
-    var liveUploadMbps: Double? { trafficHistory.last?.sent }
     @Published var speedTestResult: String?
     @Published var speedTestMbps: Double?
     @Published var speedTestUploadMbps: Double?
@@ -153,9 +152,6 @@ final class AppModel: ObservableObject {
     @Published var batteryHelperDiagnostic = ""
     @Published var nativeChargeLimitAvailable = false
     @Published var batteryHelperRevision = 0
-    // Revision 7 still supports every charge and discharge command.
-    var batteryPolicyNeedsUpdate: Bool { batteryHelperState == .enabled && batteryHelperRevision < 7 }
-    var lidTimerSupported: Bool { batteryHelperState == .enabled && batteryHelperRevision >= 8 }
     @Published var batteryHelperUpdateAvailable = false
     @Published var batteryHelperUpdateInProgress = false
     @Published var batteryHelperUpdateStage = "관리자 승인 대기 중"
@@ -195,13 +191,11 @@ final class AppModel: ObservableObject {
     var fanAppliedTargets: [Int: Double] = [:]
     var fanHelperSessionID: String?
     var removingFanHelper = false
-    var fanControlsBusy: Bool { fanFeatureTransitioning || fanPresetInFlight || fanWritesInFlight > 0 || fanHelperUpdateInProgress }
     var fanActivationAttempt = 0
     var fanActivationProbeInFlight = false
     var batteryActivationAttempt = 0
     var batteryDeactivationAttempt = 0
     var batteryDeactivationStartedAt: Date?
-    var hasPersistedFanControl: Bool { UserDefaults.standard.object(forKey: "FanManualModes") != nil }
     var batteryPolicyApplyTask: Task<Void, Never>?
     var gaugingCheckStarted: TimeInterval?
     var systemGauging: BatteryGauging = .unknown
@@ -220,29 +214,10 @@ final class AppModel: ObservableObject {
             }
         }
     }
-    var networkRefreshInFlight = false
+    var networkRefreshTask: Task<Void, Never>?
     var batteryProbeGeneration = 0
     var pollTick = 0
     var lastBatteryHistoryDate = Date.distantPast
-
-    var isProtectionActive: Bool { isFeatureEnabled(.battery) && batteryProtection && chargeLimit < 100 }
-    // Even the native-limit path submits a policy over XPC. Do not offer partial writes.
-    var chargeEnforcementAvailable: Bool {
-        MacHardware.current.hasInternalBattery && batteryHelperState == .enabled && batteryHelperControlAvailable
-    }
-    // The settings-based backend does not expose independent temperature or
-    // restart-threshold control. Keep preferences, but do not advertise enforcement.
-    var customChargeGuardsAvailable: Bool { ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 }
-    var thermalControlAvailable: Bool { chargeEnforcementAvailable && !batteryPolicyNeedsUpdate }
-    var forcedDischargeAvailable: Bool {
-        batteryHelperState == .enabled && batteryHelperResponsive
-    }
-    var unreadNotificationCount: Int { notifications.lazy.filter { !$0.isRead }.count }
-    var preventSleepStatus: String {
-        guard preventSleep else { return "꺼짐" }
-        guard let preventSleepUntil else { return "항상 켜짐" }
-        return "\(preventSleepUntil.formatted(date: .omitted, time: .shortened))까지"
-    }
 
     let services: AppServices
 
@@ -271,7 +246,7 @@ final class AppModel: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.displayConfigurationChanged()
-                if let self, self.dischargeRequested { self.observeBatteryLimit(self.services.battery.snapshot()) }
+                if let self, self.isFeatureEnabled(.battery), self.dischargeRequested { self.observeBatteryLimit(self.services.battery.snapshot()) }
             }
         }
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
@@ -282,7 +257,7 @@ final class AppModel: ObservableObject {
                 self.syncLidTimer()
                 let hasVisibleWindow = NSApplication.shared.windows.contains { $0.isVisible && $0.canBecomeKey }
                 guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {
-                    if self.autoDischarge && self.batteryLimitObservation.target != nil {
+                    if self.isFeatureEnabled(.battery), self.autoDischarge, self.batteryLimitObservation.target != nil {
                         self.observeBatteryLimit(self.services.battery.snapshot())
                     }
                     return

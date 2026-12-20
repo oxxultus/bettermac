@@ -4,13 +4,6 @@ struct PageHeader: View {
     @EnvironmentObject private var model: AppModel
     let feature: Feature
 
-    private var featureEnabled: Binding<Bool> {
-        Binding(
-            get: { model.isFeatureEnabled(feature) },
-            set: { model.setFeatureEnabled(feature, enabled: $0) }
-        )
-    }
-
     var subtitle: String {
         switch feature {
         case .overview: "항목을 선택하면 세부 설정이 열립니다."
@@ -22,7 +15,7 @@ struct PageHeader: View {
                 : "온도 센서와 팬 속도를 안전 범위 안에서 관리합니다."
         case .network: "현재 연결 상태와 무선 기능을 확인합니다."
         case .caffeine: "원하는 시간 동안 Mac이 잠자기에 들지 않도록 합니다."
-        case .appSettings: "메뉴 막대와 앱 실행 방식을 설정합니다."
+        case .appSettings: "사용할 기능과 메뉴 막대, 앱 실행 방식을 설정합니다."
         }
     }
 
@@ -42,40 +35,9 @@ struct PageHeader: View {
             }
             Spacer()
             if feature.canDisable {
-                Toggle("", isOn: featureEnabled)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .help("\(feature.title) 기능 켜기 또는 끄기")
-                    .accessibilityLabel("\(feature.title) 기능 사용")
-                    .disabled(model.unsupportedFeatures.contains(feature) ||
-                              (feature == .turbine && model.fanFeatureTransitioning) ||
-                              (feature == .battery && model.batteryFeatureTransitioning))
+                FeatureSwitch(feature: feature)
             }
         }
-    }
-}
-
-struct FeatureDisabledNotice: View {
-    let feature: Feature
-    let canEnable: Bool
-    let enable: () -> Void
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(canEnable ? "\(feature.title) 기능이 꺼져 있습니다" : "이 Mac에서 사용할 수 없는 기능", systemImage: feature.symbol)
-        } description: {
-            if canEnable {
-                Text("상단 스위치에서 기능을 다시 켜 주세요.")
-            } else {
-                Text(feature == .battery ? "내장 배터리가 없는 Mac에서는 충전 관리가 필요하지 않습니다." : "이 Mac에는 제어할 팬이 없습니다.")
-            }
-        } actions: {
-            if canEnable {
-                Button("기능 켜기", action: enable)
-                    .buttonStyle(.borderedProminent)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 420)
     }
 }
 

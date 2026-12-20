@@ -1,6 +1,9 @@
 import SwiftUI
 
 extension AppModel {
+    // Revision 7 still supports every charge and discharge command.
+    var batteryPolicyNeedsUpdate: Bool { batteryHelperState == .enabled && batteryHelperRevision < 7 }
+
     func probeBatteryHelper(synchronizeOnSuccess: Bool = false) {
         guard MacHardware.current.hasInternalBattery, services.environment.hasTeam, !batteryHelperUpdateInProgress else { return }
         batteryProbeGeneration += 1
@@ -30,7 +33,7 @@ extension AppModel {
         }
         services.battery.currentPolicy { [weak self] enabled, upper, lower, temperature, autoDischarge, calibration in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, self.isFeatureEnabled(.battery), !self.batteryFeatureDisabling else { return }
                 self.chargeLimit = Double(upper)
                 self.batteryProtection = enabled
                 self.thermalLimit = min(max(temperature, 35), 45)
@@ -158,8 +161,7 @@ extension AppModel {
                     self.batteryHelperControlAvailable = false
                     self.batteryHelperRevision = 0
                     self.batteryHelperDiagnostic = ""
-                    self.disabledFeatures.insert(.battery)
-                    UserDefaults.standard.set(self.disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+                    self.recordFeature(.battery, enabled: false)
                     self.batteryFeatureRequested = false
                     self.systemMessage = "배터리 헬퍼 제거 완료 · 기본 충전 설정 복구됨"
                 } catch {

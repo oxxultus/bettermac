@@ -2,6 +2,9 @@ import SwiftUI
 import BetterMacDomain
 
 extension AppModel {
+    var fanControlsBusy: Bool { fanFeatureTransitioning || fanPresetInFlight || fanWritesInFlight > 0 || fanHelperUpdateInProgress }
+    var hasPersistedFanControl: Bool { UserDefaults.standard.object(forKey: "FanManualModes") != nil }
+
     func restoreSavedFanSettings(completion: @escaping (Bool, String) -> Void) {
         guard fans.contains(where: \.controllable) else {
             completion(false, "제어 가능한 팬이 감지되지 않았습니다.")

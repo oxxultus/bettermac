@@ -2,9 +2,11 @@ import SwiftUI
 import BetterMacDomain
 
 extension AppModel {
-    var helperBusy: Bool {
+    var helperBusy: Bool { helperControlBusy || AppUpdates.shared.busy }
+
+    var helperControlBusy: Bool {
         helperBatchStage != nil || batteryFeatureTransitioning || batteryHelperUpdateInProgress
-            || fanControlsBusy || removingFanHelper || AppUpdates.shared.busy
+            || fanControlsBusy || removingFanHelper
     }
 
     var supportedHelpers: [HelperKind] {
@@ -48,7 +50,7 @@ extension AppModel {
         let targets = HelperKind.allCases.filter { helper in
             let state = registry.state(of: helper)
             let plan = HelperPlan(supported: supportedHelpers.contains(helper),
-                                  requested: helper == .battery ? batteryFeatureRequested || preventSleepWithLidClosed : fanFeatureRequested,
+                                  requested: helper == .battery ? batteryFeatureRequested || (isFeatureEnabled(.caffeine) && preventSleepWithLidClosed) : fanFeatureRequested,
                                   installed: state == .enabled, pendingApproval: state == .requiresApproval,
                                   legacy: registry.isLegacy(helper), outdated: automatic ? registry.canAutoUpdate(helper) : registry.needsUpdate(helper))
             return plan.includes(action, automatic: automatic)

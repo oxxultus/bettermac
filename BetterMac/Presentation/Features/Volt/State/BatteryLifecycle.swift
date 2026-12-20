@@ -27,8 +27,7 @@ extension AppModel {
         batteryFeatureTransitioning = true
         batteryFeatureDisabling = false
         batteryActivationAttempt = 0
-        disabledFeatures.remove(.battery)
-        UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+        recordFeature(.battery, enabled: true)
         batteryFeatureRequested = true
         guard batteryHelperState == .enabled else {
             batteryFeatureTransitioning = false
@@ -53,12 +52,12 @@ extension AppModel {
             }
             return
         }
+        if !batteryHelperControlAvailable { probeBatteryHelper() }
         attemptBatteryFeatureActivation()
     }
 
     private func finishFailedBatteryFeatureActivation(message: String) {
-        disabledFeatures.insert(.battery)
-        UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+        recordFeature(.battery, enabled: false)
         batteryFeatureRequested = false
         batteryActivationAttempt = 0
         batteryFeatureTransitioning = false
@@ -143,8 +142,7 @@ extension AppModel {
         batteryDeactivationStartedAt = nil
         batteryFeatureTransitioning = false
         batteryFeatureDisabling = false
-        disabledFeatures.insert(.battery)
-        UserDefaults.standard.set(disabledFeatures.map(\.rawValue), forKey: "DisabledFeatures")
+        recordFeature(.battery, enabled: false)
         batteryFeatureRequested = false
     }
 }

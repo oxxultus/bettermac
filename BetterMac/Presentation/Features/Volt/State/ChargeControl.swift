@@ -2,6 +2,19 @@ import SwiftUI
 import BetterMacDomain
 
 extension AppModel {
+    var isProtectionActive: Bool { isFeatureEnabled(.battery) && batteryProtection && chargeLimit < 100 }
+    // Even the native-limit path submits a policy over XPC. Do not offer partial writes.
+    var chargeEnforcementAvailable: Bool {
+        MacHardware.current.hasInternalBattery && batteryHelperState == .enabled && batteryHelperControlAvailable
+    }
+    // The settings-based backend does not expose independent temperature or
+    // restart-threshold control. Keep preferences, but do not advertise enforcement.
+    var customChargeGuardsAvailable: Bool { ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 }
+    var thermalControlAvailable: Bool { chargeEnforcementAvailable && !batteryPolicyNeedsUpdate }
+    var forcedDischargeAvailable: Bool {
+        batteryHelperState == .enabled && batteryHelperResponsive
+    }
+
     func applyBatteryPolicy(
         reportResult: Bool = true,
         attempt: Int = 0,

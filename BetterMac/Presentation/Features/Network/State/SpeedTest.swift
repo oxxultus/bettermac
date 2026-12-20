@@ -2,7 +2,7 @@ import SwiftUI
 
 extension AppModel {
     func runSpeedTest() {
-        guard !isTestingSpeed else { return }
+        guard isFeatureEnabled(.network), !isTestingSpeed else { return }
         isTestingSpeed = true
         speedTestResult = nil
         speedTestMbps = nil
@@ -11,6 +11,7 @@ extension AppModel {
         speedTestProgress = 0
         speedTestTask = Task {
             do {
+                try Task.checkCancellation()
                 let configuration = URLSessionConfiguration.ephemeral
                 configuration.timeoutIntervalForRequest = 20
                 configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
@@ -24,7 +25,6 @@ extension AppModel {
                     var request = URLRequest(url: URL(string: "https://speed.cloudflare.com/__down?bytes=0&t=\(UUID().uuidString)")!)
                     request.httpMethod = "GET"
                     _ = try await validatedData(for: request, session: session)
-                    try Task.checkCancellation()
                     latencies.append(Date().timeIntervalSince(start) * 1_000)
                     speedTestProgress = Double(index + 1) / 15
                 }
@@ -107,6 +107,7 @@ extension AppModel {
 
     private func validatedData(for request: URLRequest, session: URLSession) async throws -> Data {
         let (data, response) = try await session.data(for: request)
+        try Task.checkCancellation()
         try validateHTTPResponse(response)
         return data
     }

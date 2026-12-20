@@ -238,6 +238,7 @@ extension AppModel {
     }
 
     func reloadDisplays() {
+        guard displayFeatureEnabled else { return }
         var snapshots = MacDisplays.displays(excluding: virtualScreen?.displayID)
         if let trial = displayPreview, let source = trial.source, trial.matches,
            let active = DisplayModes.current(source) {

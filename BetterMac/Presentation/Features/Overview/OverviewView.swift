@@ -4,7 +4,7 @@ struct OverviewView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        let features = Feature.allCases.filter { $0.canDisable && model.isFeatureEnabled($0) }
+        let features = Feature.configurable.filter(model.isFeatureEnabled)
         let rows = features.filter { $0 != .battery }
         VStack(alignment: .leading, spacing: 16) {
             if features.contains(.battery) {
@@ -67,8 +67,13 @@ struct OverviewView: View {
             }
 
             if features.isEmpty {
-                ContentUnavailableView("모든 기능이 꺼져 있습니다", systemImage: "switch.2",
-                                       description: Text("사이드바에서 사용할 기능을 켜세요. 저장된 카드 배치가 복원됩니다."))
+                ContentUnavailableView {
+                    Label("켜진 기능이 없습니다", systemImage: "switch.2")
+                } description: {
+                    Text("설정에서 기능을 켜면 저장된 메뉴 카드 배치도 복원됩니다.")
+                } actions: {
+                    Button("기능 관리 열기") { model.selectFeature(.appSettings) }
+                }
             }
         }
     }
@@ -107,7 +112,7 @@ private struct OverviewLink<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        Button { model.selectedFeature = feature } label: {
+        Button { model.selectFeature(feature) } label: {
             HStack(spacing: 12) {
                 content
                 Image(systemName: "chevron.right")

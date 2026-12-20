@@ -9,7 +9,9 @@ xcrun swiftc -module-cache-path .build/swift-module-cache \
   BetterMac/Adapters/Display/DisplayModes.swift BetterMac/Adapters/Display/NativeHiDPI.swift Tests/DisplayModesTests.swift -o .build/checks/display-tests
 .build/checks/display-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
-  -import-objc-header Core/BetterMacCore.h .build/rust/libbettermac_core.a BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift BetterMac/Adapters/Hardware/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
+  -import-objc-header Core/BetterMacCore.h .build/rust/libbettermac_core.a \
+  BetterMac/Presentation/Features/Feature.swift BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift \
+  BetterMac/Adapters/Preferences/StoredSettings.swift BetterMac/Adapters/Hardware/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
   -o .build/checks/menu-bar-tests
 .build/checks/menu-bar-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \

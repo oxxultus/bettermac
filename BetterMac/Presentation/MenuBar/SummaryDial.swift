@@ -31,7 +31,7 @@ struct SummaryHeading: View {
 
     var body: some View {
         Button {
-            model.selectedFeature = item.feature
+            model.selectFeature(item.feature)
             NSApp.activate(ignoringOtherApps: true)
             openWindow(id: "settings")
         } label: {

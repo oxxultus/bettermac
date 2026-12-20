@@ -12,7 +12,7 @@ struct SettingsView: View {
                 guard let feature else { return }
                 // macOS can send selection changes while List is updating its rows.
                 Task { @MainActor in
-                    if model.selectedFeature != feature { model.selectedFeature = feature }
+                    if model.isFeatureEnabled(feature) { model.selectFeature(feature) }
                 }
             }
         )
@@ -21,25 +21,16 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             VStack(spacing: 0) {
-                List(Feature.allCases.filter { $0 != .appSettings }, selection: sidebarSelection) { feature in
-                    HStack(spacing: 8) {
-                        Label(feature.title, systemImage: feature.symbol)
-                        Spacer(minLength: 4)
-                        if model.unsupportedFeatures.contains(feature) {
-                            Text("미지원").font(.caption).foregroundStyle(.secondary)
-                        } else if !model.isFeatureEnabled(feature) {
-                            Text("끔").font(.caption).foregroundStyle(.secondary)
-                                .accessibilityLabel("기능 꺼짐")
-                        }
-                    }
-                    .tag(feature)
+                List(Feature.sidebar(excluding: model.hiddenFeatures), selection: sidebarSelection) { feature in
+                    Label(feature.title, systemImage: feature.symbol)
+                        .tag(feature)
                 }
 
                 Divider()
 
                 HStack(spacing: 6) {
                     SidebarSettingsButton(isSelected: model.selectedFeature == .appSettings) {
-                        model.selectedFeature = .appSettings
+                        model.selectFeature(.appSettings)
                     }
                     AppUpdateButton()
                 }
@@ -50,7 +41,7 @@ struct SettingsView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 260)
         } detail: {
             DetailView(feature: model.selectedFeature)
-                .id("\(model.selectedFeature.rawValue)-\(model.chargeEnforcementAvailable)")
+                .id(model.selectedFeature)
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -157,25 +148,6 @@ private struct DetailView: View {
     @State private var isPresented = false
     @State private var showConnectionFailures = false
 
-    private var isFeatureEnabled: Bool { model.isFeatureEnabled(feature) }
-    private var isFeatureTransitioning: Bool {
-        (feature == .turbine && model.fanFeatureTransitioning) ||
-        (feature == .battery && model.batteryFeatureTransitioning)
-    }
-
-    @ViewBuilder
-    private var featureContent: some View {
-        switch feature {
-        case .overview: OverviewView()
-        case .battery: BatteryView()
-        case .display: DisplayView()
-        case .turbine: TurbineView()
-        case .network: NetworkView()
-        case .caffeine: CaffeineView()
-        case .appSettings: AppSettingsView()
-        }
-    }
-
     var body: some View {
         ScrollView(.vertical, showsIndicators: true) {
             VStack(alignment: .leading, spacing: 20) {
@@ -184,27 +156,14 @@ private struct DetailView: View {
                     ControlNotice(model: model, battery: feature == .battery, showUnavailable: showConnectionFailures)
                 }
 
-                Group {
-                    if isFeatureEnabled {
-                        if isFeatureTransitioning {
-                            FeatureLoadingState(
-                                feature: feature,
-                                isDisabling: feature == .battery ? model.batteryFeatureDisabling : model.fanFeatureDisabling
-                            )
-                        } else {
-                            featureContent
-                        }
-                    } else {
-                        FeatureDisabledNotice(
-                            feature: feature,
-                            canEnable: !model.unsupportedFeatures.contains(feature)
-                        ) {
-                            model.setFeatureEnabled(feature, enabled: true)
-                        }
-                        .transition(.opacity)
-                    }
+                if model.isTransitioning(feature) {
+                    FeatureLoadingState(
+                        feature: feature,
+                        isDisabling: feature == .battery ? model.batteryFeatureDisabling : model.fanFeatureDisabling
+                    )
+                } else if model.isFeatureEnabled(feature) {
+                    feature.content
                 }
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: isFeatureEnabled)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 24)

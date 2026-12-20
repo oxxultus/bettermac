@@ -36,12 +36,12 @@
           <h1 id="headline">내 맥의 제어판을<br><span>원하는 자리에.</span></h1>
           <p>메뉴 막대에서 밝기와 충전 상한을 조절하고, 데스크탑 위젯에서 배터리와 팬을 확인하거나 잠자기 타이머를 시작하세요.</p>
           <div class="actions">
-            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.5.1/BetterMac-0.5.1-arm64.dmg">
+            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.5.3/BetterMac-0.5.3-arm64.dmg">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>DMG 다운로드
             </a>
             <a class="guide" href="#install">설치 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           </div>
-          <small>v0.5.1 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
+          <small>v0.5.3 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
         </div>
         <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
           <div class="screens">
@@ -121,17 +121,21 @@
         <h2 id="install-title">맥에 설치하기</h2>
         <p class="lead">Developer ID로 서명하고 Apple 공증을 받은 설치 파일입니다. Xcode 없이 사용할 수 있습니다.</p>
         <div class="policy-links"><a href="privacy.html"><strong>개인정보 처리방침</strong></a><a href="terms.html">이용약관</a></div>
-        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.5.1">v0.5.1 릴리스 정보 <span aria-hidden="true">↗</span></a>
+        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.5.3">v0.5.3 릴리스 정보 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="steps">
         <ol class="install-list">
-          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.1/BetterMac-0.5.1-arm64.dmg">BetterMac 0.5.1 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
+          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.3/BetterMac-0.5.3-arm64.dmg">BetterMac 0.5.3 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
           <li>BetterMac을 Applications 폴더로 끌어 놓으세요.</li>
           <li>응용 프로그램에서 BetterMac을 열고 메뉴 막대 아이콘을 클릭하세요.</li>
         </ol>
         <details>
+          <summary>놓친 알림은 어디에서 볼 수 있나요?</summary>
+          <p>BetterMac 창 오른쪽 위의 종 아이콘을 누르세요. ‘확인 필요’를 선택하면 오류와 주의 사항만 볼 수 있습니다. 알림은 한 개씩 또는 모두 지울 수 있고 앱을 종료하면 사라집니다.</p>
+        </details>
+        <details>
           <summary>데스크탑에 위젯을 추가하려면?</summary>
-          <p>앱을 한 번 실행한 뒤 데스크탑을 보조 클릭하고 ‘위젯 편집’에서 BetterMac을 검색하세요. 메뉴 막대의 카드 배치와 독립적으로 추가할 수 있습니다. 측정값은 주기적으로 갱신됩니다. 팬 속도를 보려면 팬이 있는 Mac에서 터빈 헬퍼를 설치하세요.</p>
+          <p>앱을 한 번 실행한 뒤 데스크탑을 보조 클릭하고 ‘위젯 편집’에서 BetterMac을 검색하세요. 메뉴 막대의 카드 배치와 독립적으로 추가할 수 있습니다. 측정값은 주기적으로 갱신됩니다. 팬이 있는 Mac에서 터빈 기능을 켜면 팬 속도도 볼 수 있습니다.</p>
         </details>
         <details>
           <summary>소스에서 직접 빌드하려면?</summary>
@@ -152,14 +156,14 @@ bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMa
         </details>
         <details>
           <summary>충전과 팬 제어도 사용하려면?</summary>
-          <p>앱에 포함된 헬퍼를 자동으로 등록합니다. macOS가 요청하면 시스템 설정에서 BetterMac의 백그라운드 실행을 허용하세요. 기존 헬퍼가 있으면 새 헬퍼의 승인과 실행을 확인한 뒤 관리자 인증을 거쳐 기존 파일을 정리합니다. 설정 → 헬퍼 관리에서 진행 상태를 볼 수 있습니다.</p>
-          <p>MacBook은 졸피뎀에서 ‘화면을 닫아도 잠자기 방지’를 켜고 배터리 헬퍼 8 이상을 설치하세요. 앱, 메뉴 막대, 위젯에서 타이머를 시작하면 적용됩니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에는 타이머를 끄세요.</p>
+          <p>앱에 포함된 헬퍼를 자동으로 등록합니다. macOS가 요청하면 시스템 설정에서 BetterMac의 백그라운드 실행을 허용하세요. 기존 헬퍼가 있으면 새 헬퍼의 승인과 실행을 확인한 뒤 관리자 인증을 거쳐 기존 파일을 정리합니다. 문제가 생겼을 때만 설정 → 앱 관리 → 고급 관리에서 연결 상태를 확인하세요.</p>
+          <p>MacBook은 졸피뎀에서 ‘화면을 닫아도 잠자기 방지’를 켜고 macOS가 요청하면 백그라운드 실행을 승인하세요. 앱, 메뉴 막대, 위젯에서 타이머를 시작하면 적용됩니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에는 타이머를 끄세요.</p>
           <a href="https://github.com/oxxultus/bettermac#helpers">인증서 선택과 헬퍼 관리 방법 ↗</a>
         </details>
         <details>
           <summary>업데이트하거나 삭제하려면?</summary>
           <p>메뉴 막대나 사이드바에서 설정 오른쪽의 업데이트 확인 아이콘을 누르세요. 새 버전이 있으면 파란 다운로드 버튼으로 바뀝니다. 다운로드 후 설치를 선택하면 앱을 교체하고 다시 엽니다. 자동 확인은 설정 → 앱 업데이트에서 켤 수 있습니다.</p>
-          <p>0.4.1은 설정 → 앱 업데이트에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요. 재실행 후 헬퍼 업데이트를 확인합니다. 승인이 필요하거나 작업이 보류되면 설정 → 헬퍼 관리에서 확인하세요. 삭제할 때는 같은 화면에서 BetterMac 제거를 선택하세요. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다.</p>
+          <p>0.4.1은 설정 → 앱 업데이트에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요. 재실행 후 헬퍼 업데이트를 확인합니다. 승인이 필요하거나 작업이 보류되면 설정 → 앱 관리에서 확인하세요. 삭제할 때는 같은 화면에서 BetterMac 제거를 선택하세요. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다.</p>
         </details>
       </div>
     </section>

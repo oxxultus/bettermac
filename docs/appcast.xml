@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.5.1</title>
-      <description><![CDATA[<p>앱에 포함된 배터리·팬 헬퍼를 자동 등록하고 업데이트합니다. macOS가 요청하면 백그라운드 실행과 기존 파일 정리를 승인하세요. 내장 헬퍼가 승인되고 실행될 때까지 기존 헬퍼를 유지합니다. 새 파란 로봇 아이콘을 적용했습니다.</p>]]></description>
-      <pubDate>Sun, 20 Dec 2026 03:42:41 +0000</pubDate>
-      <sparkle:version>21</sparkle:version>
-      <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+      <title>BetterMac 0.5.3</title>
+      <description><![CDATA[<p>메뉴 막대를 열 때의 그리기 부담을 줄이고 팬 회전을 부드럽게 바꿨습니다. 알림은 종 아이콘 아래에서 전체와 확인 필요로 나눠 볼 수 있습니다. 설정의 파란 배경과 정상 연결 안내를 없앴습니다. 이전 버전의 내장 헬퍼 최초 등록 문제도 수정했습니다. macOS가 요청하면 백그라운드 실행과 기존 설치 정리를 승인하세요.</p>]]></description>
+      <pubDate>Sun, 20 Dec 2026 04:07:02 +0000</pubDate>
+      <sparkle:version>24</sparkle:version>
+      <sparkle:shortVersionString>0.5.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.5.1/BetterMac-0.5.1-arm64.dmg"
-                 sparkle:edSignature="bGF94aEGz4NrhYxAMnElw3QD9eToZuX6Swz/qHpM5uiTZa8Led2af5mi53JuhvLxt48mgA+G+7klgxS9SPrlBg==" length="4479540" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.5.3/BetterMac-0.5.3-arm64.dmg"
+                 sparkle:edSignature="0m0m+aYfOlT6Gc/1enFRRgdj4vVS3A0OO/greKzOQDc2j6yVQparFRjSUB/SMO9u7mh8Xwm0Ir+firpeMdyFAg==" length="4519374" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: f8LSFeqHZfLNOo+vZxvvkS1TipBqliMHUFS4omYwRASWgCVAeHsj/ddmZvl/MgunC/0UwbCftT52ujI4MxdKAg==
-length: 1331
+edSignature: bpb0772z3PhFTS8EkO7m0Y/uOG32Phj0yipGBXIbj/BSea76KO27XC5zF+FYuFG/tTZkrpUn0KwdT897L/dBBA==
+length: 1449
 -->

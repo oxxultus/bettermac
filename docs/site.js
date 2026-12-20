@@ -1,9 +1,9 @@
 const preview = document.querySelector('#preview');
 const modes = document.querySelectorAll('[data-image]');
 const descriptions = {
-  popup: preview.alt,
-  compact: '한 칸 너비의 카드 다섯 개를 나란히 배치한 다크 모드',
-  editing: '카드를 끌어 순서를 바꾸고 너비를 한 칸이나 두 칸으로 지정하는 편집 화면',
+  notch: preview.alt,
+  'notch-light': '라이트 노치에서 여섯 기능과 잠자기 방지 타이머를 펼친 예시',
+  popup: '전체 카드에서 배터리와 팬, 잠자기 방지, 밝기, 네트워크를 제어하는 예시',
 };
 document.querySelector('figcaption').hidden = false;
 for (const button of modes) {

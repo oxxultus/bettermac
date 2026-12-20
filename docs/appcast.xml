@@ -2,22 +2,22 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>BetterMac</title>
-    <link>https://oxxultus.github.io/bettermac/</link>
+    <link>https://oxxultus.github.io/ox-bettermac/</link>
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.5.4</title>
-      <description><![CDATA[<p>알림 목록이 열리자마자 닫히던 문제를 수정했습니다. 배터리와 팬 수치가 바뀌거나 새 알림이 와도 목록과 선택한 필터가 유지됩니다. 종 아이콘을 다시 누르거나 Esc, 닫기 버튼, 창 안의 목록 바깥을 클릭해 닫을 수 있습니다.</p>]]></description>
-      <pubDate>Sun, 20 Dec 2026 04:22:16 +0000</pubDate>
-      <sparkle:version>25</sparkle:version>
-      <sparkle:shortVersionString>0.5.4</sparkle:shortVersionString>
+      <title>BetterMac 0.5.5</title>
+      <description><![CDATA[저장소를 ox-bettermac으로 이전했습니다. 이번 버전부터 새 주소에서 업데이트를 확인합니다. 앱 이름과 기존 설정은 그대로 유지됩니다.]]></description>
+      <pubDate>Sun, 20 Dec 2026 05:01:33 +0000</pubDate>
+      <sparkle:version>26</sparkle:version>
+      <sparkle:shortVersionString>0.5.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.5.4/BetterMac-0.5.4-arm64.dmg"
-                 sparkle:edSignature="56TS0sH9qbEiygC4HEyu/Vs5MDdyOVOlKcafgbJLM8jynp+BqHAewyXIEblzLIbMLYTh6wArTBTPsy7xmueJDQ==" length="4524319" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg"
+                 sparkle:edSignature="oPtqEJ45ycGJXsLqU3QAUoA1YyCfo/jpwUxcYSZzAX5MiExD8bSguDYoacPoks8oXacUCqu9alisZHIfDQPZAQ==" length="4524257" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: TAiFuFh9oBi/rffKjLYn20wOOFL8KHmmYiFH8LGtHKKLK+r0EGezO5/LbJnLr/rEIc9V0zsyLcNjFmFtn2dSAA==
-length: 1323
+edSignature: 90e8zsMVnZkgGOE+P5TEp8ZNKQul2UTgIqVEdEVJQ3TD8/Z5F8tNhBytcm0FlRrIqIDc7u2CpDjnFDqyyqhCBA==
+length: 1201
 -->

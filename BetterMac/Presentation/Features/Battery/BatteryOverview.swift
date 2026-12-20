@@ -14,8 +14,7 @@ struct BatteryOverview: View {
         }
         switch powerStatus {
         case "자동 방전 중":
-            let source = model.batteryHelperDiagnostic.contains("어댑터 차단 확인") ? "어댑터 차단 확인" : "충전 한도 적용 중 · 어댑터 연결"
-            return "\(source) · 목표 \(Int(model.chargeLimit))% · \(abs(model.batteryCurrentMilliAmps).formatted())mA 방전"
+            return "어댑터 연결됨 · 상한 \(model.displayedChargeLimit)% · \(abs(model.batteryCurrentMilliAmps).formatted())mA 방전"
         case "어댑터 사용":
             if !model.customChargeGuardsAvailable && !model.sailingMode { return "충전 대기 · 재충전은 시스템 제어" }
             let resume = max(20, Int(model.chargeLimit - (model.sailingMode ? model.sailingRange : 5)))
@@ -27,7 +26,7 @@ struct BatteryOverview: View {
             return "\(Int(model.chargeLimit))%까지 충전"
         default:
             let current = abs(model.batteryCurrentMilliAmps).formatted()
-            return model.batteryState == "전원 어댑터"
+            return model.batteryAdapterPresent
                 ? "어댑터 연결됨 · \(current)mA 방전"
                 : "\(current)mA 방전"
         }
@@ -80,7 +79,7 @@ struct BatteryOverview: View {
                                          ? Color.orange : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if model.autoDischarge && model.batteryLimitObservation.state == .systemGauging {
+                if model.autoDischarge && model.batteryPowerState != .automatic && model.batteryLimitObservation.state == .systemGauging {
                     Text(model.clamshellDischarge
                          ? "완충과 충전 중지가 확인되면 덮개를 닫아도 외장 화면을 보호하면서 상한까지 방전합니다."
                          : "완충과 충전 중지가 확인되면 덮개가 열린 상태에서 상한까지 방전합니다.")
@@ -90,15 +89,13 @@ struct BatteryOverview: View {
                     Button("충전 설정 다시 적용") { model.applyBatteryPolicy() }
                         .disabled(model.batteryFeatureTransitioning || model.batteryHelperUpdateInProgress)
                 }
-                if powerStatus == "자동 방전 중" {
-                    Text(model.batteryHelperDiagnostic.contains("어댑터 차단 확인")
-                         ? model.batteryHelperDiagnostic
-                         : "설정한 한도보다 높은 상태에서 방전이 관측됩니다. 자동 방전 상태 표시이며, 앱이 어댑터를 차단했다는 뜻은 아닙니다.")
+                if model.batteryPowerState == .automatic {
+                    Text("상한을 초과한 상태에서 배터리 잔량이 줄고 있습니다.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if powerStatus == "배터리 사용", model.batteryState == "전원 어댑터" {
-                    Text("어댑터가 연결되어 있지만 배터리 전력이 사용되고 있습니다. 앱의 어댑터 차단은 확인되지 않았으며, 시스템 충전 제어 등 원인은 별도 확인이 필요합니다.")
+                } else if model.batteryPowerState == .battery && model.batteryAdapterPresent {
+                    Text("어댑터가 연결되어 있지만 배터리 전력이 사용되고 있습니다.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

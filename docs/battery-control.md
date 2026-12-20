@@ -1,5 +1,11 @@
 # Battery control investigation — 2026-09-18
 
+## Display classification — 2026-12-21
+
+With protection and auto-discharge enabled, show automatic discharge when a physically attached adapter, valid telemetry, a level above the effective limit and current below −100 mA coincide. Charging takes priority. At the limit, continuing drain is battery use until AC actually supplies the load. The physical adapter check includes the live charger-count and voltage fallback used when input inhibition clears the external-power flags.
+
+Observed on 0.5.5 with the lid closed: requested limit 65%, both discharge options enabled, 71%, −1,777 mA, battery output 21.075 W, input 0.115 W. The helper reported clamshell standby. This sample qualifies for the new display label. The label does not certify a CHIE write or a sleep assertion. Diagnostics, control policy, and the 15-second permit are unchanged. Live verification of the revised UI and the return to adapter use at 65% is pending.
+
 ## 0.4.1 — widget reporting and verification limits, 2026-12-15
 
 The widget reads the existing power state. It does not change charging policy or issue adapter commands. In a closed-lid follow-up on 0.3.7 on December 14, two samples one minute apart showed 2.756 and 2.822 W from the battery and 0.080 and 0.079 W of input. The external display remained active at 75 Hz. The gauge still showed 100%. These samples confirm the power source during that interval only. A full descent, unplug recovery and the return to adapter power at 65% still need observation.

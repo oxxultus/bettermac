@@ -85,10 +85,21 @@ final class AppModel: ObservableObject {
     @Published var resolution = "2560 × 1440"
 
     @Published var batteryLevel = 0
+    @Published var batteryAdapterPresent = false
+    @Published var hasChargingTelemetry = false
+    var displayedChargeLimit: Int {
+        let minimum = nativeChargeLimitAvailable && !allowChargeLimitsBelow80 ? 80 : 30
+        return max(minimum, Int(chargeLimit.rounded()))
+    }
     var batteryPowerState: BatteryPowerState {
-        BatteryPowerState(source: batteryState, charging: isBatteryCharging, current: batteryCurrentMilliAmps,
-                          adapterCutConfirmed: batteryHelperResponsive && !batteryPolicyNeedsUpdate
-                            && batteryHelperDiagnostic.contains("어댑터 차단 확인"))
+        let automatic = isProtectionActive && autoDischarge && !calibrationMode && hasChargingTelemetry
+        return BatteryPowerState(source: batteryState, charging: isBatteryCharging, current: batteryCurrentMilliAmps,
+                                 adapterPresent: batteryAdapterPresent, level: batteryLevel,
+                                 automaticDischargeLimit: automatic ? displayedChargeLimit : nil)
+    }
+    var batteryPowerHelp: String {
+        batteryPowerState == .automatic ? "어댑터 연결 · 상한 \(displayedChargeLimit)% 초과 · 방전 중"
+            : batteryLimitObservation.message ?? batteryPowerStatus
     }
     var batteryPowerStatus: String { batteryPowerState.rawValue }
     @Published var batteryState = "확인 중"

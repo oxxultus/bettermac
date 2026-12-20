@@ -18,8 +18,8 @@ struct OverviewView: View {
                                 .monospacedDigit()
                             HStack(spacing: 8) {
                                 Text(model.batteryFeatureTransitioning ? "설정 변경 중" :
-                                     model.batteryLimitObservation.state == .systemGauging ? "잔량 보정 중" : model.batteryPowerStatus)
-                                    .help(model.batteryLimitObservation.message ?? model.batteryPowerStatus)
+                                     model.batteryPowerState != .automatic && model.batteryLimitObservation.state == .systemGauging ? "잔량 보정 중" : model.batteryPowerStatus)
+                                    .help(model.batteryPowerHelp)
                                 if let temperature = model.batteryTemperature {
                                     Text("\(temperature, format: .number.precision(.fractionLength(1)))°C")
                                 }

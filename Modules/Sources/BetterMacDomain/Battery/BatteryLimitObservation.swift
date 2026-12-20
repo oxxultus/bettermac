@@ -7,11 +7,19 @@ public enum BatteryPowerState: String, Codable {
     case battery = "배터리 사용"
     case unknown = "상태 확인 중"
 
-    public init(source: String, charging: Bool, current: Int, adapterCutConfirmed: Bool) {
+    // This describes observed power flow, independent of who inhibited adapter input.
+    public init(source: String, charging: Bool, current: Int, adapterPresent: Bool,
+                level: Int, automaticDischargeLimit: Int?) {
         if source == "알 수 없음" || source == "확인 중" { self = .unknown }
         else if charging { self = .charging }
-        else if current < -100 { self = adapterCutConfirmed ? .automatic : .battery }
-        else { self = source == "전원 어댑터" ? .adapter : .battery }
+        else if current < -100 {
+            if adapterPresent, let upper = automaticDischargeLimit, (30..<100).contains(upper),
+               level > upper, level <= 100 {
+                self = .automatic
+            } else {
+                self = .battery
+            }
+        } else { self = source == "전원 어댑터" ? .adapter : .battery }
     }
 }
 

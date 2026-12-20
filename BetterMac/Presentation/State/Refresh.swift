@@ -13,6 +13,8 @@ extension AppModel {
             if batteryTemperature != battery.temperature { batteryTemperature = battery.temperature }
             if isBatteryCharging != battery.isCharging { isBatteryCharging = battery.isCharging }
             if batteryCurrentMilliAmps != battery.currentMilliAmps { batteryCurrentMilliAmps = battery.currentMilliAmps }
+            if batteryAdapterPresent != battery.adapterPresent { batteryAdapterPresent = battery.adapterPresent }
+            if hasChargingTelemetry != battery.hasChargingTelemetry { hasChargingTelemetry = battery.hasChargingTelemetry }
             observeBatteryLimit(battery)
             let lastSample = batteryHistory.last
             let temperatureChanged = abs((lastSample?.temperature ?? -100) - (battery.temperature ?? -100)) >= 0.1

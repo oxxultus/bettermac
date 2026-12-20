@@ -104,7 +104,9 @@ struct BatteryView: View {
                                 .font(.caption).foregroundStyle(.orange)
                         }
                         if model.batteryHelperDiagnostic.contains("클램쉘") || model.batteryHelperDiagnostic.contains("외장 화면 잠자기") {
-                            Label(model.batteryHelperDiagnostic, systemImage: "laptopcomputer")
+                            let message = model.batteryHelperDiagnostic
+                            Label(message.hasPrefix("클램쉘 방전 대기") ? "클램쉘 보호를 위해 어댑터 차단 대기 중" : message,
+                                  systemImage: "laptopcomputer")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -99,12 +99,17 @@ import Foundation
         sample(650, level: 100)
         sample(655, level: 100)
         precondition(observation.state == .aboveLimit)
-        func power(_ charge: Bool, _ current: Int, confirmed: Bool = false) -> BatteryPowerState {
-            BatteryPowerState(source: "전원 어댑터", charging: charge, current: current, adapterCutConfirmed: confirmed)
+        func power(_ current: Int, level: Int = 71, limit: Int? = 65, present: Bool = true,
+                   source: String = "전원 어댑터", charging: Bool = false) -> BatteryPowerState {
+            BatteryPowerState(source: source, charging: charging, current: current,
+                              adapterPresent: present, level: level, automaticDischargeLimit: limit)
         }
-        precondition(power(true, 1200) == .charging && power(false, 0) == .adapter)
-        precondition(power(false, -1200) == .battery && power(false, -1200, confirmed: true) == .automatic)
-        precondition(power(false, 0, confirmed: true) == .adapter)
+        precondition(power(-1777) == .automatic && power(-101, source: "배터리 사용 중") == .automatic)
+        precondition(power(-1777, present: false) == .battery && power(-1777, limit: nil) == .battery)
+        precondition(power(-101, level: 65) == .battery && power(-101, limit: 80) == .battery)
+        precondition(power(-100) == .adapter && power(0, level: 65) == .adapter)
+        precondition(power(-1200, charging: true) == .charging && power(1200, charging: true) == .charging)
+        precondition(power(-1200, source: "알 수 없음") == .unknown && power(-1200, level: 101) == .battery)
         print("Battery observation and source attribution: 6 grouped scenarios passed")
     }
 }

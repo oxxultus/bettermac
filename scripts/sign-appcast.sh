@@ -26,7 +26,7 @@ cat > "$tmp/appcast.xml" <<XML
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>BetterMac</title>
-    <link>https://oxxultus.github.io/bettermac/</link>
+    <link>https://oxxultus.github.io/ox-bettermac/</link>
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>$account</sparkle:bundleIdentifier>
     <item>
@@ -36,7 +36,7 @@ cat > "$tmp/appcast.xml" <<XML
       <sparkle:version>$build</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$(readInfo LSMinimumSystemVersion)</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v$version/$name"
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v$version/$name"
                  sparkle:edSignature="$signature" length="$(stat -f %z "$dmg")" type="application/octet-stream"/>
     </item>
   </channel>

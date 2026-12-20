@@ -32,7 +32,7 @@
         </dict>
     </array>
     <key>SUFeedURL</key>
-    <string>https://oxxultus.github.io/bettermac/appcast.xml</string>
+    <string>https://oxxultus.github.io/ox-bettermac/appcast.xml</string>
     <key>SUPublicEDKey</key>
     <string>44eEOcyD+1NPcDxSYkeFIZYiPX8Zn824eheZ+Alu+x8=</string>
     <key>SUEnableAutomaticChecks</key>

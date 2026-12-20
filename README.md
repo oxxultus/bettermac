@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>자주 쓰는 맥 설정을 메뉴 막대와 데스크탑 위젯에서.</strong><br>
   밝기와 충전 상한을 조절하고 배터리, 팬, 네트워크 상태를 확인하세요.</p>
-  <p><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.4/BetterMac-0.5.4-arm64.dmg"><strong>0.5.4 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg"><strong>0.5.5 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compact.png">
     <img src="docs/assets/popup.png" alt="BetterMac 메뉴 막대에서 배터리와 팬 상태, 밝기, 잠자기 타이머, 네트워크 속도를 확인하는 화면" width="660">
@@ -13,11 +13,11 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/bettermac/releases/tag/v0.5.4)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.5.5)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
-[개인정보 처리방침](https://oxxultus.github.io/bettermac/privacy.html) · [이용약관](https://oxxultus.github.io/bettermac/terms.html) · [외부 구성 요소](THIRD_PARTY_NOTICES.md)
+[개인정보 처리방침](https://oxxultus.github.io/ox-bettermac/privacy.html) · [이용약관](https://oxxultus.github.io/ox-bettermac/terms.html) · [외부 구성 요소](THIRD_PARTY_NOTICES.md)
 
 두 문서는 **설정 → 개인정보 및 약관**에서 인터넷 연결 없이 읽을 수 있습니다.
 
@@ -54,13 +54,15 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 <a id="install"></a>
 ## 설치와 업데이트
 
-1. [DMG](https://github.com/oxxultus/bettermac/releases/download/v0.5.4/BetterMac-0.5.4-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+**0.5.4 이하에서 업데이트할 때**는 기존 앱을 종료하고 아래 DMG로 한 번 교체하세요. 저장소 이전으로 업데이트 주소가 바뀌었습니다. 0.5.5부터는 앱에서 다음 버전을 받을 수 있습니다.
+
+1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.5.5/BetterMac-0.5.5-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 열고 메뉴 막대의 아이콘을 선택합니다. 처음 실행하면 지원 기종에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 메뉴 막대나 사이드바의 **설정 오른쪽**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
 창 오른쪽 위 종 아이콘을 누르면 최근 알림을 볼 수 있습니다. **확인 필요**는 오류와 주의 사항만 표시합니다. 닫으려면 종 아이콘을 다시 누르거나 Esc를 누르세요. 기록은 앱을 종료할 때 사라집니다.
 
-**설정 → 앱 업데이트**에서 버전과 진행 상태를 확인할 수 있습니다. **새 버전 자동 확인**은 기본적으로 꺼져 있으며, 켜도 다운로드는 직접 시작합니다. 0.4.1은 이 화면의 **업데이트 확인…**에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요.
+**설정 → 앱 업데이트**에서 버전과 진행 상태를 확인할 수 있습니다. **새 버전 자동 확인**은 기본적으로 꺼져 있으며, 켜도 다운로드는 직접 시작합니다.
 
 ### MacBook 덮개를 닫고 작업 계속하기
 
@@ -76,12 +78,12 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 Apple Silicon Mac에 Xcode와 [Rust](https://rustup.rs/)를 설치합니다. Xcode 초기 설정 후 터미널에서 `rustc -V`를 확인하세요. 프로젝트 파일이 포함되어 있어 XcodeGen은 일반 빌드에 필요하지 않습니다.
 
 ```bash
-git clone https://github.com/oxxultus/bettermac.git
-cd bettermac
+git clone https://github.com/oxxultus/ox-bettermac.git
+cd ox-bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.5.4 소스 ZIP](https://github.com/oxxultus/bettermac/archive/refs/tags/v0.5.4.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.5.5 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.5.5.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle 패키지를 받을 인터넷 연결이 필요합니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 
@@ -165,6 +167,6 @@ bash scripts/build-info.sh
 
 빌드 정보의 첫 줄은 소스와 리소스, 프로젝트 설정을 포함한 SHA-256입니다. 설정 화면의 소스 ID와 비교할 수 있습니다. Git 체크아웃에서는 커밋도 표시합니다. 타깃 파일을 추가하거나 빌드 구성을 바꿀 때는 `project.yml` 수정 후 `xcodegen generate`를 실행하세요.
 
-[문제 제보](https://github.com/oxxultus/bettermac/issues)에는 Mac 모델과 칩, macOS 버전, 앱 버전, 재현 순서와 오류 문구를 적어 주세요. 개인 이메일, 기기 일련번호, 네트워크 이름, 서명 정보는 가려 주세요.
+[문제 제보](https://github.com/oxxultus/ox-bettermac/issues)에는 Mac 모델과 칩, macOS 버전, 앱 버전, 재현 순서와 오류 문구를 적어 주세요. 개인 이메일, 기기 일련번호, 네트워크 이름, 서명 정보는 가려 주세요.
 
 [외부 구성 요소 고지](THIRD_PARTY_NOTICES.md) · [안정성 검토 기록](docs/stability-review.md)

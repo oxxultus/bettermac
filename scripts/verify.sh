@@ -1,16 +1,23 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Core tests must stay independent of app, device and UI frameworks.
+if grep -Enr '^[[:space:]]*import (AppKit|SwiftUI|IOKit|ServiceManagement|Sparkle|WidgetKit|BetterMac)$' Modules/Sources; then
+  echo 'The core modules cannot depend on macOS adapters.' >&2
+  exit 1
+fi
+swift test --package-path Modules --scratch-path "$PWD/.build/modules"
+bash scripts/build-core.sh test
 mkdir -p .build/checks .build/swift-module-cache
 xcrun swiftc -module-cache-path .build/swift-module-cache \
-  BetterMac/DisplayModes.swift BetterMac/NativeHiDPI.swift Tests/DisplayModesTests.swift -o .build/checks/display-tests
+  BetterMac/Adapters/Display/DisplayModes.swift BetterMac/Adapters/Display/NativeHiDPI.swift Tests/DisplayModesTests.swift -o .build/checks/display-tests
 .build/checks/display-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
-  BetterMac/MenuBarConfiguration.swift BetterMac/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
+  -import-objc-header Core/BetterMacCore.h .build/rust/libbettermac_core.a BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift BetterMac/Adapters/Hardware/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
   -o .build/checks/menu-bar-tests
 .build/checks/menu-bar-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
-  BetterMac/BatteryLimitObservation.swift Tests/BatteryLimitObservationTests.swift \
+  Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift Tests/BatteryLimitObservationTests.swift \
   -o .build/checks/battery-observation-tests
 .build/checks/battery-observation-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
@@ -26,8 +33,10 @@ xcrun swiftc -module-cache-path .build/swift-module-cache \
   -o .build/checks/fan-service-tests
 .build/checks/fan-service-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
-  BetterMac/BatteryLimitObservation.swift Shared/WidgetState.swift Tests/WidgetTests.swift -o .build/checks/widget-tests
+  Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift Shared/WidgetState.swift Tests/WidgetTests.swift -o .build/checks/widget-tests
 .build/checks/widget-tests
+xcrun swiftc -module-cache-path .build/swift-module-cache Modules/Sources/BetterMacDomain/Helpers/HelperPlan.swift Tests/HelperPlanTests.swift -o .build/checks/helper-plan-tests
+.build/checks/helper-plan-tests
 bash Tests/HelperMaintenanceTests.sh
 for configuration in Debug Release; do
   xcodebuild -project BetterMac.xcodeproj -scheme BetterMac \
@@ -37,6 +46,15 @@ for configuration in Debug Release; do
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
   for document in privacy.html terms.html legal.css; do
     cmp "docs/$document" "$bundle/Resources/$document"
+  done
+  for pair in battery-helper-v5:Battery fan-helper-v11:Fan; do
+    label="com.bettermac.${pair%:*}"
+    plist="$bundle/Library/LaunchDaemons/$label.plist"
+    program=$(plutil -extract BundleProgram raw -o - "$plist")
+    test "$program" = "Contents/Library/LaunchServices/BetterMac${pair#*:}Helper"
+    test -x "${bundle%/Contents}/$program"
+    test "$(plutil -extract Label raw -o - "$plist")" = "$label"
+    if plutil -extract ProgramArguments xml1 -o - "$plist" >/dev/null 2>&1; then exit 1; fi
   done
   widget="$bundle/PlugIns/BetterMacWidget.appex/Contents"
   if [[ -d /Applications/BetterMac.app/Contents/PlugIns/BetterMacWidget.appex ]]; then

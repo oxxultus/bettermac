@@ -1,3 +1,6 @@
+#if canImport(BetterMacDomain)
+import BetterMacDomain
+#endif
 import Foundation
 import Security
 import SwiftUI

@@ -1,0 +1,86 @@
+import SwiftUI
+
+struct HelperStatusRow: View {
+    @ObservedObject var model: AppModel
+    let battery: Bool
+    @State private var confirmingRemoval = false
+
+    private var name: String { battery ? "배터리 헬퍼" : "팬 헬퍼" }
+    private var installed: Bool { (battery ? model.batteryHelperState : model.fanHelperState) == .enabled }
+    private var update: Bool { battery ? model.batteryHelperUpdateAvailable : model.fanHelperUpdateAvailable }
+    private var responsive: Bool { battery ? model.batteryHelperResponsive : model.fanHelperResponsive }
+    private var supported: Bool { !model.unsupportedFeatures.contains(battery ? .battery : .turbine) }
+    private var monitoring: Bool { supported && (battery || model.fanFeatureRequested) }
+    private var busy: Bool {
+        model.batteryHelperUpdateInProgress || model.fanHelperUpdateInProgress
+            || (battery ? model.batteryFeatureTransitioning : model.fanControlsBusy)
+    }
+    private var status: String {
+        if !supported { return installed ? "설치됨 · 이 Mac에서는 사용 안 함" : "설치 불필요" }
+        if !model.services.environment.hasTeam { return "헬퍼를 사용하려면 팀 서명이 필요합니다" }
+        if (battery ? model.batteryHelperState : model.fanHelperState) == .requiresApproval { return "승인 필요" }
+        if !installed { return "설치 필요" }
+        if battery && update && !model.batteryPolicyNeedsUpdate { return "덮개 잠자기 방지용 업데이트" }
+        if update { return "업데이트 필요" }
+        if !monitoring { return "설치됨 · 모니터링 꺼짐" }
+        if !responsive { return "응답 확인 필요" }
+        if battery && !model.batteryHelperControlAvailable { return "연결됨 · 직접 제어 불가" }
+        return "연결됨"
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            let ready = installed && !update && responsive && (!battery || model.batteryHelperControlAvailable)
+            Image(systemName: ready ? "checkmark.shield.fill" : "shield.lefthalf.filled")
+                .foregroundStyle(!monitoring && installed && !update ? Color.secondary : ready ? .green : .orange)
+                .accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { summary }
+                VStack(alignment: .leading, spacing: 2) { summary }
+            }
+            Spacer(minLength: 4)
+            if (battery ? model.batteryHelperState : model.fanHelperState) == .requiresApproval {
+                Button("승인하기") { model.services.environment.openApprovalSettings() }
+            } else if !installed && supported && model.services.environment.hasTeam {
+                Button("설치") { battery ? model.installBatteryHelper() : model.installFanHelper() }
+                    .buttonStyle(.borderedProminent)
+            } else if installed && model.services.environment.hasTeam {
+                if supported && (update || (monitoring && !responsive)) {
+                    Button(update ? "업데이트" : "재설치") { reinstall() }
+                        .buttonStyle(.borderedProminent)
+                }
+                Menu("관리") {
+                    if supported {
+                        Button("재설치…") { reinstall() }
+                        Divider()
+                    }
+                    Button("제거…", role: .destructive) { confirmingRemoval = true }
+                }
+                .fixedSize()
+                .accessibilityLabel("\(name) 관리")
+            }
+        }
+        .disabled(busy)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .confirmationDialog("\(name)를 제거할까요?", isPresented: $confirmingRemoval, titleVisibility: .visible) {
+            Button("제거", role: .destructive) {
+                battery ? model.uninstallBatteryHelper() : model.uninstallFanHelper()
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text(battery ? "기본 충전 상태로 복구하고 볼트를 끕니다. 충전 설정은 보관합니다."
+                         : "팬을 자동 제어로 복구하고 터빈을 끕니다. 프리셋은 보관합니다.")
+        }
+    }
+
+    @ViewBuilder private var summary: some View {
+        Text(name).font(.callout.weight(.medium))
+        Text(status).font(.callout).foregroundStyle(.secondary)
+    }
+
+    private func reinstall() {
+        battery ? model.reinstallBatteryHelper() : model.reinstallFanHelper()
+    }
+}

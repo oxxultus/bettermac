@@ -3,10 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export LC_ALL=C
 # Hash the build inputs, including local edits, independently of Git and Xcode.
-inputs=(BetterMac BetterMacWidget BetterMacBatteryHelper BetterMacFanHelper Shared docs/privacy.html docs/terms.html docs/legal.css)
+inputs=(Modules/Package.swift Modules/Sources Core scripts/build-core.sh BetterMac BetterMacWidget BetterMacBatteryHelper BetterMacFanHelper Shared docs/privacy.html docs/terms.html docs/legal.css)
 digest=$(
     {
-        find "${inputs[@]}" -type f \( -name '*.sh' -o -name '*.swift' -o -name '*.c' -o -name '*.svg' -o -name '*.m' -o -name '*.h' -o -name '*.txt' -o -name '*.entitlements' -o -name '*.plist' -o -name '*.png' -o -name '*.json' -o -name '*.html' -o -name '*.css' \)
+        find "${inputs[@]}" -type f \( -name '*.rs' -o -name '*.sh' -o -name '*.swift' -o -name '*.c' -o -name '*.svg' -o -name '*.m' -o -name '*.h' -o -name '*.txt' -o -name '*.entitlements' -o -name '*.plist' -o -name '*.png' -o -name '*.json' -o -name '*.html' -o -name '*.css' \)
         printf '%s\n' BetterMac.xcodeproj/project.pbxproj BetterMac.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved scripts/build-info.sh
     } | sort | while IFS= read -r file; do shasum -a 256 "$file"; done | shasum -a 256 | cut -d' ' -f1
 )

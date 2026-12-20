@@ -14,33 +14,34 @@ struct MenuBarConfigurationTests {
         precondition(unknown.unavailable.isEmpty)
         precondition(!MacHardware.isInternalBattery(["Type": "UPS", "Transport Type": "Internal"]))
         precondition(MacHardware.isInternalBattery(["Type": "InternalBattery"]))
-        let layout: [MenuBarItem] = [.turbine, .volume, .chargeLimit]
-        precondition(layout.visible(disabled: desktop.unavailable, showChargeLimit: true) == [.turbine, .volume])
-        precondition(layout.visible(disabled: air.unavailable.union([.audio]), showChargeLimit: true) == [.chargeLimit])
+        let layout: [MenuBarItem] = [.turbine, .zolpidem, .chargeLimit]
+        precondition(layout.visible(disabled: desktop.unavailable, showChargeLimit: true) == [.turbine, .zolpidem])
+        precondition(layout.visible(disabled: air.unavailable.union([.caffeine]), showChargeLimit: true) == [.chargeLimit])
         precondition(layout.visible(disabled: unknown.unavailable, showChargeLimit: true) == layout)
 
         let original = MenuBarItem.load(from: defaults)
         precondition(original == MenuBarItem.allCases)
         defaults.set(["volume", "unknown", "brightness", "volume"], forKey: "MenuBarItems")
-        precondition(MenuBarItem.load(from: defaults) == [.volume, .brightness])
-        precondition(defaults.stringArray(forKey: "MenuBarItems") == ["volume", "brightness"])
+        precondition(MenuBarItem.load(from: defaults) == [.brightness])
+        precondition(defaults.stringArray(forKey: "MenuBarItems") == ["brightness"])
 
         defaults.removePersistentDomain(forName: suite)
         defaults.set(["volume"], forKey: "MenuBarItems")
-        precondition(MenuBarItem.load(from: defaults) == [.volume, .networkSpeed, .turbine])
+        precondition(MenuBarItem.load(from: defaults) == [.networkSpeed, .turbine])
         defaults.set(["volume"], forKey: "MenuBarItems")
-        precondition(MenuBarItem.load(from: defaults) == [.volume])
+        precondition(MenuBarItem.load(from: defaults) == [.zolpidem])
 
-        var items: [MenuBarItem] = [.chargeLimit, .brightness, .turbine, .volume]
+        var items: [MenuBarItem] = [.chargeLimit, .brightness, .turbine, .zolpidem]
         let visible = items.visible(disabled: [.turbine], showChargeLimit: false)
-        precondition(visible == [.brightness, .volume])
+        precondition(visible == [.brightness, .zolpidem])
         items.move(.brightness, by: -1, among: visible)
         precondition(items.first == .chargeLimit)
-        items.move(.volume, by: -1, among: visible)
-        precondition(items.visible(disabled: [], showChargeLimit: true) == [.chargeLimit, .volume, .turbine, .brightness])
+        items.move(.zolpidem, by: -1, among: visible)
+        precondition(items.visible(disabled: [], showChargeLimit: true) == [.chargeLimit, .zolpidem, .turbine, .brightness])
         defaults.set(items.map(\.rawValue), forKey: "MenuBarItems")
         defaults.set(["brightness": 2, "turbine": 1, "volume": 0], forKey: "MenuBarCardWidths")
-        let widths = defaults.dictionary(forKey: "MenuBarCardWidths") as! [String: Int]
+        let widths = MenuBarItem.loadWidths(from: defaults)
+        precondition(widths["volume"] == nil && widths["brightness"] == 2)
         precondition(MenuBarItem.load(from: defaults).map { $0.width(in: widths) } == [2, 1, 1, 2])
 
         let grid = SummaryGrid(spans: [2, 2, 1, 1])

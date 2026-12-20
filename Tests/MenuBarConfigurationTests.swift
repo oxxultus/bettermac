@@ -17,6 +17,20 @@ struct MenuBarConfigurationTests {
         precondition(!SetupPreferences.needsSetup(defaults)) // Existing users skip the guide.
         defaults.removePersistentDomain(forName: suite)
 
+        var quick = QuickAccess(defaults: defaults)
+        precondition(quick.visible == Feature.configurable)
+        quick.hidden.insert(.battery)
+        quick.move(.conversion, by: -1, among: quick.order)
+        quick.save(to: defaults)
+        let restored = QuickAccess(defaults: defaults)
+        precondition(restored == quick && restored.visible.last == .network && !restored.visible.contains(.battery))
+        precondition(defaults.object(forKey: "DisabledFeatures") == nil && defaults.object(forKey: "MenuBarItems") == nil)
+        let narrow = NotchGrid(features: Feature.configurable, screenWidth: 640)
+        precondition(narrow.rows == 2 && narrow.columns == 3 && narrow.width <= 640)
+        precondition(NotchGrid(features: Feature.configurable, screenWidth: 1440).columns == 6)
+        precondition(NotchGrid(features: [], screenWidth: 640).rows == 1)
+        defaults.removePersistentDomain(forName: suite)
+
         let desktop = MacHardware(hasInternalBattery: false, productName: "Mac mini")
         let air = MacHardware(hasInternalBattery: true, productName: "MacBook Air (13-inch)")
         let unknown = MacHardware(hasInternalBattery: true, productName: nil)

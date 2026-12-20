@@ -6,11 +6,14 @@ struct NotchView: View {
     @ObservedObject var look: MacLook
     @ObservedObject var photos: PhotoConversion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var gaze: CGSize = .zero
+    @Environment(\.colorScheme) private var systemScheme
+    private var scheme: ColorScheme { look.mode.scheme ?? systemScheme }
+    private var tint: Color { scheme.notchTint(look.tint) }
+    @State private var gaze = EyePosition()
 
     private var expression: RobotEyes.Expression {
         if controller.mode == .drop { return .drop }
-        if controller.mode == .convert {
+        if controller.selected == .conversion {
             if photos.stage == .running { return .busy }
             if photos.stage == .finished && photos.message == nil { return .happy }
         }
@@ -18,53 +21,60 @@ struct NotchView: View {
     }
 
     var body: some View {
-        let resting = controller.mode == .resting
-        let radius: CGFloat = resting ? 8 : 26
-        ZStack(alignment: .top) {
-            if resting {
-                Circle().fill(Color(rgb: 0x2D4668)).frame(width: 3, height: 3).padding(.top, 2)
+        Group {
+            if controller.mode == .summary {
+                MenuBarView(controller: controller)
+                    .padding(.top, controller.topInset)
+                    .background(alignment: .top) { scheme.notchSurface.frame(height: controller.topInset) }
+                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 26, bottomTrailingRadius: 26))
             } else {
-                VStack(spacing: 10) {
-                    ZStack {
-                        if look.eyes {
-                            RobotEyes(expression: expression, size: controller.mode == .tools ? 14 : 10, offset: gaze, tint: look.tint)
-                        } else { Text("BetterMac").font(.headline) }
-                        if controller.mode == .tools {
-                            HStack {
-                                action("slider.horizontal.3", "모양과 노치") { controller.open(.appearance) }
-                                Spacer()
-                                action(controller.pinned ? "pin.fill" : "pin", "고정 전환") { controller.pinned.toggle() }
-                            }
-                        } else if controller.mode == .convert {
-                            HStack {
-                                action(photos.stage == .running ? "minus" : "chevron.left", "도구로 돌아가기") { controller.show(.tools) }
-                                Spacer()
-                                action("xmark", "접기") { controller.close() }
-                            }
-                        }
-                    }.frame(height: controller.mode == .tools ? 42 : 32)
-                    switch controller.mode {
-                    case .tools: tools
-                    case .convert: ConversionControls(photos: photos, compact: true)
-                    case .drop:
-                        HStack(spacing: 12) {
-                            Image(systemName: "square.and.arrow.down").font(.title).foregroundStyle(.tint)
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("여기에 사진 놓기").font(.headline)
-                                Text(controller.dragLabel).font(.callout).foregroundStyle(.secondary)
-                            }
-                        }.frame(maxWidth: .infinity).frame(height: 86)
-                            .background(look.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
-                            .overlay { RoundedRectangle(cornerRadius: 16).stroke(look.tint, style: StrokeStyle(dash: [5, 5])) }
-                    default: EmptyView()
-                    }
-                }
-                .padding(.top, controller.topInset + 5).padding(.horizontal, 21)
-                .transition(.opacity)
+                quickPanel
+                    .modifier(NotchSlide(glancing: controller.mode == .glance, retracting: controller.retracting,
+                                         distance: controller.mode == .tools ? CGFloat(192 + (controller.grid.rows - 1) * 116) : 54))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color(rgb: 0x040406), in: UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius))
+        .environmentObject(model)
+        .environment(\.colorScheme, scheme)
+        .accentColor(tint).tint(tint)
+    }
+
+    private var quickPanel: some View {
+        let resting = controller.mode == .resting
+        let radius: CGFloat = resting ? 8 : 26
+        let tools = controller.mode == .tools
+        return VStack(spacing: 10) {
+            if resting {
+                Circle().fill(Color(rgb: 0x2D4668)).frame(width: 3, height: 3).padding(.top, 2)
+            } else {
+                header.frame(height: tools ? 42 : 32)
+                if tools {
+                    tiles
+                    if let selected = controller.selected {
+                        controls(selected)
+                            .id(selected)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                } else if controller.mode == .drop {
+                    Label("여기에 사진 놓기 · \(controller.dragLabel)", systemImage: "square.and.arrow.down")
+                        .frame(maxWidth: .infinity).frame(height: 86)
+                        .background(look.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
+                        .overlay { RoundedRectangle(cornerRadius: 16).stroke(look.tint, style: StrokeStyle(dash: [5, 5])) }
+                }
+            }
+        }
+        .padding(.top, resting ? 0 : controller.topInset + 5)
+        .padding(.horizontal, resting ? 0 : 21)
+        .padding(.bottom, tools ? 29 : (resting ? 0 : 17))
+        .frame(maxWidth: .infinity, alignment: .top)
+        .background(scheme.notchSurface)
+        .overlay {
+            if scheme == .light {
+                UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
+                    .strokeBorder(.black.opacity(0.14), lineWidth: 1).allowsHitTesting(false)
+            }
+        }
+        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius))
         .overlay {
             if resting || controller.mode == .glance {
                 Button { controller.show(.tools) } label: { Color.clear.contentShape(Rectangle()) }
@@ -74,13 +84,43 @@ struct NotchView: View {
         .onContinuousHover { phase in
             guard controller.mode != .resting, look.eyes, !reduceMotion else { return }
             if case .active(let point) = phase {
-                let middle: CGFloat = controller.mode == .glance ? 110 : controller.mode == .tools ? 261 : 231
-                gaze = CGSize(width: max(-9, min(9, (point.x - middle) / 14)),
-                              height: max(-4, min(5, (point.y - controller.topInset - 23) / 16)))
-            } else { gaze = .zero }
+                let middle = tools ? controller.grid.width / 2 : (controller.mode == .glance ? 150 : 196)
+                gaze.move(to: CGSize(width: max(-9, min(9, (point.x - middle) / 14)),
+                                     height: max(-4, min(5, (point.y - controller.topInset - 23) / 16))))
+            } else { gaze.move(to: .zero) }
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: controller.mode)
-        .environment(\.colorScheme, .dark).accentColor(look.tint).tint(look.tint)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: controller.selected)
+    }
+
+    private var header: some View {
+        ZStack {
+            if look.eyes {
+                TrackingEyes(position: gaze, expression: expression, size: controller.mode == .tools ? 14 : 10, tint: tint)
+            } else { Text("BetterMac").font(.headline) }
+            if controller.mode == .tools {
+                HStack(spacing: 8) {
+                    action("slider.horizontal.3", "모양과 노치") { controller.open(.appearance) }
+                    action("rectangle.grid.2x2", "전체 카드 열기") { controller.show(.summary) }
+                    Spacer()
+                    action(controller.pinned ? "pin.fill" : "pin", controller.pinned ? "고정 해제" : "노치 고정") {
+                        controller.pinned.toggle()
+                    }
+                    action("xmark", "노치 접기") { controller.close() }
+                }
+            } else if controller.mode == .glance {
+                HStack {
+                    if controller.grid.features.contains(.battery), model.batteryPowerState != .unknown {
+                        Label("\(model.batteryLevel)%", systemImage: "battery.75percent")
+                            .foregroundStyle(scheme.notchTint(model.batteryPowerState.color))
+                    }
+                    Spacer()
+                    if controller.grid.features.contains(.turbine), let rpm = model.fans.map(\.currentRPM).max() {
+                        Label(rpm.formatted(), systemImage: "fan")
+                    }
+                    if controller.grid.features.contains(.caffeine) && model.preventSleep { Image(systemName: "cup.and.saucer.fill") }
+                }.font(.callout.weight(.medium)).monospacedDigit().foregroundStyle(.secondary)
+            }
+        }
     }
 
     private func action(_ symbol: String, _ label: String, _ perform: @escaping () -> Void) -> some View {
@@ -89,42 +129,79 @@ struct NotchView: View {
         }.buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(label).help(label)
     }
 
-    private var tools: some View {
-        HStack(spacing: 10) {
-            if model.isFeatureEnabled(.battery) {
-                tile("battery.75percent", "배터리", "\(model.batteryLevel)% \(model.batteryPowerStatus)", model.batteryPowerState.color) { controller.open(.battery) }
-            }
-            if model.isFeatureEnabled(.turbine) {
-                tile("fan", "터빈", model.fans.map(\.currentRPM).max().map { "\($0.formatted()) RPM" } ?? "확인 중") { controller.open(.turbine) }
-            }
-            if model.isFeatureEnabled(.caffeine) {
-                tile("cup.and.saucer", "잠자기 방지", model.preventSleep ? "켜짐" : "꺼짐") { controller.open(.caffeine) }
-            }
-            if model.isFeatureEnabled(.conversion) {
-                tile("doc.badge.arrow.up", "파일 변환", photos.stage == .empty ? "파일 선택" : "작업 보기", look.tint) {
-                    controller.show(.convert)
-                    if photos.stage == .empty { photos.choose() }
+    private var tiles: some View {
+        let grid = controller.grid
+        return Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            if grid.features.isEmpty {
+                Button("표시할 빠른 제어 선택") { controller.open(.appearance) }
+                    .frame(maxWidth: .infinity).frame(height: 106)
+            } else {
+                ForEach(0..<grid.rows, id: \.self) { row in
+                    GridRow {
+                        ForEach(grid.features.dropFirst(row * grid.columns).prefix(grid.columns)) { feature in
+                            tile(feature)
+                        }
+                    }
                 }
             }
-            if ![Feature.battery, .turbine, .caffeine, .conversion].contains(where: model.isFeatureEnabled) {
-                tile("slider.horizontal.3", "기능 관리", "일반 설정 열기") { controller.open(.appSettings) }
+        }.zIndex(1)
+    }
+
+    private func tile(_ feature: Feature) -> some View {
+        let active = controller.selected == feature
+        let info = reading(feature)
+        let shape = RoundedRectangle(cornerRadius: 18)
+        return Button { controller.toggle(feature) } label: {
+            VStack(spacing: 9) {
+                Image(systemName: info.icon).font(.title2).foregroundStyle(info.color).frame(height: 24)
+                Text(feature.quickTitle).font(.callout)
+                Text(info.value).font(.caption.weight(.medium)).foregroundStyle(info.color).lineLimit(1)
+                    .help(info.value)
             }
+            .frame(maxWidth: .infinity).frame(height: 106)
+            .background(active ? tint.opacity(0.15) : Color.primary.opacity(scheme == .light ? 0.04 : 0.075), in: shape)
+            .overlay { shape.strokeBorder(active ? tint.opacity(0.8) : Color.primary.opacity(0.10)) }
+            .contentShape(shape)
+        }.buttonStyle(NotchTileStyle())
+            .accessibilityLabel("\(feature.quickTitle), \(info.value)")
+            .accessibilityHint(active ? "조작 패널 접기" : "조작 패널 펼치기")
+            .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func reading(_ feature: Feature) -> (icon: String, value: String, color: Color) {
+        switch feature {
+        case .battery:
+            let level = model.batteryPowerState == .unknown ? "확인 중" : "\(model.batteryLevel)% \(model.batteryPowerStatus)"
+            return ("battery.75percent", level, scheme.notchTint(model.batteryPowerState.color))
+        case .turbine:
+            let rpm = model.fans.map(\.currentRPM).max().map { "\($0.formatted()) RPM" } ?? "확인 중"
+            return ("fan", rpm, .secondary)
+        case .caffeine: return ("cup.and.saucer", model.preventSleep ? "켜짐" : "꺼짐", .secondary)
+        case .display: return ("sun.max", model.displayID == 0 ? "연결 대기" : "\(Int(model.brightness.rounded()))%", .secondary)
+        case .network: return ("network", model.isTestingSpeed ? "측정 중" : model.networkName, .secondary)
+        case .conversion: return ("doc.badge.arrow.up", photos.stage == .empty ? "파일 선택" : "작업 보기", tint)
+        default: return (feature.symbol, "열기", .secondary)
         }
     }
 
-    private func tile(_ symbol: String, _ title: String, _ value: String, _ color: Color = .secondary,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 9) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(color).frame(height: 24)
-                Text(title).font(.callout)
-                Text(value).font(.caption.weight(.medium)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.86)
+    @ViewBuilder private func controls(_ feature: Feature) -> some View {
+        switch feature {
+        case .battery:
+            if model.batteryProtection && model.chargeEnforcementAvailable {
+                SummaryBatteryCard(model: model, compact: false)
+            } else {
+                Button("볼트에서 충전 제한 설정 열기") { controller.open(feature) }.summarySurface()
             }
-            .frame(maxWidth: .infinity).frame(height: 106)
-            .background(Color.white.opacity(0.075), in: RoundedRectangle(cornerRadius: 18))
-            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.10)) }
-            .contentShape(Rectangle())
-        }.buttonStyle(NotchTileStyle())
+        case .turbine: TurbineQuickControl(model: model)
+        case .caffeine: SummaryTimerCard(model: model, compact: false)
+        case .display: SummaryBrightnessCard(model: model, compact: false)
+        case .network: SummaryNetworkCard(model: model, compact: false)
+        case .conversion:
+            ConversionControls(photos: photos, compact: true)
+                .padding(.horizontal, 18).frame(height: photos.message == nil ? 176 : 220)
+                .background(.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+        default: EmptyView()
+        }
     }
 }
 
@@ -137,5 +214,42 @@ private struct NotchTileStyle: ButtonStyle {
             .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.accentColor.opacity(hovering ? 0.46 : 0)) }
             .opacity(configuration.isPressed ? 0.7 : 1)
             .onHover { hovering = $0 }
+    }
+}
+
+// Resize the window once. Only its contents move during the hover animation.
+private struct NotchSlide: ViewModifier {
+    let glancing: Bool
+    let retracting: Bool
+    let distance: CGFloat
+    @State private var visible = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .offset(y: ((glancing && !visible) || retracting) && !reduceMotion ? -distance : 0)
+            .animation(reduceMotion || !glancing ? nil : .easeOut(duration: 0.22), value: visible)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.17), value: retracting)
+            .onChange(of: glancing, initial: true) { _, active in visible = active }
+    }
+}
+
+// Pointer events should redraw the eyes, not all live cards.
+private final class EyePosition: ObservableObject {
+    @Published private(set) var offset = CGSize.zero
+    func move(to point: CGSize) {
+        let next = CGSize(width: point.width.rounded(), height: point.height.rounded())
+        if offset != next { offset = next }
+    }
+}
+
+private struct TrackingEyes: View {
+    @ObservedObject var position: EyePosition
+    let expression: RobotEyes.Expression
+    let size: CGFloat
+    let tint: Color
+
+    var body: some View {
+        RobotEyes(expression: expression, size: size, offset: position.offset, tint: tint)
     }
 }

@@ -27,6 +27,15 @@ enum Feature: String, CaseIterable, Identifiable {
         }
     }
 
+    var quickTitle: String {
+        switch self {
+        case .battery: "배터리"
+        case .caffeine: "잠자기 방지"
+        case .display: "밝기"
+        default: title
+        }
+    }
+
     var symbol: String {
         switch self {
         case .overview: "square.grid.2x2"

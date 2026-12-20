@@ -7,6 +7,15 @@ enum WindowTone: String, CaseIterable {
     }
 }
 
+extension ColorScheme {
+    var notchSurface: Color { self == .dark ? Color(rgb: 0x040406) : Color(rgb: 0xF7F8FA) }
+
+    func notchTint(_ accent: Color) -> Color {
+        guard self == .light, let ink = NSColor(accent).blended(withFraction: 0.38, of: .black) else { return accent }
+        return Color(nsColor: ink)
+    }
+}
+
 extension Color {
     init(rgb: Int) {
         self.init(.sRGB, red: Double((rgb >> 16) & 255) / 255, green: Double((rgb >> 8) & 255) / 255, blue: Double(rgb & 255) / 255)
@@ -32,6 +41,9 @@ final class MacLook: ObservableObject {
     }
     @Published var icon = UserDefaults.standard.string(forKey: "RobotIcon") ?? "D1" {
         didSet { UserDefaults.standard.set(icon, forKey: "RobotIcon"); applyIcon() }
+    }
+    @Published var quick = QuickAccess(defaults: .standard) {
+        didSet { quick.save(to: .standard) }
     }
     @Published var notch = storedBool("NotchEnabled", default: true) {
         didSet { UserDefaults.standard.set(notch, forKey: "NotchEnabled") }

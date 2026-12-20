@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 struct MenuBarView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.openWindow) private var openWindow
+    @ObservedObject var controller: NotchController
     @ObservedObject private var look = MacLook.shared
     @State private var isEditing = false
     @State private var draggedItem: MenuBarItem?
@@ -34,15 +34,14 @@ struct MenuBarView: View {
 
     private func open(_ feature: Feature) {
         endEditing()
-        model.selectFeature(feature)
-        NSApp.activate(ignoringOtherApps: true)
-        openWindow(id: "settings")
+        controller.open(feature)
     }
 
     var body: some View {
         let items = visibleItems
         let layout = SummaryPackedLayout(spans: items.map(span))
-        let popupWidth = max(340, CGFloat(layout.grid.columns) * 224 + 24)
+        let popupWidth = layout.panelWidth
+        let height = min(max(176, layout.height), controller.cardHeightLimit)
         VStack(spacing: 0) {
             toolbar(popupWidth: popupWidth)
             if items.isEmpty {
@@ -54,7 +53,6 @@ struct MenuBarView: View {
                 .frame(maxWidth: .infinity, minHeight: 176)
                 .summarySurface()
             } else {
-                let maxHeight = (NSScreen.main?.visibleFrame.height ?? 800) - 175
                 ScrollView {
                     layout {
                         ForEach(items) { item in editableCard(item) }
@@ -68,16 +66,20 @@ struct MenuBarView: View {
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: layout.grid.cells)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .frame(height: min(layout.height, max(176, maxHeight)))
+                .frame(height: height)
             }
-            if !isEditing {
-                Divider().padding(.top, 10)
-                HStack {
+            Divider().padding(.top, 10)
+            HStack(spacing: 18) {
+                if isEditing {
+                    Text("카드를 끌어 이동하고 1열 또는 2열을 선택하세요.")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Spacer()
+                } else {
                     Button { open(.appSettings) } label: { Label("설정", systemImage: "gearshape") }
                     Spacer()
                     AppUpdateButton()
-                }.buttonStyle(.plain).padding(.horizontal, 6).padding(.top, 9)
-            }
+                }
+            }.buttonStyle(.plain).padding(.horizontal, 6).frame(height: 36)
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
@@ -87,17 +89,14 @@ struct MenuBarView: View {
             if reduceTransparency { Color(nsColor: .windowBackgroundColor) }
             else { Rectangle().fill(.ultraThinMaterial) }
         }
-        .onAppear { model.menuBarPresented = true }
-        .onDisappear {
-            model.menuBarPresented = false
-            endEditing()
-        }
-        .onChange(of: items) { _, items in
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { controller.fitTools($0) }
+        .onChange(of: items, initial: true) { _, items in
+            if controller.mode == .summary { model.presentedControls = Set(items.map(\.feature)) }
             if items.isEmpty || draggedItem.map({ !items.contains($0) }) == true { endEditing() }
         }
+        .onDisappear { endEditing() }
         .onKeyPress(.escape) {
-            guard isEditing else { return .ignored }
-            endEditing()
+            if isEditing { endEditing() } else { controller.close() }
             return .handled
         }
     }
@@ -109,7 +108,7 @@ struct MenuBarView: View {
                 .padding(.leading, 8).padding(.bottom, 2)
             shortcut("전체 개요", "square.grid.2x2") { open(.overview) }
             shortcut("앱 설정", "gearshape") { open(.appSettings) }
-            shortcut("메뉴 막대 편집", "rectangle.3.group") { isEditing = true }
+            shortcut("노치 카드 편집", "rectangle.3.group") { isEditing = true }
         }
         .padding(.horizontal, 10)
     }
@@ -131,7 +130,7 @@ struct MenuBarView: View {
     private func toolbar(popupWidth: CGFloat) -> some View {
         HStack(spacing: 8) {
             if isEditing {
-                Text("메뉴 막대 편집").font(.headline)
+                Text("노치 카드 편집").font(.headline)
                 if popupWidth > 500 {
                     Text("화살표를 끌어 카드 너비 조절").font(.callout).foregroundStyle(.secondary)
                 }
@@ -155,9 +154,12 @@ struct MenuBarView: View {
                     .tint(.accentColor)
                     .keyboardShortcut(.defaultAction)
             } else {
+                Button { controller.show(.tools) } label: {
+                    Image(systemName: "chevron.left").frame(width: 22, height: 26)
+                }.help("빠른 제어로 돌아가기").accessibilityLabel("빠른 제어로 돌아가기")
                 Button { open(.overview) } label: {
                     HStack(spacing: 9) {
-                        RobotEyes(expression: .awake, size: 6, tint: look.tint).frame(width: 28)
+                        if popupWidth > 440 { RobotEyes(expression: .awake, size: 6, tint: look.tint).frame(width: 28) }
                         Text("BetterMac").font(.system(size: 17, weight: .bold, design: .rounded))
                     }.contentShape(Rectangle())
                 }
@@ -172,12 +174,20 @@ struct MenuBarView: View {
                     .background(.primary.opacity(0.07), in: Capsule())
                 }
                 .disabled(visibleItems.isEmpty)
-                .accessibilityLabel("메뉴 막대 편집")
+                .accessibilityLabel("노치 카드 편집")
+                Button { controller.pinned.toggle() } label: {
+                    Image(systemName: controller.pinned ? "pin.fill" : "pin").frame(width: 24, height: 26)
+                }
+                .accessibilityLabel(controller.pinned ? "고정 해제" : "노치 고정")
+                .help(controller.pinned ? "고정 해제" : "노치 고정")
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName: "power").frame(width: 24, height: 26).contentShape(Rectangle())
                 }
                 .disabled(model.helperBatchStage != nil)
                 .help("BetterMac 종료").accessibilityLabel("BetterMac 종료")
+                Button { controller.close() } label: {
+                    Image(systemName: "xmark").frame(width: 24, height: 26).contentShape(Rectangle())
+                }.help("노치 접기").accessibilityLabel("노치 접기")
             }
         }
         .buttonStyle(.plain)
@@ -302,6 +312,8 @@ struct SummaryPackedLayout: Layout {
         self.spacing = spacing
     }
 
+    var panelWidth: CGFloat { max(340, CGFloat(grid.columns) * 224 + 24) }
+
     var hasTrailingSpace: Bool {
         grid.columns == 3 && !grid.cells.contains { $0.row == grid.rows - 1 && $0.column + $0.span == grid.columns }
     }
@@ -325,7 +337,7 @@ struct SummaryPackedLayout: Layout {
     }
 }
 
-private struct TurbineQuickControl: View {
+struct TurbineQuickControl: View {
     @ObservedObject var model: AppModel
     var compact = false
     @AppStorage("SelectedFanPresetID") private var selectedPresetID = FanPreset.automatic.rawValue

@@ -23,7 +23,6 @@ extension View {
 
 struct SummaryHeading: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.openWindow) private var openWindow
     @State private var hovered = false
     let item: MenuBarItem
     let title: String
@@ -31,9 +30,7 @@ struct SummaryHeading: View {
 
     var body: some View {
         Button {
-            model.selectFeature(item.feature)
-            NSApp.activate(ignoringOtherApps: true)
-            openWindow(id: "settings")
+            model.openFeature(item.feature)
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: item.symbol).font(.system(size: 13, weight: .semibold))

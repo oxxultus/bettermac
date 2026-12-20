@@ -3,8 +3,6 @@ import Charts
 
 struct NetworkView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var revealHistory = false
     @State private var confirmClearHistory = false
 
     var body: some View {
@@ -39,19 +37,7 @@ struct NetworkView: View {
                               helpText: "최근 30건의 속도 측정 결과가 이 Mac에 저장됩니다.",
                               actionTitle: "기록 삭제", actionSymbol: "trash",
                               actionDisabled: model.isTestingSpeed, action: { confirmClearHistory = true }) {
-                    Chart(model.speedTestHistory) { sample in
-                        LineMark(x: .value("시간", sample.date), y: .value("다운로드", sample.downloadMbps))
-                            .foregroundStyle(by: .value("항목", "다운로드"))
-                            .symbol(by: .value("항목", "다운로드"))
-                        LineMark(x: .value("시간", sample.date), y: .value("업로드", sample.uploadMbps))
-                            .foregroundStyle(by: .value("항목", "업로드"))
-                            .symbol(by: .value("항목", "업로드"))
-                    }
-                    .chartYAxisLabel("Mbps")
-                    .frame(height: 125)
-                    .scaleEffect(x: revealHistory || reduceMotion ? 1 : 0.001, anchor: .leading)
-                    .opacity(revealHistory || reduceMotion ? 1 : 0.35)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: revealHistory)
+                    SpeedHistoryChart(samples: model.speedTestHistory)
                 }
                 .alert("측정 기록을 모두 삭제할까요?", isPresented: $confirmClearHistory) {
                     Button("취소", role: .cancel) {}
@@ -93,9 +79,34 @@ struct NetworkView: View {
                 }
             }
         }
-        .onAppear {
-            if reduceMotion { revealHistory = true }
-            else { withAnimation(.easeOut(duration: 0.7)) { revealHistory = true } }
+    }
+}
+
+struct SpeedHistoryChart: View {
+    let samples: [SpeedTestSample]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealed = Set<UUID>()
+
+    var body: some View {
+        let peak = samples.reduce(1.0) { max($0, $1.downloadMbps, $1.uploadMbps) }
+        Chart(samples) { sample in
+            let visible = reduceMotion || revealed.contains(sample.id)
+            LineMark(x: .value("시간", sample.date), y: .value("다운로드", visible ? sample.downloadMbps : 0))
+                .foregroundStyle(by: .value("항목", "다운로드"))
+                .symbol(by: .value("항목", "다운로드"))
+            LineMark(x: .value("시간", sample.date), y: .value("업로드", visible ? sample.uploadMbps : 0))
+                .foregroundStyle(by: .value("항목", "업로드"))
+                .symbol(by: .value("항목", "업로드"))
+        }
+        .chartYScale(domain: 0...(peak * 1.1))
+        .chartYAxisLabel("Mbps")
+        .frame(height: 125)
+        .task(id: samples.map(\.id)) {
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.55)) {
+                revealed = Set(samples.map(\.id))
+            }
         }
     }
 }

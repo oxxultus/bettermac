@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RobotEyes: View {
+    @Environment(\.colorScheme) private var scheme
     enum Expression { case awake, drop, busy, happy }
     let expression: Expression
     var size: CGFloat = 14
@@ -12,10 +13,10 @@ struct RobotEyes: View {
         HStack(spacing: size * 1.45) {
             ForEach(0..<2) { i in
                 if expression == .happy {
-                    Circle().trim(from: 0.5, to: 1).stroke(.white, style: StrokeStyle(lineWidth: size * 0.34, lineCap: .round))
+                    Circle().trim(from: 0.5, to: 1).stroke(Color.primary, style: StrokeStyle(lineWidth: size * 0.34, lineCap: .round))
                         .frame(width: size * 1.25, height: size * 1.25).offset(y: size * 0.34)
                 } else {
-                    Capsule().fill(LinearGradient(colors: [.white, .white, tint], startPoint: .top, endPoint: .bottom))
+                    Capsule().fill(LinearGradient(colors: [.primary, .primary, tint], startPoint: .top, endPoint: .bottom))
                         .frame(width: size, height: size * (expression == .busy ? 0.28 : expression == .drop ? 1 : 1.95))
                         .offset(y: expression == .awake && !reduceMotion ? (i == 0 ? 2 : -2) : 0)
                 }
@@ -23,13 +24,14 @@ struct RobotEyes: View {
         }
         .frame(height: size * 2.25)
         .offset(reduceMotion ? .zero : offset)
-        .shadow(color: tint.opacity(0.8), radius: size * 0.4)
-        .shadow(color: tint.opacity(0.45), radius: size)
+        .shadow(color: tint.opacity(scheme == .light ? 0.2 : 0.8), radius: size * 0.4)
+        .shadow(color: tint.opacity(scheme == .light ? 0.12 : 0.45), radius: size)
         .accessibilityHidden(true)
     }
 }
 
 private struct NotchPreview: View {
+    @Environment(\.colorScheme) private var scheme
     @ObservedObject var look: MacLook
     @State private var offset = CGSize.zero
     var body: some View {
@@ -56,10 +58,10 @@ private struct NotchPreview: View {
                 if look.notch {
                     VStack(spacing: 7) {
                         Circle().fill(Color(rgb: 0x142037)).frame(width: 7, height: 7)
-                        if look.eyes { RobotEyes(expression: .awake, size: 13, offset: offset, tint: look.tint) }
+                        if look.eyes { RobotEyes(expression: .awake, size: 13, offset: offset, tint: scheme.notchTint(look.tint)) }
                     }
                     .frame(width: 182, height: look.eyes ? 81 : 25)
-                    .background(Color.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 20, bottomTrailingRadius: 20))
+                    .background(scheme.notchSurface, in: UnevenRoundedRectangle(bottomLeadingRadius: 20, bottomTrailingRadius: 20))
                     .shadow(color: .black.opacity(0.38), radius: 10, y: 5)
                 }
                 Text(!look.notch ? "노치가 꺼져 있습니다" : look.eyes ? "마우스를 올리면 눈이 나타납니다" : "화면 상단을 클릭해 도구를 여세요")
@@ -77,6 +79,7 @@ private struct NotchPreview: View {
 }
 
 struct AppearanceView: View {
+    @EnvironmentObject private var model: AppModel
     @ObservedObject private var look = MacLook.shared
     @State private var screens = NSScreen.screens
     @Environment(\.colorScheme) private var scheme
@@ -90,7 +93,7 @@ struct AppearanceView: View {
                     Spacer()
                     Picker("화면 모드", selection: $look.mode) {
                         ForEach(WindowTone.allCases, id: \.self) { mode in Text(mode.rawValue).tag(mode) }
-                    }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 316)
+                    }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 316, alignment: .trailing)
                 }
                 Divider()
                 HStack(spacing: 9) {
@@ -113,7 +116,7 @@ struct AppearanceView: View {
                 }
             }
             section("노치") {
-                Toggle(isOn: $look.notch) { detail("노치 사용", "클릭하면 도구를 열고, 사진을 끌어오면 변환을 준비합니다.") }
+                Toggle(isOn: $look.notch) { detail("노치 사용", "화면 상단 중앙을 클릭해 카드를 열거나 사진을 놓아 변환하세요. 노치를 끄면 Dock에 앱이 표시됩니다.") }
                 Divider()
                 Toggle(isOn: $look.eyes) { detail("눈으로 반응하기", "동작 줄이기를 켜면 눈이 움직이지 않습니다.") }.disabled(!look.notch)
                 Divider()
@@ -128,9 +131,43 @@ struct AppearanceView: View {
                         if !look.screen.isEmpty && !screens.contains(where: { $0.notchIdentifier == look.screen }) {
                             Text("연결 대기 중").tag(look.screen)
                         }
-                    }.labelsHidden().frame(maxWidth: 190).disabled(!look.notch)
+                    }.labelsHidden().frame(maxWidth: 190, alignment: .trailing).disabled(!look.notch)
                 }
             }.toggleStyle(.switch)
+            section("노치 빠른 제어") {
+                let features = look.quick.order.filter(model.isFeatureEnabled)
+                HStack {
+                    Text("왼쪽부터 표시할 순서를 정하세요. 여기서 숨겨도 기능은 계속 작동합니다.")
+                        .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("빠른 제어 열기") { model.openQuickControls.send() }
+                        .disabled(!look.notch).fixedSize()
+                }
+                if features.isEmpty {
+                    Button("일반 설정에서 기능 켜기") { model.openFeature(.appSettings) }
+                }
+                ForEach(features) { feature in
+                    HStack(spacing: 12) {
+                        Image(systemName: feature.symbol).frame(width: 20).foregroundStyle(.tint)
+                        Text(feature.quickTitle)
+                        Spacer()
+                        ForEach([-1, 1], id: \.self) { step in
+                            Button { look.quick.move(feature, by: step, among: features) } label: {
+                                Image(systemName: step < 0 ? "chevron.up" : "chevron.down").frame(width: 16)
+                            }
+                            .disabled(feature == (step < 0 ? features.first : features.last))
+                            .accessibilityLabel(feature.quickTitle + (step < 0 ? " 앞으로 이동" : " 뒤로 이동"))
+                        }
+                        Toggle("\(feature.quickTitle) 표시", isOn: Binding(
+                            get: { !look.quick.hidden.contains(feature) },
+                            set: { value in
+                                if value { look.quick.hidden.remove(feature) }
+                                else { look.quick.hidden.insert(feature) }
+                            }
+                        )).labelsHidden().toggleStyle(.switch)
+                    }
+                }
+            }
             section("앱 아이콘") {
                 ForEach(["D", "L"], id: \.self) { base in
                     HStack(spacing: 6) {

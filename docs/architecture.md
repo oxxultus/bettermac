@@ -57,9 +57,9 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 | 네트워크 | [Network](../BetterMac/Presentation/Features/Network) | `network` | 전송량 조회와 속도 측정 취소, Wi-Fi 상태 유지 |
 | 파일 변환 | [Conversion](../BetterMac/Presentation/Features/Conversion) | `conversion` | 진행 중인 변환 취소, 이미 저장한 파일 유지 |
 
-일반 설정 → 기능 관리에는 여섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·메뉴 막대에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요, 모양과 노치, 일반 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
+일반 설정 → 기능 관리에는 여섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·노치에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요, 모양과 노치, 일반 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
 
-[첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 사이드바, 노치와 메뉴 카드는 같은 변환 작업을 관찰합니다.
+[첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 빠른 제어는 활성화된 기능에서 사용자가 숨긴 항목을 제외합니다. 표시 순서와 숨김 상태는 `NotchOrder`와 `NotchHidden`에 저장하고 전체 카드의 `MenuBarItems`와 `MenuBarCardWidths`는 유지합니다. 두 화면은 같은 제어 컴포넌트를 사용합니다. 노치를 끄면 Dock에 앱을 표시하고 노치를 다시 켜면 기존 Dock 설정을 복원합니다.
 
 ## Xcode에서 한 기능만 확인하기
 

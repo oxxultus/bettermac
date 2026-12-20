@@ -3,12 +3,18 @@ import SwiftUI
 
 @MainActor
 final class NotchController: ObservableObject {
-    enum Mode { case resting, glance, tools, drop, convert }
+    enum Mode { case resting, glance, tools, summary, drop }
     @Published private(set) var mode = Mode.resting
     @Published private(set) var topInset: CGFloat = 0
+    @Published private(set) var retracting = false
     @Published var pinned = false
     @Published private(set) var dragLabel = ""
-    private let panel = NSPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless],
+    @Published private(set) var selected: Feature?
+    @Published private(set) var cardHeightLimit: CGFloat = 560
+    @Published private(set) var grid = NotchGrid(features: [], screenWidth: 800)
+    private var summarySize: CGSize?
+    private var outsideClick: Any?
+    private let panel = NotchPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless],
                                 backing: .buffered, defer: false)
     private var subscriptions = Set<AnyCancellable>()
     private var dismissal: Task<Void, Never>?
@@ -31,6 +37,7 @@ final class NotchController: ObservableObject {
         panel.isMovable = false
         let host = NotchHost(rootView: NotchView(controller: self, model: model, look: look, photos: model.photos))
         host.controller = self
+        panel.onEscape = { [weak self] in self?.back() }
         host.sizingOptions = []
         host.registerForDraggedTypes([.fileURL])
         panel.contentView = host
@@ -38,76 +45,150 @@ final class NotchController: ObservableObject {
             look.$notch.map { _ in () }.eraseToAnyPublisher(),
             look.$screen.map { _ in () }.eraseToAnyPublisher(),
             model.$needsSetup.map { _ in () }.eraseToAnyPublisher(),
+            look.$quick.map { _ in () }.eraseToAnyPublisher(),
             model.$disabledFeatures.map { _ in () }.eraseToAnyPublisher(),
             NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification).map { _ in () }.eraseToAnyPublisher()
         ]).receive(on: RunLoop.main).sink { [weak self] in self?.reposition() }.store(in: &subscriptions)
+        NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
+            .sink { [weak self] notification in
+                guard let self, !self.pinned, self.panel.interactive,
+                      let window = notification.object as? NSWindow, window !== self.panel,
+                      window.isVisible, window.styleMask.contains(.titled), !(window is NSPanel),
+                      window.parent == nil, window.sheetParent == nil, !self.model.photos.isPicking else { return }
+                self.close()
+            }.store(in: &subscriptions)
         model.photos.$message.dropFirst().receive(on: RunLoop.main).sink { [weak self] _ in
-            if self?.mode == .convert { self?.reposition() }
+            if self?.selected == .conversion { self?.reposition() }
         }.store(in: &subscriptions)
-        model.photos.$stage.dropFirst().receive(on: RunLoop.main).sink { [weak self] stage in
-            guard let self, self.mode == .convert else { return }
-            self.reposition()
-            if stage == .finished || stage == .ready { self.panel.orderFrontRegardless() }
+        model.openQuickControls.sink { [weak self] in self?.show(.tools) }.store(in: &subscriptions)
+        model.photos.$isPicking.dropFirst().receive(on: RunLoop.main).sink { [weak self] picking in
+            guard let self, self.selected == .conversion else { return }
+            if picking { self.panel.orderOut(nil) } else { self.reposition() }
         }.store(in: &subscriptions)
+        model.$windowRequest.dropFirst().sink { [weak self] _ in self?.close() }.store(in: &subscriptions)
         reposition()
+    }
+
+    func toggle(_ feature: Feature) {
+        guard mode == .tools, model.isFeatureEnabled(feature) else { return }
+        dismissal?.cancel()
+        retracting = false
+        selected = selected == feature ? nil : feature
+        reposition()
+    }
+
+    func back() {
+        if mode == .summary { show(.tools) }
+        else if let selected { toggle(selected) }
+        else { close() }
+    }
+
+    func fitTools(_ size: CGSize) {
+        guard mode == .summary, size != summarySize else { return }
+        summarySize = size
+        reposition()
+    }
+
+    private func watchOutsideClicks(_ enabled: Bool) {
+        if enabled, outsideClick == nil {
+            outsideClick = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+                guard let self, !self.pinned, !self.model.photos.isPicking else { return }
+                self.close()
+            }
+        } else if !enabled, let outsideClick {
+            NSEvent.removeMonitor(outsideClick)
+            self.outsideClick = nil
+        }
     }
 
     func show(_ next: Mode) {
         dismissal?.cancel()
         guard layersVisible else { return }
+        if retracting { retracting = false }
+        if next == .resting { selected = nil; pinned = false }
+        if next == .summary { summarySize = nil }
         mode = next
         reposition()
+        if next == .tools || next == .summary { panel.makeKey() }
     }
 
     private func reposition() {
         guard layersVisible, let screen = NSScreen.screens.first(where: { $0.notchIdentifier == look.screen }) ?? NSScreen.screens.first else {
+            model.presentedControls = []
+            watchOutsideClicks(false)
             panel.orderOut(nil)
+            selected = nil
             mode = .resting
             pinned = false
             return
         }
-        if (mode == .drop || mode == .convert) && !model.isFeatureEnabled(.conversion) { mode = .resting }
+        let newGrid = NotchGrid(features: look.quick.visible.filter(model.isFeatureEnabled), screenWidth: screen.frame.width)
+        if newGrid != grid { grid = newGrid }
+        if mode != .summary { model.presentedControls = mode == .tools ? Set(grid.features) : [] }
+        if let selected, !model.isFeatureEnabled(selected) || (!grid.features.contains(selected) && selected != .conversion) {
+            self.selected = nil
+        }
+        if mode == .drop && !model.isFeatureEnabled(.conversion) { mode = .resting }
+        panel.interactive = mode == .tools || mode == .summary
+        watchOutsideClicks(panel.interactive)
         let camera = screen.safeAreaInsets.top
         let inset = max(24, camera)
-        topInset = inset
+        if topInset != inset { topInset = inset }
+        let limit = max(176, screen.frame.maxY - screen.visibleFrame.minY - inset - 146)
+        if cardHeightLimit != limit { cardHeightLimit = limit }
         let width: CGFloat, height: CGFloat
         switch mode {
         case .resting:
             width = camera > 0 ? 192 : 140
             height = camera > 0 ? camera + 3 : 7
-        case .glance: width = 220; height = inset + 54
-        case .tools: width = 522; height = inset + 192
+        case .glance: width = 300; height = inset + 54
+        case .tools:
+            width = grid.width
+            let extra: CGFloat = selected == .conversion ? (model.photos.message == nil ? 176 : 220) : 176
+            height = inset + 192 + CGFloat(grid.rows - 1) * 116 + (selected == nil ? 0 : 10 + extra)
+        case .summary:
+            let layout = SummaryPackedLayout(spans: model.visibleMenuBarItems.map(model.menuBarWidth))
+            width = summarySize?.width ?? layout.panelWidth
+            height = inset + (summarySize?.height ?? (min(limit, max(176, layout.height)) + 119))
         case .drop: width = 392; height = inset + 154
-        case .convert: width = 462; height = inset + (model.photos.message == nil ? 214 : 258)
         }
         let w = min(width, screen.frame.width)
         let frame = NSRect(x: (screen.frame.midX - w / 2).rounded(), y: screen.frame.maxY - height, width: w, height: height)
-        if panel.frame != frame { panel.setFrame(frame, display: true) }
-        if !panel.isVisible { panel.orderFrontRegardless() }
+        if panel.frame != frame { panel.setFrame(frame, display: false) }
+        if !panel.isVisible, !(selected == .conversion && model.photos.isPicking) { panel.orderFrontRegardless() }
     }
 
     func entered() {
         dismissal?.cancel()
+        if retracting { retracting = false }
         if mode == .resting { show(.glance) }
+    }
+
+    private var canRetract: Bool {
+        mode == .glance || (mode == .tools && selected == nil && !pinned)
     }
 
     func exited() {
         dismissal?.cancel()
-        guard !pinned, mode == .glance || mode == .tools else { return }
+        guard canRetract else { return }
         dismissal = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(370))
-            guard !Task.isCancelled, let self, !self.pinned, !self.panel.frame.contains(NSEvent.mouseLocation) else { return }
+            try? await Task.sleep(for: .milliseconds(85))
+            guard !Task.isCancelled, let self, self.canRetract, !self.panel.frame.contains(NSEvent.mouseLocation) else { return }
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                self.retracting = true
+                try? await Task.sleep(for: .milliseconds(175))
+                guard !Task.isCancelled, self.canRetract, self.retracting else { return }
+            }
             self.show(.resting)
         }
     }
 
     func close() {
-        pinned = false
+        guard mode != .resting else { return }
         show(.resting)
     }
 
     func open(_ feature: Feature) {
-        close()
         model.openFeature(feature)
     }
 
@@ -129,9 +210,17 @@ final class NotchController: ObservableObject {
     func drop(_ urls: [URL]) -> Bool {
         guard mode == .drop, model.photos.enabled, !urls.isEmpty else { return false }
         model.photos.load(urls)
-        show(.convert)
+        selected = .conversion
+        show(.tools)
         return true
     }
+}
+
+private final class NotchPanel: NSPanel {
+    var interactive = false
+    var onEscape: (() -> Void)?
+    override var canBecomeKey: Bool { interactive }
+    override func cancelOperation(_ sender: Any?) { onEscape?() }
 }
 
 private final class NotchHost: NSHostingView<NotchView> {

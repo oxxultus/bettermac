@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import BetterMacDomain
 
@@ -7,6 +8,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var needsSetup = SetupPreferences.needsSetup()
     let photos = PhotoConversion()
     @Published var windowRequest = 0
+    let openQuickControls = PassthroughSubject<Void, Never>()
 
     func openFeature(_ feature: Feature) {
         selectFeature(feature)
@@ -92,7 +94,9 @@ final class AppModel: ObservableObject {
     }
     @Published var brightness = 68.0
     @Published var launchAtLogin = true
-    @Published var menuBarOnly = UserDefaults.standard.object(forKey: "MenuBarOnly") as? Bool ?? true
+    @Published var hideDockIcon = UserDefaults.standard.object(forKey: "MenuBarOnly") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(hideDockIcon, forKey: "MenuBarOnly") }
+    }
     @Published var preventSleep = false
     @Published var preventSleepWithLidClosed = storedBool("PreventSleepWithLidClosed", default: false) {
         didSet {
@@ -217,9 +221,9 @@ final class AppModel: ObservableObject {
     var speedTestTask: Task<Void, Never>?
     var previousNetworkCounters: (received: UInt64, sent: UInt64, date: Date)?
     private var screenChangeObserver: NSObjectProtocol?
-    var menuBarPresented = false {
+    var presentedControls = Set<Feature>() {
         didSet {
-            if menuBarPresented && !oldValue && visibleMenuBarItems.contains(.networkSpeed),
+            if presentedControls.contains(.network), !oldValue.contains(.network),
                let previousNetworkCounters, Date().timeIntervalSince(previousNetworkCounters.date) >= 5 {
                 requestNetworkRefresh()
             }
@@ -284,7 +288,7 @@ final class AppModel: ObservableObject {
                 self.resumeHelperSetupIfNeeded()
                 self.syncLidTimer()
                 let hasVisibleWindow = NSApplication.shared.windows.contains { $0.isVisible && $0.canBecomeKey }
-                guard self.menuBarPresented || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {
+                guard !self.presentedControls.isEmpty || hasVisibleWindow || self.pollTick.isMultiple(of: 6) else {
                     if self.isFeatureEnabled(.battery), self.autoDischarge, self.batteryLimitObservation.target != nil {
                         self.observeBatteryLimit(self.services.battery.snapshot())
                     }

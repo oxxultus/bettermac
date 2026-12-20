@@ -186,3 +186,8 @@ At 14:45, target 70% was reached: IOKit reported SOC 70, Amperage 0, IsCharging 
 
 - Settings and the Volt page use the same activation and restore path. On successful OFF the app persists the disabled feature, stops battery sampling and routine control probes, and retains the saved charge limit. A failed restore keeps Volt visible and enabled. Helper registration and Zolpidem's separate lid lease remain available.
 - A local harness using simulated connections checked failed and successful restore replies, skipped reads after OFF and resubmission of the saved 65% limit when re-enabled. It did not exercise PowerUI, SMC or the installed helpers. No backend or helper binary changed. Live OFF/ON, charge inhibition at the saved limit, and concurrent closed-lid operation still need hardware verification.
+
+## 0.6.0 · In-app update continuity (2026-12-21)
+
+- A signed Sparkle update from 0.5.5 to 0.6.0 preserved the app and helper policy, including a saved 65% limit. Both bundled helper processes remained running. The app reported a hold and macOS reported AC connected, 65% and not charging. Fan telemetry resumed on both channels.
+- This observation does not establish that inhibition caused the hold. No new control request, forced discharge, OFF/ON cycle or lid transition was induced. The notch uses the existing control views and does not implement a second charging path.

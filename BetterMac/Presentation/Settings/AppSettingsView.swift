@@ -74,6 +74,7 @@ struct AppSettingsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var document: LegalDocument?
     @State private var guide = false
+    @ObservedObject private var look = MacLook.shared
 
     var body: some View {
         VStack(spacing: 16) {
@@ -87,15 +88,18 @@ struct AppSettingsView: View {
             UpdateCard()
             AppManagementCard(model: model)
             MenuBarCustomizationCard(model: model)
-            DashboardCard(title: "앱 실행", symbol: "power", minimumHeight: 0, helpText: "메뉴 막대에서만 실행하면 Dock에서 BetterMac 아이콘이 숨겨집니다.") {
+            DashboardCard(title: "앱 실행", symbol: "power", minimumHeight: 0, helpText: "노치를 끄면 앱을 다시 열 수 있도록 Dock에 BetterMac을 표시합니다.") {
                 Toggle("로그인할 때 BetterMac 열기", isOn: Binding(
                     get: { model.launchAtLogin },
                     set: { model.setLaunchAtLogin($0) }
                 ))
-                Toggle("메뉴 막대에서만 실행", isOn: Binding(
-                    get: { model.menuBarOnly },
-                    set: { model.setMenuBarOnly($0) }
-                ))
+                Toggle("노치 사용 중 Dock 아이콘 숨기기", isOn: Binding(
+                    get: { look.notch && model.hideDockIcon },
+                    set: { model.hideDockIcon = $0 }
+                )).disabled(!look.notch)
+                if !look.notch {
+                    Text("노치가 꺼져 있어 Dock에 BetterMac이 표시됩니다.").foregroundStyle(.secondary)
+                }
             }
             DashboardCard(title: "개인정보 및 약관", symbol: "hand.raised", minimumHeight: 0) {
                 HStack(spacing: 16) {
@@ -161,8 +165,8 @@ private struct MenuBarCustomizationCard: View {
     }
 
     var body: some View {
-        DashboardCard(title: "메뉴 막대 구성", symbol: "menubar.rectangle", minimumHeight: 0,
-                      helpText: "화살표로 순서를 바꾸거나 메뉴 막대의 편집 화면에서 카드를 드래그하세요. 빈칸에는 뒤에 있는 1열 카드가 먼저 들어갑니다.") {
+        DashboardCard(title: "노치 전체 카드 구성", symbol: "rectangle.topthird.inset.filled", minimumHeight: 0,
+                      helpText: "화살표로 순서를 바꾸거나 노치의 전체 카드 편집 화면에서 카드를 드래그하세요. 빈칸에는 뒤에 있는 1열 카드가 먼저 들어갑니다.") {
             VStack(alignment: .leading, spacing: 12) {
                 if visible.isEmpty {
                     Text("표시할 카드가 없습니다. 카드를 추가하거나 위의 기능 관리에서 기능을 켜세요.")
@@ -183,7 +187,7 @@ private struct MenuBarCustomizationCard: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("메뉴 막대 배치 미리보기")
+                    .accessibilityLabel("노치 배치 미리보기")
 
                     ForEach(visible) { item in
                         row(item, included: true)
@@ -245,7 +249,7 @@ private struct MenuBarCustomizationCard: View {
             }
             .buttonStyle(.plain)
             .disabled(included && model.menuBarItems.count == 1)
-            .help(included ? "메뉴 막대에서 제거" : "메뉴 막대에 추가")
+            .help(included ? "노치에서 제거" : "노치에 추가")
             .accessibilityLabel("\(item.title) \(included ? "제거" : "추가")")
         }
         .frame(minHeight: 26)

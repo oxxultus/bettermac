@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BetterMac — 메뉴 막대와 위젯으로 맥을 제어하세요</title>
-  <meta name="description" content="Apple Silicon Mac에서 밝기와 음량을 바꾸고, 네트워크 속도와 배터리를 확인하세요. 데스크탑 위젯을 추가하고 Apple 공증을 받은 DMG로 설치할 수 있습니다.">
+  <meta name="description" content="Apple Silicon Mac에서 밝기를 조절하고, 네트워크 속도와 배터리를 확인하세요. 데스크탑 위젯을 추가하고 Apple 공증을 받은 DMG로 설치할 수 있습니다.">
   <meta property="og:title" content="BetterMac — 메뉴 막대와 위젯으로 맥을 제어하세요">
   <meta property="og:description" content="자주 쓰는 설정을 내 방식대로 배치하는 Apple Silicon용 메뉴 막대 앱.">
   <meta property="og:image" content="https://oxxultus.github.io/bettermac/assets/popup.png">
@@ -34,18 +34,18 @@
       <div class="wrap stage">
         <div class="intro">
           <h1 id="headline">내 맥의 제어판을<br><span>원하는 자리에.</span></h1>
-          <p>메뉴 막대에서 밝기와 음량을 조절하고, 데스크탑 위젯에서 배터리와 팬을 확인하거나 잠자기 타이머를 시작하세요.</p>
+          <p>메뉴 막대에서 밝기와 충전 상한을 조절하고, 데스크탑 위젯에서 배터리와 팬을 확인하거나 잠자기 타이머를 시작하세요.</p>
           <div class="actions">
-            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg">
+            <a class="primary" href="https://github.com/oxxultus/bettermac/releases/download/v0.5.0/BetterMac-0.5.0-arm64.dmg">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>DMG 다운로드
             </a>
             <a class="guide" href="#install">설치 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           </div>
-          <small>v0.4.4 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
+          <small>v0.5.0 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
         </div>
         <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
           <div class="screens">
-            <img id="preview" src="assets/popup.png" width="1396" height="1236" fetchpriority="high" alt="밝은 화면에 배터리, 팬, 밝기, 잠자기, 네트워크와 음량 카드가 배치된 메뉴 막대 앱">
+            <img id="preview" src="assets/popup.png" width="1392" height="1248" fetchpriority="high" alt="밝은 화면에 배터리, 팬, 밝기, 잠자기, 네트워크 카드가 배치된 메뉴 막대 앱">
           </div>
           <figcaption hidden>
             <div role="group" aria-label="앱 화면 선택">
@@ -91,10 +91,6 @@
           <h3>디스플레이</h3><p>화면별로 밝기와 해상도, 주사율을 선택하세요. 외장 모니터의 밝기 조절은 연결 방식과 DDC 지원에 따라 달라집니다.</p>
         </article>
         <article>
-          <svg class="blue" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h6l7-6v20l-7-6H3Zm18-1q5 5 0 10m4-14q9 9 0 18"/></svg>
-          <h3>오디오</h3><p>스피커와 헤드폰 사이에서 출력 장치를 바꾸고, 음량을 조절하거나 바로 음소거하세요.</p>
-        </article>
-        <article>
           <svg class="teal" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="2.5"/><path d="M14 12C9-1 28 1 20 11l-2 2m2 1c13-5 11 14 1 6l-2-2m-1 2C23 33 4 31 12 21l2-2m-2-1C-1 23 1 4 11 12l2 2"/></svg>
           <h3>팬과 온도</h3><p>헬퍼로 센서 온도와 팬별 RPM을 읽습니다. 제어할 수 있는 팬에서만 프리셋과 온도별 속도 설정이 열립니다.</p>
         </article>
@@ -125,11 +121,11 @@
         <h2 id="install-title">맥에 설치하기</h2>
         <p class="lead">Developer ID로 서명하고 Apple 공증을 받은 설치 파일입니다. Xcode 없이 사용할 수 있습니다.</p>
         <div class="policy-links"><a href="privacy.html"><strong>개인정보 처리방침</strong></a><a href="terms.html">이용약관</a></div>
-        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.4.4">v0.4.4 릴리스 정보 <span aria-hidden="true">↗</span></a>
+        <a class="guide" href="https://github.com/oxxultus/bettermac/releases/tag/v0.5.0">v0.5.0 릴리스 정보 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="steps">
         <ol class="install-list">
-          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg">BetterMac 0.4.4 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
+          <li><a href="https://github.com/oxxultus/bettermac/releases/download/v0.5.0/BetterMac-0.5.0-arm64.dmg">BetterMac 0.5.0 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
           <li>BetterMac을 Applications 폴더로 끌어 놓으세요.</li>
           <li>응용 프로그램에서 BetterMac을 열고 메뉴 막대 아이콘을 클릭하세요.</li>
         </ol>
@@ -139,7 +135,7 @@
         </details>
         <details>
           <summary>소스에서 직접 빌드하려면?</summary>
-          <p>Xcode를 설치한 후 터미널에서 아래 명령을 실행하세요. 위젯 데이터 공유와 헬퍼 설치에는 팀 서명이 필요합니다.</p>
+          <p>Xcode와 Apple Silicon용 Rust를 설치한 후 터미널에서 아래 명령을 실행하세요. 위젯 데이터 공유와 헬퍼 설치에는 팀 서명이 필요합니다.</p>
         <div class="terminal">
           <div><span>Terminal</span><button id="copy" hidden>명령어 복사</button></div>
           <pre><code id="commands">git clone https://github.com/oxxultus/bettermac.git
@@ -156,14 +152,14 @@ bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMa
         </details>
         <details>
           <summary>충전과 팬 제어도 사용하려면?</summary>
-          <p>DMG에는 서명된 헬퍼가 포함되어 있습니다. 볼트 또는 터빈에서 필요한 헬퍼만 설치하세요. 이때 Mac 관리자 승인이 필요합니다.</p>
+          <p>응용 프로그램에서 처음 실행하면 지원하는 배터리·팬 헬퍼의 등록을 요청합니다. macOS가 승인을 요구하면 시스템 설정에서 허용하세요. 기존 헬퍼는 계속 쓸 수 있으며 설정 → 헬퍼 관리 → 앱에 통합에서 전환할 수 있습니다.</p>
           <p>MacBook은 졸피뎀에서 ‘화면을 닫아도 잠자기 방지’를 켜고 배터리 헬퍼 8 이상을 설치하세요. 앱, 메뉴 막대, 위젯에서 타이머를 시작하면 적용됩니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에는 타이머를 끄세요.</p>
           <a href="https://github.com/oxxultus/bettermac#helpers">인증서 선택과 헬퍼 관리 방법 ↗</a>
         </details>
         <details>
           <summary>업데이트하거나 삭제하려면?</summary>
           <p>메뉴 막대나 사이드바에서 설정 오른쪽의 업데이트 확인 아이콘을 누르세요. 새 버전이 있으면 파란 다운로드 버튼으로 바뀝니다. 다운로드 후 설치를 선택하면 앱을 교체하고 다시 엽니다. 자동 확인은 설정 → 앱 업데이트에서 켤 수 있습니다.</p>
-          <p>0.4.1은 설정 → 앱 업데이트에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요. 헬퍼는 업데이트가 표시될 때만 별도로 갱신하세요. 앱 삭제 전에는 각 기능의 관리 메뉴에서 헬퍼를 제거하세요. 복구나 제거에 실패하면 앱을 남겨 두고 오류를 확인하세요.</p>
+          <p>0.4.1은 설정 → 앱 업데이트에서 설치하고, 0.4.0 이하는 DMG로 한 번 교체하세요. 재실행 후 헬퍼 업데이트를 확인합니다. 승인이 필요하거나 작업이 보류되면 설정 → 헬퍼 관리에서 확인하세요. 삭제할 때는 같은 화면에서 BetterMac 제거를 선택하세요. Finder에서 앱만 지우면 헬퍼가 남을 수 있습니다.</p>
         </details>
       </div>
     </section>

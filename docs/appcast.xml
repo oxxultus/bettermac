@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.4.4</title>
-      <description><![CDATA[<p><strong>화면을 닫아도 잠자기 방지</strong></p><p>졸피뎀에서 옵션을 켜고 타이머를 시작하세요. 앱과 메뉴 막대, 위젯이 같은 설정을 사용합니다. 타이머가 끝나면 이 요청을 해제합니다.</p><p>이 옵션은 기본으로 꺼져 있으며 배터리 헬퍼 8이 필요합니다. 기존 충전 제한은 헬퍼 7에서도 작동합니다. 수동 잠자기도 제한될 수 있으니 가방에 넣기 전에 타이머를 꺼 주세요.</p>]]></description>
-      <pubDate>Fri, 18 Dec 2026 00:16:38 +0000</pubDate>
-      <sparkle:version>19</sparkle:version>
-      <sparkle:shortVersionString>0.4.4</sparkle:shortVersionString>
+      <title>BetterMac 0.5.0</title>
+      <description><![CDATA[<p>로봇 아이콘과 메뉴 막대 개편, 배터리·팬 헬퍼 통합 관리, 오디오 기능 제거를 포함합니다. 기존 헬퍼는 그대로 유지됩니다. 설정 → 헬퍼 관리에서 앱 내장 방식으로 전환할 수 있으며 macOS 승인이 필요할 수 있습니다.</p>]]></description>
+      <pubDate>Sun, 20 Dec 2026 03:26:56 +0000</pubDate>
+      <sparkle:version>20</sparkle:version>
+      <sparkle:shortVersionString>0.5.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.4.4/BetterMac-0.4.4-arm64.dmg"
-                 sparkle:edSignature="M4JIR5RiNp4xJhsDle/Mxy9EAmzX+PAzoxy7UtUq+VpbztP3BX31BEwx2IGZCsloJ0aW4CXBWiKKdrmMPTjeAA==" length="4106977" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/bettermac/releases/download/v0.5.0/BetterMac-0.5.0-arm64.dmg"
+                 sparkle:edSignature="f5q+JEkC5wG/dWFVbpBBH/vLVztCemjLcSciTJuZihsaRFrQsCUY7NFAkKDK3ncW+oTXTH3ijHJS9jwWEBzWBw==" length="4453641" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: BX2+BpKclxFntXxBpxzHspdbPD0xoSBQxoExNLzFHHbkrdeo5Scma9JsFVlY7lhNdDDs3dqYj+aCSsMaZvINBQ==
-length: 1509
+edSignature: 73e9MBPdE0/F7mCHYA5xSqOB92Yj4STqtF52P3+kNxQVpSxJsjBjS13F8kGMSVdal3TSpfCHsPI5xddDT3gtDg==
+length: 1312
 -->

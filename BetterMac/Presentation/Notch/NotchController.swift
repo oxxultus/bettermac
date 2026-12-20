@@ -40,7 +40,7 @@ final class NotchController: ObservableObject {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.acceptsMouseMovedEvents = true
         panel.isMovable = false
-        let host = NotchHost(rootView: NotchView(controller: self, model: model, look: look, photos: model.photos))
+        let host = NotchHost(rootView: NotchView(controller: self, model: model, look: look, conversion: model.conversion))
         host.controller = self
         panel.onEscape = { [weak self] in self?.back() }
         host.sizingOptions = []
@@ -62,14 +62,18 @@ final class NotchController: ObservableObject {
                 guard let self, !self.pinned, self.panel.interactive,
                       let window = notification.object as? NSWindow, window !== self.panel,
                       window.isVisible, window.styleMask.contains(.titled), !(window is NSPanel),
-                      window.parent == nil, window.sheetParent == nil, !self.model.photos.isPicking else { return }
+                      window.parent == nil, window.sheetParent == nil, !self.model.conversion.isPicking else { return }
                 self.close()
             }.store(in: &subscriptions)
-        model.photos.$message.dropFirst().receive(on: RunLoop.main).sink { [weak self] _ in
+        model.conversion.$message.dropFirst().receive(on: RunLoop.main).sink { [weak self] _ in
             if self?.selected == .conversion { self?.reposition() }
         }.store(in: &subscriptions)
+        model.conversion.$stage.dropFirst().receive(on: RunLoop.main).sink { [weak self] stage in
+            guard let self, self.selected == .conversion, stage == .empty || stage == .running else { return }
+            self.setExpanded(false)
+        }.store(in: &subscriptions)
         model.openQuickControls.sink { [weak self] in self?.show(.tools) }.store(in: &subscriptions)
-        model.photos.$isPicking.dropFirst().receive(on: RunLoop.main).sink { [weak self] picking in
+        model.conversion.$isPicking.dropFirst().receive(on: RunLoop.main).sink { [weak self] picking in
             guard let self, self.selected == .conversion else { return }
             if picking {
                 self.eyes.stop()
@@ -109,7 +113,7 @@ final class NotchController: ObservableObject {
     private func watchOutsideClicks(_ enabled: Bool) {
         if enabled, outsideClick == nil {
             outsideClick = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-                guard let self, !self.pinned, !self.model.photos.isPicking else { return }
+                guard let self, !self.pinned, !self.model.conversion.isPicking else { return }
                 self.close()
             }
         } else if !enabled, let outsideClick {
@@ -159,7 +163,7 @@ final class NotchController: ObservableObject {
         case .glance: width = 300; height = inset + 54
         case .tools:
             width = grid.width
-            let extra: CGFloat = selected == .conversion ? (model.photos.message == nil ? 176 : 220) : 176
+            let extra: CGFloat = selected == .conversion ? (model.conversion.message == nil ? 176 : 220) : 176
             let base = inset + 192 + CGFloat(grid.rows - 1) * 116 + (selected == nil ? 0 : 22 + extra)
             let room = max(64, screen.frame.maxY - screen.visibleFrame.minY - base - 12)
             let target = min(measuredHeight, room)
@@ -171,12 +175,12 @@ final class NotchController: ObservableObject {
         let w = min(width, screen.frame.width)
         let frame = NSRect(x: (screen.frame.midX - w / 2).rounded(), y: screen.frame.maxY - height, width: w, height: height)
         if panel.frame != frame { panel.setFrame(frame, display: false) }
-        if look.eyes, mode != .resting, !model.photos.isPicking, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if look.eyes, mode != .resting, !model.conversion.isPicking, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             eyes.track(origin: CGPoint(x: frame.midX, y: frame.maxY - inset - (mode == .tools ? 26 : 21)))
         } else {
             eyes.stop()
         }
-        if !panel.isVisible, !(selected == .conversion && model.photos.isPicking) { panel.orderFrontRegardless() }
+        if !panel.isVisible, !(selected == .conversion && model.conversion.isPicking) { panel.orderFrontRegardless() }
     }
 
     func entered() {
@@ -214,10 +218,10 @@ final class NotchController: ObservableObject {
     }
 
     func beginDrag(_ urls: [URL]) -> NSDragOperation {
-        guard model.photos.enabled, !model.photos.isPicking, model.photos.stage != .running,
+        guard model.conversion.enabled, !model.conversion.isPicking, model.conversion.stage != .running,
               !urls.isEmpty, urls.count <= 500 else { return [] }
         if mode != .drop { beforeDrop = mode }
-        dragLabel = "\(urls.count)개 · JPEG, PNG, WebP로 변환"
+        dragLabel = "\(urls.count)개 · \(FileSelection.hint(for: urls))"
         show(.drop)
         return .copy
     }
@@ -229,8 +233,8 @@ final class NotchController: ObservableObject {
     }
 
     func drop(_ urls: [URL]) -> Bool {
-        guard mode == .drop, model.photos.enabled, !urls.isEmpty else { return false }
-        model.photos.load(urls)
+        guard mode == .drop, model.conversion.enabled, !urls.isEmpty else { return false }
+        model.conversion.load(urls)
         selected = .conversion
         show(.tools)
         return true

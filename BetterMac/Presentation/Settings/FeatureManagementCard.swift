@@ -43,7 +43,7 @@ struct FeatureManagementCard: View {
         case .turbine: "끄면 온도 측정을 멈추고 팬 속도를 자동으로 조절합니다."
         case .display: "끄면 해상도 미리보기와 소프트웨어 밝기 조절이 해제됩니다."
         case .network: "끄면 전송량과 속도 측정이 멈춥니다. Wi-Fi 연결은 유지됩니다."
-        case .conversion: "끄면 변환이 취소되고 이미 저장된 사진은 유지됩니다."
+        case .conversion: "끄면 변환이 취소되고 이미 저장된 파일은 유지됩니다."
         case .overview, .appearance, .appSettings: ""
         }
     }

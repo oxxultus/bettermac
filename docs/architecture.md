@@ -61,6 +61,12 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 
 [첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 빠른 제어는 활성화된 기능에서 사용자가 숨긴 항목을 제외합니다. 표시 순서와 숨김 상태는 `NotchOrder`와 `NotchHidden`에 저장하고 과거의 `MenuBarItems`와 `MenuBarCardWidths`는 수정하지 않습니다. 미리보기와 실제 노치는 [NotchTile](../BetterMac/Presentation/Notch/NotchTile.swift)을 공유합니다. [세부 제어](../BetterMac/Presentation/Notch/Controls/NotchDisclosure.swift)는 포인터가 머물거나 사용자가 버튼을 누르면 펼쳐집니다. 노치를 끄면 Dock에 앱을 표시하고 노치를 다시 켜면 기존 Dock 설정을 복원합니다.
 
+## 파일 변환
+
+노치와 사이드바는 [FileConversion](../BetterMac/Presentation/Features/Conversion/State/FileConversion.swift)을 공유합니다. [FileSelection](../BetterMac/Adapters/Conversion/ConversionFiles.swift)이 입력 조합을 분류하고 [PhotoEncoder](../BetterMac/Adapters/Conversion/PhotoEncoder.swift)와 [PDFExporter](../BetterMac/Adapters/Conversion/PDFExporter.swift)가 백그라운드에서 저장합니다. 문서 페이지는 [DocumentRenderer](../BetterMac/Adapters/Conversion/DocumentRenderer.swift)가 그립니다.
+
+준비 중 취소하면 선택을 비웁니다. 실행 중 취소하면 작성 중인 임시 PDF를 정리하고 이미 저장한 파일은 유지합니다. Debug 빌드 후 `bash scripts/verify-conversion.sh`로 회전, 크기, 문서 페이지, 혼합 병합, 취소와 덮어쓰기 방지를 확인합니다.
+
 ## Xcode에서 한 기능만 확인하기
 
 1. 실제 장치 없이 확인하려면 Xcode로 `Modules/Package.swift`를 엽니다. [UseCaseTests](../Modules/Tests/BetterMacTests/UseCaseTests.swift)의 테스트 이름 옆 실행 버튼을 누릅니다. 테스트용 포트가 호출 순서와 값을 기록합니다.

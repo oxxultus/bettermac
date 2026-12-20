@@ -2,7 +2,7 @@ import SwiftUI
 
 struct NotchDisclosure: View {
     let feature: Feature
-    @ObservedObject var photos: PhotoConversion
+    @ObservedObject var conversion: FileConversion
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var controller: NotchController
     @State private var hoverTask: Task<Void, Never>?
@@ -15,7 +15,7 @@ struct NotchDisclosure: View {
         case .caffeine: "타이머 설정"
         case .display: "밝기와 디스플레이"
         case .network: "측정 기록"
-        case .conversion: "저장 옵션"
+        case .conversion: conversion.stage == .ready ? "변환 옵션" : "저장 옵션"
         default: feature.title
         }
     }
@@ -107,14 +107,18 @@ struct NotchDisclosure: View {
             }
         case .conversion:
             VStack(alignment: .leading, spacing: 10) {
-                Text(photos.folder.path(percentEncoded: false)).font(.callout).lineLimit(2).truncationMode(.middle)
+                if conversion.stage == .ready {
+                    ConversionOptions(conversion: conversion, compact: true)
+                    Divider()
+                }
+                Text(conversion.folder.path(percentEncoded: false)).font(.callout).lineLimit(2).truncationMode(.middle)
                 HStack {
-                    Button("저장 폴더 선택") { photos.choose(directory: true) }
-                    Button("사진 선택") { photos.choose() }
+                    Button("저장 폴더 선택") { conversion.choose(directory: true) }
+                    Button("파일 선택") { conversion.choose() }
                     Spacer()
                     Text("원본 유지").font(.caption).foregroundStyle(.secondary)
                 }
-            }.disabled(photos.isPicking || photos.stage == .running)
+            }.disabled(conversion.isPicking || conversion.stage == .running)
         default: EmptyView()
         }
     }

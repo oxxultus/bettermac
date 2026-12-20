@@ -116,7 +116,7 @@ struct AppearanceView: View {
                 }
             }
             section("노치") {
-                Toggle(isOn: $look.notch) { detail("노치 사용", "화면 상단 중앙을 클릭해 카드를 열거나 사진을 놓아 변환하세요. 노치를 끄면 Dock에 앱이 표시됩니다.") }
+                Toggle(isOn: $look.notch) { detail("노치 사용", "화면 상단 중앙을 클릭해 카드를 열거나 파일을 놓아 변환하세요. 노치를 끄면 Dock에 앱이 표시됩니다.") }
                 Divider()
                 Toggle(isOn: $look.eyes) { detail("눈으로 반응하기", "동작 줄이기를 켜면 눈이 움직이지 않습니다.") }.disabled(!look.notch)
                 Divider()
@@ -208,7 +208,7 @@ private struct QuickAccessEditor: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 12) {
                     ForEach(visible) { feature in
                         VStack(spacing: 5) {
-                            NotchTile(feature: feature, photos: model.photos)
+                            NotchTile(feature: feature, conversion: model.conversion)
                             HStack(spacing: 4) {
                                 moveButton(feature, by: -1, visible: visible)
                                 Button { look.quick.hidden.insert(feature) } label: {

@@ -11,7 +11,7 @@ extension Feature {
         case .turbine: TurbineView()
         case .network: NetworkView()
         case .caffeine: CaffeineView()
-        case .conversion: ConversionView(photos: model.photos)
+        case .conversion: ConversionView(conversion: model.conversion)
         case .appearance: AppearanceView()
         case .appSettings: AppSettingsView()
         }

@@ -6,7 +6,7 @@ import BetterMacDomain
 final class AppModel: ObservableObject {
     static let shared = AppModel()
     @Published private(set) var needsSetup = SetupPreferences.needsSetup()
-    let photos = PhotoConversion()
+    let conversion = FileConversion()
     @Published var windowRequest = 0
     let openQuickControls = PassthroughSubject<Void, Never>()
 
@@ -220,7 +220,7 @@ final class AppModel: ObservableObject {
 
     init(services: AppServices = .live) {
         self.services = services
-        if needsSetup { photos.setEnabled(false) }
+        if needsSetup { conversion.setEnabled(false) }
         else { startServices() }
     }
 
@@ -236,7 +236,7 @@ final class AppModel: ObservableObject {
     }
 
     private func startServices() {
-        photos.setEnabled(isFeatureEnabled(.conversion))
+        conversion.setEnabled(isFeatureEnabled(.conversion))
         if let data = UserDefaults.standard.data(forKey: "SpeedTestHistory"),
            let history = try? JSONDecoder().decode([SpeedTestSample].self, from: data) {
             speedTestHistory = history

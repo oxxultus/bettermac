@@ -14,20 +14,29 @@ enum PhotoEncoder {
     static let inputs: [UTType] = [.jpeg, .png, .heic, .heif, .webP, .tiff]
 
     enum Failure: LocalizedError {
-        case unsupported, tooLarge, encoding, naming
+        case unsupported, tooLarge, encoding
         var errorDescription: String? {
             switch self {
             case .unsupported: "지원하는 단일 사진을 선택하세요. 손상된 파일이나 애니메이션은 변환할 수 없습니다."
             case .tooLarge: "한 변이 16,383픽셀 이하이고 총 6천만 픽셀 이하인 사진을 선택하세요."
             case .encoding: "이미지를 저장 형식으로 변환하지 못했습니다."
-            case .naming: "같은 이름의 파일이 너무 많습니다. 다른 폴더를 선택하세요."
             }
         }
     }
 
-    static func convert(_ url: URL, to format: PhotoFormat, in folder: URL) throws -> URL {
+    static func convert(_ url: URL, to format: PhotoFormat, in folder: URL,
+                        maxEdge: Int? = nil, percent: Int = 100, quality: Int = 90) throws -> URL {
+        let image = try decode(url, maxEdge: maxEdge, percent: percent)
         try Task.checkCancellation()
-        guard url.isFileURL, folder.isFileURL,
+        let bytes = try encode(image, as: format, quality: min(100, max(1, quality)))
+        return try ConversionFiles.save(url, suffix: format.suffix, folder: folder) {
+            try bytes.write(to: $0, options: .withoutOverwriting)
+        }
+    }
+
+    static func inspect(_ url: URL) throws -> (source: CGImageSource, width: Int, height: Int) {
+        try Task.checkCancellation()
+        guard url.isFileURL,
               try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let type = CGImageSourceGetType(source) as String?, inputs.contains(where: { $0.identifier == type }),
@@ -38,32 +47,26 @@ enum PhotoEncoder {
         guard min(width, height) > 0, max(width, height) <= 16_383, width * height <= 60_000_000 else {
             throw Failure.tooLarge
         }
-        // Decode at the original size, baking in orientation without copying the source's EXIF or GPS.
+        let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+        return (5...8).contains(orientation) ? (source, height, width) : (source, width, height)
+    }
+
+    static func decode(_ url: URL, maxEdge: Int?, percent: Int = 100) throws -> CGImage {
+        let (source, width, height) = try inspect(url)
+        // Downsample during decode, applying EXIF rotation without copying location metadata.
+        let longest = max(width, height) * min(100, max(1, percent)) / 100
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: max(width, height)
+            kCGImageSourceThumbnailMaxPixelSize: max(1, min(longest, maxEdge ?? 16_383))
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
             throw Failure.unsupported
         }
-        try Task.checkCancellation()
-        let bytes = try encode(image, as: format)
-        let base = url.deletingPathExtension().lastPathComponent
-        for index in 1...9999 {
-            try Task.checkCancellation()
-            let name = index == 1 ? base : "\(base) \(index)"
-            let output = folder.appendingPathComponent(name).appendingPathExtension(format.suffix)
-            do {
-                // Reserve the file exclusively, even if another writer picked the same name.
-                try bytes.write(to: output, options: .withoutOverwriting)
-                return output
-            } catch CocoaError.fileWriteFileExists { continue }
-        }
-        throw Failure.naming
+        return image
     }
 
-    private static func encode(_ image: CGImage, as format: PhotoFormat) throws -> Data {
+    private static func encode(_ image: CGImage, as format: PhotoFormat, quality: Int) throws -> Data {
         let width = image.width, height = image.height
         let rect = CGRect(x: 0, y: 0, width: width, height: height)
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -88,7 +91,7 @@ enum PhotoEncoder {
                 }
             }
             var output: UnsafeMutablePointer<UInt8>?
-            let size = WebPEncodeRGBA(rgba, Int32(width), Int32(height), Int32(context.bytesPerRow), 90, &output)
+            let size = WebPEncodeRGBA(rgba, Int32(width), Int32(height), Int32(context.bytesPerRow), Float(quality), &output)
             guard let output, size > 0 else { throw Failure.encoding }
             defer { WebPFree(output) }
             return Data(bytes: output, count: size)
@@ -99,7 +102,8 @@ enum PhotoEncoder {
               let target = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
             throw Failure.encoding
         }
-        CGImageDestinationAddImage(target, result, [kCGImageDestinationLossyCompressionQuality: 0.92] as CFDictionary)
+        let options: [CFString: Any] = format == .jpeg ? [kCGImageDestinationLossyCompressionQuality: Double(quality) / 100] : [:]
+        CGImageDestinationAddImage(target, result, options as CFDictionary)
         guard CGImageDestinationFinalize(target) else { throw Failure.encoding }
         return data as Data
     }

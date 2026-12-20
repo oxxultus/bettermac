@@ -4,7 +4,7 @@ struct NotchView: View {
     @ObservedObject var controller: NotchController
     @ObservedObject var model: AppModel
     @ObservedObject var look: MacLook
-    @ObservedObject var photos: PhotoConversion
+    @ObservedObject var conversion: FileConversion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var systemScheme
     private var scheme: ColorScheme { look.mode.scheme ?? systemScheme }
@@ -13,8 +13,8 @@ struct NotchView: View {
     private var expression: RobotEyes.Expression {
         if controller.mode == .drop { return .drop }
         if controller.selected == .conversion {
-            if photos.stage == .running { return .busy }
-            if photos.stage == .finished && photos.message == nil { return .happy }
+            if conversion.stage == .running { return .busy }
+            if conversion.stage == .finished && conversion.message == nil { return .happy }
         }
         return .awake
     }
@@ -44,13 +44,13 @@ struct NotchView: View {
                     if let selected = controller.selected {
                         VStack(spacing: 0) {
                             controls(selected)
-                            NotchDisclosure(feature: selected, photos: photos)
+                            NotchDisclosure(feature: selected, conversion: conversion)
                         }
                         .id(selected)
                         .transition(.identity)
                     }
                 } else if controller.mode == .drop {
-                    Label("여기에 사진 놓기 · \(controller.dragLabel)", systemImage: "square.and.arrow.down")
+                    Label("여기에 파일 놓기 · \(controller.dragLabel)", systemImage: "square.and.arrow.down")
                         .frame(maxWidth: .infinity).frame(height: 86)
                         .background(look.tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
                         .overlay { RoundedRectangle(cornerRadius: 16).stroke(look.tint, style: StrokeStyle(dash: [5, 5])) }
@@ -148,7 +148,7 @@ struct NotchView: View {
     private func tile(_ feature: Feature) -> some View {
         let active = controller.selected == feature
         return Button { controller.toggle(feature) } label: {
-            NotchTile(feature: feature, photos: photos, selected: active)
+            NotchTile(feature: feature, conversion: conversion, selected: active)
         }.buttonStyle(NotchTileStyle())
             .accessibilityHint(active ? "조작 패널 접기" : "조작 패널 펼치기")
             .accessibilityAddTraits(active ? .isSelected : [])
@@ -168,8 +168,8 @@ struct NotchView: View {
         case .display: SummaryBrightnessCard(model: model, compact: compact)
         case .network: SummaryNetworkCard(model: model, compact: compact)
         case .conversion:
-            ConversionControls(photos: photos, compact: true)
-                .padding(.horizontal, 18).frame(height: photos.message == nil ? 176 : 220)
+            ConversionControls(conversion: conversion, compact: true)
+                .padding(.horizontal, 18).frame(height: conversion.message == nil ? 176 : 220)
                 .background(.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
         default: EmptyView()
         }

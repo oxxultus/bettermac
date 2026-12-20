@@ -33,7 +33,7 @@ extension AppModel {
         case .display: setDisplayFeatureEnabled(enabled)
         case .network: setNetworkFeatureEnabled(enabled)
         case .conversion:
-            photos.setEnabled(enabled)
+            conversion.setEnabled(enabled)
             recordFeature(.conversion, enabled: enabled)
         case .caffeine:
             recordFeature(.caffeine, enabled: enabled)

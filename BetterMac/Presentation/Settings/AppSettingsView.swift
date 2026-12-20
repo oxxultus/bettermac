@@ -12,7 +12,7 @@ private struct UpdateCard: View {
                     get: { updates.automaticallyChecks }, set: updates.setAutomaticChecks
                 ))
                 Spacer()
-                AppUpdateButton(compact: false)
+                AppUpdateButton()
             }
             Text(updates.message)
                 .font(.caption)

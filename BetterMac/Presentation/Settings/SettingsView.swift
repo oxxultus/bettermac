@@ -28,7 +28,7 @@ struct SettingsView: View {
                     }.padding(.horizontal, 11)
                 }
                 Divider().padding(.horizontal, 16)
-                AppUpdateButton(compact: false).padding(16)
+                AppUpdateButton(inSidebar: true).padding(.horizontal, 11).padding(.vertical, 9)
             }
             .background(scheme == .dark ? Color(rgb: 0x1B1C22) : Color.clear)
             .navigationSplitViewColumnWidth(min: 185, ideal: 216, max: 260)

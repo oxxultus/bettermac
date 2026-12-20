@@ -3,7 +3,7 @@ import SwiftUI
 /// A read-only face shared by the live panel and the layout editor.
 struct NotchTile: View {
     let feature: Feature
-    @ObservedObject var photos: PhotoConversion
+    @ObservedObject var conversion: FileConversion
     var selected = false
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var scheme
@@ -28,13 +28,13 @@ struct NotchTile: View {
             return ("network", model.isTestingSpeed ? "측정 중" : name, .green,
                     model.ethernetConnected || (model.wifiEnabled && model.wifiRate > 0))
         case .conversion:
-            let value = switch photos.stage {
+            let value = switch conversion.stage {
             case .empty: "파일 선택"
-            case .ready: "\(photos.files.count)개 준비됨"
+            case .ready: "\(conversion.files.count)개 준비됨"
             case .running: "변환 중"
             case .finished: "결과 보기"
             }
-            return ("doc.badge.arrow.up", value, look.tint, photos.stage == .running)
+            return ("doc.badge.arrow.up", value, look.tint, conversion.stage == .running)
         default: return (feature.symbol, "", look.tint, false)
         }
     }

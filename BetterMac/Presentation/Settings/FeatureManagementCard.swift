@@ -5,7 +5,7 @@ struct FeatureManagementCard: View {
 
     var body: some View {
         DashboardCard(title: "기능 관리", symbol: "switch.2", minimumHeight: 0) {
-            Text("끄면 기능이 멈추고 사이드바, 개요, 메뉴 막대에서 사라집니다. 설정과 카드 배치는 유지됩니다.")
+            Text("사용하지 않는 기능은 사이드바, 개요, 메뉴 막대에서 숨겨집니다. 설정과 카드 배치는 유지됩니다.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -43,7 +43,8 @@ struct FeatureManagementCard: View {
         case .turbine: "끄면 온도 측정을 멈추고 팬 속도를 자동으로 조절합니다."
         case .display: "끄면 해상도 미리보기와 소프트웨어 밝기 조절이 해제됩니다."
         case .network: "끄면 전송량과 속도 측정이 멈춥니다. Wi-Fi 연결은 유지됩니다."
-        case .overview, .appSettings: ""
+        case .conversion: "끄면 변환이 취소되고 이미 저장된 사진은 유지됩니다."
+        case .overview, .appearance, .appSettings: ""
         }
     }
 }

@@ -4,6 +4,16 @@ import BetterMacDomain
 @MainActor
 final class AppModel: ObservableObject {
     static let shared = AppModel()
+    @Published private(set) var needsSetup = SetupPreferences.needsSetup()
+    let photos = PhotoConversion()
+    @Published var windowRequest = 0
+
+    func openFeature(_ feature: Feature) {
+        selectFeature(feature)
+        NSApp.activate(ignoringOtherApps: true)
+        windowRequest += 1
+    }
+
     var lastWidgetState: WidgetState?
     var lastWidgetReload = Date.distantPast
     var widgetFanRefreshPending = false
@@ -36,7 +46,7 @@ final class AppModel: ObservableObject {
     func menuBarWidth(_ item: MenuBarItem) -> Int { item.width(in: menuBarWidths) }
 
     let unsupportedFeatures = MacHardware.current.unavailable
-    var hiddenFeatures: Set<Feature> { disabledFeatures.union(unsupportedFeatures) }
+    var hiddenFeatures: Set<Feature> { needsSetup ? Set(Feature.configurable) : disabledFeatures.union(unsupportedFeatures) }
 
     var visibleMenuBarItems: [MenuBarItem] {
         menuBarItems.visible(disabled: hiddenFeatures, showChargeLimit: batteryProtection && chargeEnforcementAvailable)
@@ -109,6 +119,7 @@ final class AppModel: ObservableObject {
     @Published var batteryTemperature: Double?
     @Published var isBatteryCharging = false
     @Published var batteryCurrentMilliAmps = 0
+    @Published var batteryVoltageMilliVolts: Int?
     @Published var displayName = "디스플레이 확인 중"
     @Published var displayID: CGDirectDisplayID = 0
     @Published var displays: [DisplaySnapshot] = []
@@ -223,6 +234,23 @@ final class AppModel: ObservableObject {
 
     init(services: AppServices = .live) {
         self.services = services
+        if needsSetup { photos.setEnabled(false) }
+        else { startServices() }
+    }
+
+    func finishSetup(selected: Set<Feature>) {
+        guard needsSetup else { return }
+        disabledFeatures = Set(Feature.configurable).subtracting(unsupportedFeatures).subtracting(selected)
+        UserDefaults.standard.set(disabledFeatures.map(\.rawValue).sorted(), forKey: "DisabledFeatures")
+        SetupPreferences.finish()
+        needsSetup = false
+        selectedFeature = .overview
+        startServices()
+        manageHelpers(.setup, automatic: true)
+    }
+
+    private func startServices() {
+        photos.setEnabled(isFeatureEnabled(.conversion))
         if let data = UserDefaults.standard.data(forKey: "SpeedTestHistory"),
            let history = try? JSONDecoder().decode([SpeedTestSample].self, from: data) {
             speedTestHistory = history
@@ -230,9 +258,9 @@ final class AppModel: ObservableObject {
         batteryFeatureRequested = isFeatureEnabled(.battery)
         fanFeatureRequested = isFeatureEnabled(.turbine)
         refresh()
-        if UserDefaults.standard.bool(forKey: "PreventSleepAlways") {
+        if isFeatureEnabled(.caffeine), UserDefaults.standard.bool(forKey: "PreventSleepAlways") {
             startPreventSleep(minutes: nil)
-        } else if let end = UserDefaults.standard.object(forKey: "PreventSleepUntil") as? Date, end > .now {
+        } else if isFeatureEnabled(.caffeine), let end = UserDefaults.standard.object(forKey: "PreventSleepUntil") as? Date, end > .now {
             let start = UserDefaults.standard.object(forKey: "PreventSleepStartedAt") as? Date ?? .now
             startPreventSleep(until: end, startedAt: min(start, .now))
         } else {

@@ -99,7 +99,8 @@ struct OverviewView: View {
             let link = model.ethernetConnected ? model.ethernetName : (model.wifiRate > 0 ? model.networkName : "실시간 트래픽")
             guard let down = model.liveDownloadMbps, let up = model.liveUploadMbps else { return (link, "수집 중") }
             return (link, String(format: "↓ %.1f   ↑ %.1f Mbps", down, up))
-        case .battery, .overview, .appSettings:
+        case .conversion: return ("이 Mac에서 사진 변환", "JPEG · PNG · WebP")
+        case .battery, .overview, .appearance, .appSettings:
             return ("", "")
         }
     }

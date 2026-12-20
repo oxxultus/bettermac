@@ -2,13 +2,15 @@ import SwiftUI
 
 struct BatteryView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.colorScheme) private var scheme
     @State private var protectionHelpHeight: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-                DashboardCard(title: "배터리 개요", symbol: "battery.75percent", helpText: "현재 충전 상태, 온도, 건강도와 사이클을 확인합니다. 아래 그래프에서 최근 잔량과 충전 제한선을 비교하세요.") {
-                    BatteryOverview(model: model)
-                }
+                BatteryOverview(model: model)
+                    .padding(20)
+                    .background(scheme == .dark ? Color(rgb: 0x191A1E) : .white, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.primary.opacity(0.1)) }
 
                 if model.chargeEnforcementAvailable {
                 DashboardCard(
@@ -16,24 +18,24 @@ struct BatteryView: View {
                     symbol: "bolt.fill",
                     minimumHeight: 150,
                     isEnabled: $model.batteryProtection,
-                    helpText: "스위치로 기능을 켠 뒤 그래프의 손잡이를 좌우로 드래그해 충전 중지 한도를 정합니다."
+                    helpText: "손잡이를 돌려 충전 상한을 정합니다. 아래에서 자동 방전과 재충전 기준을 조절할 수 있습니다."
                 ) {
                     VStack(spacing: 14) {
-                        BatteryPolicyEditor(
-                            current: Double(model.batteryLevel),
-                            target: $model.chargeLimit,
-                            targetRange: (model.allowChargeLimitsBelow80 ? 30.0 : 80.0)...100,
-                            domain: 0...100,
-                            step: 5,
-                            unit: "%",
-                            accent: .blue,
-                            targetLabel: "충전 중지",
-                            referenceValue: max(20, model.chargeLimit - (model.sailingMode ? model.sailingRange : 5)),
-                            referenceLabel: model.sailingMode ? "재충전 시작" : "재충전 기준",
-                            lowerBoundaryLabel: "제한 최소",
-                            upperBoundaryLabel: "제한 최대",
-                            highlightedRange: { max(20, $0 - (model.sailingMode ? model.sailingRange : 5))...$0 }
-                        )
+                        HStack(spacing: 22) {
+                            SummaryDial(value: model.chargeLimit, range: (model.allowChargeLimitsBelow80 ? 30.0 : 80.0)...100,
+                                        step: 5, title: "충전 상한", symbol: "bolt", color: .accentColor, diameter: 84) {
+                                model.chargeLimit = $0
+                            }
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("충전 상한").font(.headline)
+                                let resume = max(20, Int(model.chargeLimit - (model.sailingMode ? model.sailingRange : 5)))
+                                Text(model.customChargeGuardsAvailable || model.sailingMode
+                                     ? "\(model.displayedChargeLimit)%에서 충전을 멈추고 \(resume)% 이하에서 다시 시작합니다."
+                                     : "\(model.displayedChargeLimit)%에서 충전을 멈춥니다. 재충전은 macOS가 관리합니다.")
+                                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
                         Divider()
                         HStack(spacing: 12) {
                             Label {

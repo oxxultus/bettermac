@@ -6,6 +6,9 @@ options:
 packages:
   BetterMacModules:
     path: Modules
+  libwebp:
+    url: https://github.com/SDWebImage/libwebp-Xcode.git
+    exactVersion: 1.6.0
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.11.0
@@ -73,8 +76,8 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: 0.5.5
-        CURRENT_PROJECT_VERSION: 26
+        MARKETING_VERSION: 0.6.0
+        CURRENT_PROJECT_VERSION: 27
   BetterMac:
     type: application
     platform: macOS
@@ -98,6 +101,8 @@ targets:
         product: BetterMacApplication
       - package: BetterMacModules
         product: BetterMacDomain
+      - package: libwebp
+        product: libwebp
       - package: Sparkle
       - target: BetterMacWidget
         embed: true
@@ -113,8 +118,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
-        MARKETING_VERSION: 0.5.5
-        CURRENT_PROJECT_VERSION: 26
+        MARKETING_VERSION: 0.6.0
+        CURRENT_PROJECT_VERSION: 27
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h

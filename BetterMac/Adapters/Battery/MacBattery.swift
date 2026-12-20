@@ -15,6 +15,7 @@ struct BatterySnapshot {
     var temperature: Double?
     var isCharging = false
     var currentMilliAmps = 0
+    var voltageMilliVolts: Int?
 }
 
 enum MacBattery {
@@ -42,6 +43,7 @@ enum MacBattery {
             } else if let amperage = properties["Amperage"] as? NSNumber {
                 result.currentMilliAmps = Int(amperage.int64Value)
             }
+            result.voltageMilliVolts = (properties["Voltage"] as? NSNumber)?.intValue
             result.cycleCount = registryInteger(service: service, key: "CycleCount")
             if let rawTemperature = batteryTemperature(service: service) {
                 result.temperature = Double(rawTemperature) / 100

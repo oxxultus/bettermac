@@ -1,7 +1,6 @@
 import AppKit
 
-// Run from the repository root. Keep the selected artwork intact and export
-// the macOS safe area separately from the full-bleed site icon.
+// The exported Pen artwork already includes the macOS icon safe area.
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 let destination = root.appendingPathComponent("BetterMac/Assets.xcassets/AppIcon.appiconset")
 guard let source = NSImage(contentsOf: root.appendingPathComponent("Artwork/BetterMac.png")) else {
@@ -27,7 +26,7 @@ func export(_ size: Int, inset: CGFloat, to file: URL) throws {
 }
 
 for size in [16, 32, 64, 128, 256, 512, 1024] {
-    try export(size, inset: size < 64 ? 0.065 : 0.09765625,
+    try export(size, inset: 0,
                to: destination.appendingPathComponent("icon_\(size).png"))
 }
 try export(256, inset: 0, to: root.appendingPathComponent("docs/assets/icon.png"))

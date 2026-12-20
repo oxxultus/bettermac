@@ -1,7 +1,7 @@
 import Foundation
 
 enum MenuBarItem: String, CaseIterable, Identifiable {
-    case zolpidem, chargeLimit, brightness, turbine, networkSpeed
+    case zolpidem, chargeLimit, brightness, turbine, networkSpeed, conversion
 
     var id: String { rawValue }
     var title: String {
@@ -11,6 +11,7 @@ enum MenuBarItem: String, CaseIterable, Identifiable {
         case .brightness: "밝기"
         case .turbine: "터빈"
         case .networkSpeed: "네트워크 속도"
+        case .conversion: "파일 변환"
         }
     }
     var symbol: String {
@@ -20,6 +21,7 @@ enum MenuBarItem: String, CaseIterable, Identifiable {
         case .brightness: "sun.max"
         case .turbine: "fan.fill"
         case .networkSpeed: "network"
+        case .conversion: "doc.badge.arrow.up"
         }
     }
 
@@ -30,6 +32,7 @@ enum MenuBarItem: String, CaseIterable, Identifiable {
         case .brightness: .display
         case .turbine: .turbine
         case .networkSpeed: .network
+        case .conversion: .conversion
         }
     }
 
@@ -47,7 +50,7 @@ enum MenuBarItem: String, CaseIterable, Identifiable {
     static func load(from defaults: UserDefaults) -> [Self] {
         let saved = defaults.stringArray(forKey: "MenuBarItems")
         var items: [Self] = []
-        for name in saved ?? allCases.map(\.rawValue) {
+        for name in saved ?? allCases.filter({ $0 != .conversion }).map(\.rawValue) {
             if let item = Self(rawValue: name), !items.contains(item) { items.append(item) }
         }
         // Mark fresh installs too, so the first manual removal survives relaunch.

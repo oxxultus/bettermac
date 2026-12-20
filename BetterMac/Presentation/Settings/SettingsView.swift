@@ -4,41 +4,34 @@ struct SettingsView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var model: AppModel
     @State private var showsNotifications = false
-
-    private var sidebarSelection: Binding<Feature?> {
-        Binding(
-            get: { model.selectedFeature == .appSettings ? nil : model.selectedFeature },
-            set: { feature in
-                guard let feature else { return }
-                // macOS can send selection changes while List is updating its rows.
-                Task { @MainActor in
-                    if model.isFeatureEnabled(feature) { model.selectFeature(feature) }
-                }
-            }
-        )
-    }
+    @ObservedObject private var look = MacLook.shared
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         NavigationSplitView {
-            VStack(spacing: 0) {
-                List(Feature.sidebar(excluding: model.hiddenFeatures), selection: sidebarSelection) { feature in
-                    Label(feature.title, systemImage: feature.symbol)
-                        .tag(feature)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(nsImage: look.image(look.icon)).resizable().frame(width: 44, height: 44)
+                    Text("BetterMac").font(.system(size: 19, weight: .semibold))
                 }
-
-                Divider()
-
-                HStack(spacing: 6) {
-                    SidebarSettingsButton(isSelected: model.selectedFeature == .appSettings) {
-                        model.selectFeature(.appSettings)
-                    }
-                    AppUpdateButton()
+                .padding(.horizontal, 15).padding(.vertical, 15)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("자주 쓰는 도구").font(.caption).foregroundStyle(.secondary).padding(9)
+                        ForEach(Feature.sidebar(excluding: model.hiddenFeatures)) { feature in
+                            SidebarButton(feature: feature)
+                        }
+                        Divider().padding(.vertical, 10)
+                        Text("환경설정").font(.caption).foregroundStyle(.secondary).padding(9)
+                        SidebarButton(feature: .appearance)
+                        SidebarButton(feature: .appSettings).keyboardShortcut(",", modifiers: .command)
+                    }.padding(.horizontal, 11)
                 }
-                .padding(8)
-                .buttonStyle(.plain)
+                Divider().padding(.horizontal, 16)
+                AppUpdateButton(compact: false).padding(16)
             }
-            .navigationTitle("BetterMac")
-            .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 260)
+            .background(scheme == .dark ? Color(rgb: 0x1B1C22) : Color.clear)
+            .navigationSplitViewColumnWidth(min: 185, ideal: 216, max: 260)
         } detail: {
             DetailView(feature: model.selectedFeature)
                 .id(model.selectedFeature)
@@ -119,29 +112,31 @@ struct SettingsView: View {
     }
 }
 
-struct SidebarSettingsButton: View {
-    let isSelected: Bool
-    let action: () -> Void
+private struct SidebarButton: View {
+    @EnvironmentObject private var model: AppModel
+    let feature: Feature
     @State private var hovered = false
 
     var body: some View {
-        Button(action: action) {
-            Label(Feature.appSettings.title, systemImage: isSelected ? "gearshape.fill" : "gearshape")
-                .fontWeight(isSelected ? .semibold : .regular)
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10)
-                .frame(height: 32)
-                .contentShape(Rectangle())
-                .background(.primary.opacity(hovered ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 8))
+        let selected = model.selectedFeature == feature
+        Button { model.selectFeature(feature) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: feature.symbol).frame(width: 20)
+                Text(feature.title).fontWeight(selected ? .semibold : .regular)
+            }
+            .foregroundStyle(selected ? Color.accentColor : Color.primary)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).frame(height: 37)
+            .background(selected ? Color.accentColor.opacity(0.13) : .primary.opacity(hovered ? 0.065 : 0),
+                        in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(Rectangle())
         }
-        .onHover { hovered = $0 }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .keyboardShortcut(",", modifiers: .command)
+        .buttonStyle(.plain).onHover { hovered = $0 }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
 private struct DetailView: View {
+    @Environment(\.colorScheme) private var scheme
     @EnvironmentObject private var model: AppModel
     let feature: Feature
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -162,7 +157,7 @@ private struct DetailView: View {
                         isDisabling: feature == .battery ? model.batteryFeatureDisabling : model.fanFeatureDisabling
                     )
                 } else if model.isFeatureEnabled(feature) {
-                    feature.content
+                    feature.content(model: model)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,7 +176,7 @@ private struct DetailView: View {
             showConnectionFailures = true
         }
         .scrollIndicators(.visible)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(scheme == .dark ? Color(rgb: 0x111216) : Color(nsColor: .windowBackgroundColor))
         .onAppear {
             if reduceMotion { isPresented = true }
             else {

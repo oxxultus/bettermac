@@ -11,6 +11,7 @@ struct DashboardCard<Content: View>: View {
     let actionDisabled: Bool
     let action: (() -> Void)?
     @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
     init(title: String, symbol: String, minimumHeight: CGFloat = 220, isEnabled: Binding<Bool>? = nil, helpText: String? = nil, actionTitle: String? = nil, actionSymbol: String? = nil, actionDisabled: Bool = false, action: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
@@ -67,7 +68,7 @@ struct DashboardCard<Content: View>: View {
         }
         .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: .topLeading)
         .padding(16)
-        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(scheme == .dark ? Color(rgb: 0x191A1E) : .white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(.primary.opacity(contrast == .increased ? 0.32 : 0.1))

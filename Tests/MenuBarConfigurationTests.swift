@@ -7,6 +7,16 @@ struct MenuBarConfigurationTests {
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
 
+        precondition(SetupPreferences.needsSetup(defaults))
+        _ = MenuBarItem.load(from: defaults)
+        precondition(SetupPreferences.needsSetup(defaults)) // Quitting mid-tutorial must not count as completion.
+        SetupPreferences.finish(defaults)
+        precondition(!SetupPreferences.needsSetup(defaults))
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(true, forKey: "MenuBarNetworkSpeedAddedV1")
+        precondition(!SetupPreferences.needsSetup(defaults)) // Existing users skip the guide.
+        defaults.removePersistentDomain(forName: suite)
+
         let desktop = MacHardware(hasInternalBattery: false, productName: "Mac mini")
         let air = MacHardware(hasInternalBattery: true, productName: "MacBook Air (13-inch)")
         let unknown = MacHardware(hasInternalBattery: true, productName: nil)
@@ -24,9 +34,11 @@ struct MenuBarConfigurationTests {
         precondition(storedDisabledFeatures(from: defaults) == [.display])
         defaults.set(["battery", "network", "unknown", "overview", "appSettings"], forKey: "DisabledFeatures")
         let hidden = storedDisabledFeatures(from: defaults).union(air.unavailable)
-        precondition(Feature.sidebar(excluding: hidden) == [.overview, .caffeine, .display])
+        precondition(Feature.sidebar(excluding: hidden) == [.overview, .caffeine, .display, .conversion])
         precondition(Feature.network.destination(excluding: hidden) == .appSettings)
         precondition(Feature.display.destination(excluding: hidden) == .display)
+        precondition(Feature.appearance.destination(excluding: hidden) == .appearance)
+        precondition(!Feature.configurable.contains(.appearance))
         let allOff = Set(Feature.configurable)
         precondition(Feature.sidebar(excluding: allOff) == [.overview])
         precondition(Feature.appSettings.destination(excluding: allOff) == .appSettings)
@@ -35,7 +47,10 @@ struct MenuBarConfigurationTests {
         precondition(storedDisabledFeatures(from: defaults).isEmpty)
 
         let original = MenuBarItem.load(from: defaults)
-        precondition(original == MenuBarItem.allCases)
+        precondition(original == MenuBarItem.allCases.filter { $0 != .conversion })
+        let withPhotos = original + [.conversion]
+        precondition(withPhotos.visible(disabled: [.conversion], showChargeLimit: true) == original)
+        precondition(MenuBarItem.conversion.width(in: [:]) == 1 && MenuBarItem.conversion.width(in: ["conversion": 2]) == 2)
         defaults.set(["volume", "unknown", "brightness", "volume"], forKey: "MenuBarItems")
         precondition(MenuBarItem.load(from: defaults) == [.brightness])
         precondition(defaults.stringArray(forKey: "MenuBarItems") == ["brightness"])

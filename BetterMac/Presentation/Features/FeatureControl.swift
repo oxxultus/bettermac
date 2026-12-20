@@ -15,8 +15,8 @@ extension AppModel {
         switch feature {
         case .battery, .turbine: return !helperControlBusy
         case .display: return !changingDisplayProfile
-        case .caffeine, .network: return true
-        case .overview, .appSettings: return false
+        case .caffeine, .network, .conversion: return true
+        case .overview, .appearance, .appSettings: return false
         }
     }
 
@@ -32,10 +32,13 @@ extension AppModel {
             else { finishFanDeactivation() }
         case .display: setDisplayFeatureEnabled(enabled)
         case .network: setNetworkFeatureEnabled(enabled)
+        case .conversion:
+            photos.setEnabled(enabled)
+            recordFeature(.conversion, enabled: enabled)
         case .caffeine:
             recordFeature(.caffeine, enabled: enabled)
             if !enabled { stopPreventSleep() }
-        case .overview, .appSettings: break
+        case .overview, .appearance, .appSettings: break
         }
     }
 }

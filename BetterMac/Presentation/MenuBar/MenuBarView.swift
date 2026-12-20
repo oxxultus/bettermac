@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct MenuBarView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.openWindow) private var openWindow
+    @ObservedObject private var look = MacLook.shared
     @State private var isEditing = false
     @State private var draggedItem: MenuBarItem?
     @State private var lastDropTarget: MenuBarItem?
@@ -53,7 +54,7 @@ struct MenuBarView: View {
                 .frame(maxWidth: .infinity, minHeight: 176)
                 .summarySurface()
             } else {
-                let maxHeight = (NSScreen.main?.visibleFrame.height ?? 800) - 124
+                let maxHeight = (NSScreen.main?.visibleFrame.height ?? 800) - 175
                 ScrollView {
                     layout {
                         ForEach(items) { item in editableCard(item) }
@@ -68,6 +69,14 @@ struct MenuBarView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(height: min(layout.height, max(176, maxHeight)))
+            }
+            if !isEditing {
+                Divider().padding(.top, 10)
+                HStack {
+                    Button { open(.appSettings) } label: { Label("설정", systemImage: "gearshape") }
+                    Spacer()
+                    AppUpdateButton()
+                }.buttonStyle(.plain).padding(.horizontal, 6).padding(.top, 9)
             }
         }
         .padding(.horizontal, 14)
@@ -84,7 +93,7 @@ struct MenuBarView: View {
             endEditing()
         }
         .onChange(of: items) { _, items in
-            if items.isEmpty { endEditing() }
+            if items.isEmpty || draggedItem.map({ !items.contains($0) }) == true { endEditing() }
         }
         .onKeyPress(.escape) {
             guard isEditing else { return .ignored }
@@ -148,7 +157,7 @@ struct MenuBarView: View {
             } else {
                 Button { open(.overview) } label: {
                     HStack(spacing: 9) {
-                        Image(nsImage: NSImage(named: "AppIcon") ?? NSApp.applicationIconImage).resizable().frame(width: 34, height: 34)
+                        RobotEyes(expression: .awake, size: 6, tint: look.tint).frame(width: 28)
                         Text("BetterMac").font(.system(size: 17, weight: .bold, design: .rounded))
                     }.contentShape(Rectangle())
                 }
@@ -156,7 +165,7 @@ struct MenuBarView: View {
                 Spacer(minLength: 2)
                 Button { isEditing = true } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "rectangle.3.group")
+                        Image(systemName: "pencil")
                         if popupWidth > 440 { Text("편집") }
                     }
                     .font(.callout.weight(.medium)).padding(.horizontal, 9).frame(height: 28)
@@ -164,12 +173,6 @@ struct MenuBarView: View {
                 }
                 .disabled(visibleItems.isEmpty)
                 .accessibilityLabel("메뉴 막대 편집")
-                Button { open(.appSettings) } label: {
-                    Image(systemName: "gearshape").frame(width: 24, height: 26).contentShape(Rectangle())
-                }
-                .help("앱 설정 열기").accessibilityLabel("앱 설정 열기")
-                AppUpdateButton()
-                Divider().frame(height: 15)
                 Button { NSApp.terminate(nil) } label: {
                     Image(systemName: "power").frame(width: 24, height: 26).contentShape(Rectangle())
                 }
@@ -271,6 +274,7 @@ struct MenuBarView: View {
         case .brightness: SummaryBrightnessCard(model: model, compact: span(item) == 1)
         case .zolpidem: SummaryTimerCard(model: model, compact: span(item) == 1)
         case .turbine: TurbineQuickControl(model: model, compact: span(item) == 1)
+        case .conversion: ConversionSummary(photos: model.photos, compact: span(item) == 1) { open(.conversion) }
         case .networkSpeed: SummaryNetworkCard(model: model, compact: span(item) == 1)
         }
     }

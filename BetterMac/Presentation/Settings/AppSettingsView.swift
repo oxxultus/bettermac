@@ -73,9 +73,16 @@ private struct AppManagementCard: View {
 struct AppSettingsView: View {
     @EnvironmentObject private var model: AppModel
     @State private var document: LegalDocument?
+    @State private var guide = false
 
     var body: some View {
         VStack(spacing: 16) {
+            HStack {
+                Text("기능을 하나씩 살펴보고 설정할 수 있습니다.").foregroundStyle(.secondary)
+                Spacer()
+                Button("기능 안내 다시 보기") { guide = true }
+            }
+            .sheet(isPresented: $guide) { SetupGuide().environmentObject(model) }
             FeatureManagementCard()
             UpdateCard()
             AppManagementCard(model: model)

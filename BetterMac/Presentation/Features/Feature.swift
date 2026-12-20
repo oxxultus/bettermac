@@ -2,11 +2,13 @@ import Foundation
 
 enum Feature: String, CaseIterable, Identifiable {
     case overview
-    case caffeine
     case battery
     case turbine
+    case caffeine
     case display
     case network
+    case conversion
+    case appearance
     case appSettings
 
     var id: String { rawValue }
@@ -19,7 +21,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .turbine: "터빈"
         case .network: "네트워크"
         case .caffeine: "졸피뎀"
-        case .appSettings: "설정"
+        case .conversion: "파일 변환"
+        case .appearance: "모양과 노치"
+        case .appSettings: "일반 설정"
         }
     }
 
@@ -29,13 +33,15 @@ enum Feature: String, CaseIterable, Identifiable {
         case .battery: "battery.75percent"
         case .display: "display"
         case .turbine: "fan"
-        case .network: "network"
-        case .caffeine: "pills.fill"
-        case .appSettings: "gearshape"
+        case .network: "waveform.path.ecg"
+        case .caffeine: "cup.and.saucer"
+        case .conversion: "doc.badge.arrow.up"
+        case .appearance: "paintpalette"
+        case .appSettings: "slider.horizontal.3"
         }
     }
 
-    var canDisable: Bool { self != .overview && self != .appSettings }
+    var canDisable: Bool { self != .overview && self != .appearance && self != .appSettings }
 
     static let configurable = allCases.filter(\.canDisable)
 

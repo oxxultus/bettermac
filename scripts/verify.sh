@@ -11,7 +11,7 @@ xcrun swiftc -module-cache-path .build/swift-module-cache \
 xcrun swiftc -module-cache-path .build/swift-module-cache \
   -import-objc-header Core/BetterMacCore.h .build/rust/libbettermac_core.a \
   BetterMac/Presentation/Features/Feature.swift BetterMac/Presentation/MenuBar/MenuBarConfiguration.swift \
-  BetterMac/Adapters/Preferences/StoredSettings.swift BetterMac/Adapters/Hardware/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
+  BetterMac/Adapters/Preferences/{StoredSettings,SetupPreferences}.swift BetterMac/Adapters/Hardware/MacHardware.swift Tests/MenuBarConfigurationTests.swift \
   -o .build/checks/menu-bar-tests
 .build/checks/menu-bar-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
@@ -40,6 +40,7 @@ for configuration in Debug Release; do
   xcodebuild -project BetterMac.xcodeproj -scheme BetterMac \
     -configuration "$configuration" -destination 'platform=macOS,arch=arm64' \
     -derivedDataPath .build build -quiet
+  if [[ $configuration == Debug ]]; then bash scripts/verify-conversion.sh; fi
   bundle=".build/Build/Products/$configuration/BetterMac.app/Contents"
   diff -u <(bash scripts/build-info.sh) "$bundle/Resources/BetterMacBuild.txt"
   for document in privacy.html terms.html legal.css; do

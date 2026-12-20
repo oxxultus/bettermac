@@ -12,7 +12,7 @@ private struct SummarySurface: ViewModifier {
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity)
             .frame(height: 176)
-            .background(scheme == .light ? Color.white : Color(nsColor: .controlBackgroundColor), in: shape)
+            .background(scheme == .light ? Color.white : Color(rgb: 0x202126), in: shape)
             .overlay { shape.strokeBorder(Color.primary.opacity(contrast == .increased ? 0.34 : 0.12), lineWidth: 0.8) }
     }
 }
@@ -369,7 +369,7 @@ struct SummaryBatteryCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                SummaryHeading(item: .chargeLimit, title: "배터리", color: color)
+                SummaryHeading(item: .chargeLimit, title: "충전 상한", color: color)
                 Spacer()
                 if let temperature = model.batteryTemperature {
                     Label(String(format: "%.1f°C", temperature), systemImage: "thermometer.medium")

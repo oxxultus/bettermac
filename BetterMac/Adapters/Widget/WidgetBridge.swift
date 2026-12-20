@@ -38,6 +38,7 @@ extension AppModel {
     }
 
     func performWidgetAction(_ action: WidgetAction) throws {
+        guard !needsSetup else { throw WidgetControl.ControlError.unavailable }
         if action == .refresh {
             widgetFanRefreshPending = fanHelperState == .enabled && isFeatureEnabled(.turbine)
             refresh(refreshDisplays: false)

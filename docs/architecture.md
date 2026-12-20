@@ -55,8 +55,11 @@ BetterMac/Composition        화면, 실행 로직, 구현체를 조립
 | 터빈 | [Turbine](../BetterMac/Presentation/Features/Turbine) | `turbine` | 팬 자동 제어 복구 후 센서 조회 중지 |
 | 프리즘 | [Prism](../BetterMac/Presentation/Features/Prism) | `display` | 미리보기 취소, 소프트웨어 디밍 해제, 화면 검색 중지 |
 | 네트워크 | [Network](../BetterMac/Presentation/Features/Network) | `network` | 전송량 조회와 속도 측정 취소, Wi-Fi 상태 유지 |
+| 파일 변환 | [Conversion](../BetterMac/Presentation/Features/Conversion) | `conversion` | 진행 중인 변환 취소, 이미 저장한 파일 유지 |
 
-설정 → 기능 관리에는 다섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·메뉴 막대에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요와 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
+일반 설정 → 기능 관리에는 여섯 기능을 모두 표시하고 미지원 기종은 구분합니다. 끈 기능은 `DisabledFeatures`에 기록하며 개요·사이드바·메뉴 막대에서 제외합니다. 해당 화면을 열고 있었다면 설정으로 이동합니다. 개요, 모양과 노치, 일반 설정은 항상 접근할 수 있습니다. 메뉴 카드 순서·너비, 충전 상한과 팬 설정은 별도로 보존합니다. 볼트와 터빈은 복구 실패 시 켜진 상태를 유지합니다. 헬퍼 등록과 업데이트 관리는 앱에서 공통으로 수행하며, 졸피뎀의 덮개 잠자기 방지는 볼트와 독립적으로 배터리 헬퍼를 사용합니다.
+
+[첫 실행 안내](../BetterMac/Presentation/Settings/SetupGuide.swift)는 [기존 설정](../BetterMac/Adapters/Preferences/SetupPreferences.swift)을 먼저 확인합니다. 신규 사용자의 경우 설정 완료 시점에 선택을 저장하고 서비스와 헬퍼 등록을 시작합니다. [노치](../BetterMac/Presentation/Notch)는 화면 상단의 작은 패널에서 포인터와 파일 놓기를 처리합니다. 사이드바, 노치와 메뉴 카드는 같은 변환 작업을 관찰합니다.
 
 ## Xcode에서 한 기능만 확인하기
 

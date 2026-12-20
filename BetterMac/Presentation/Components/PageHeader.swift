@@ -4,39 +4,11 @@ struct PageHeader: View {
     @EnvironmentObject private var model: AppModel
     let feature: Feature
 
-    var subtitle: String {
-        switch feature {
-        case .overview: "항목을 선택하면 세부 설정이 열립니다."
-        case .battery: "배터리 충전 및 보호를 관리합니다."
-        case .display: "디스플레이 출력 및 밝기를 관리합니다."
-        case .turbine:
-            model.unsupportedFeatures.contains(.turbine)
-                ? "이 Mac에는 제어 가능한 팬이 없습니다."
-                : "온도 센서와 팬 속도를 안전 범위 안에서 관리합니다."
-        case .network: "현재 연결 상태와 무선 기능을 확인합니다."
-        case .caffeine: "원하는 시간 동안 Mac이 잠자기에 들지 않도록 합니다."
-        case .appSettings: "사용할 기능과 메뉴 막대, 앱 실행 방식을 설정합니다."
-        }
-    }
-
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: feature.symbol)
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(.tint)
-                .frame(width: 44, height: 44)
-                .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(feature.title)
-                    .font(.title2.weight(.semibold))
-                Text(subtitle)
-                    .foregroundStyle(.secondary)
-            }
+        HStack {
+            Text(feature.title).font(.system(size: 23, weight: .bold)).accessibilityAddTraits(.isHeader)
             Spacer()
-            if feature.canDisable {
-                FeatureSwitch(feature: feature)
-            }
+            if feature.canDisable { FeatureSwitch(feature: feature) }
         }
     }
 }

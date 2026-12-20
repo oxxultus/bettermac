@@ -43,7 +43,7 @@ extension AppModel {
 
     func manageHelpers(_ action: HelperAction, automatic: Bool = false) {
         let registry = services.environment
-        guard registry.canManage else { return }
+        guard !needsSetup, registry.canManage else { return }
         if automatic { automaticHelperSetupPending = true }
         guard !helperBusy, displayPreview == nil, !changingDisplayProfile else { return }
         automaticHelperSetupPending = false

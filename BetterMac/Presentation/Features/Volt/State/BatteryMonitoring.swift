@@ -34,6 +34,7 @@ extension AppModel {
         if batteryHealth != battery.healthPercent { batteryHealth = battery.healthPercent }
         if batteryTemperature != battery.temperature { batteryTemperature = battery.temperature }
         if isBatteryCharging != battery.isCharging { isBatteryCharging = battery.isCharging }
+        if batteryVoltageMilliVolts != battery.voltageMilliVolts { batteryVoltageMilliVolts = battery.voltageMilliVolts }
         if batteryCurrentMilliAmps != battery.currentMilliAmps { batteryCurrentMilliAmps = battery.currentMilliAmps }
         if batteryAdapterPresent != battery.adapterPresent { batteryAdapterPresent = battery.adapterPresent }
         if hasChargingTelemetry != battery.hasChargingTelemetry { hasChargingTelemetry = battery.hasChargingTelemetry }

@@ -231,10 +231,10 @@ struct BatteryView: View {
                         "충전 제어를 사용할 수 없습니다",
                         systemImage: "lock.shield",
                         description: Text(!model.services.environment.hasTeam
-                            ? "배터리 정보는 계속 표시됩니다. 충전 제어에는 팀 서명된 앱과 배터리 헬퍼가 필요합니다."
+                            ? "배터리 정보는 계속 표시됩니다. 충전 제어에는 팀 서명된 앱이 필요합니다."
                             : model.batteryHelperState == .enabled
-                                ? "헬퍼 연결과 이 Mac의 충전 제어 지원 여부를 확인하세요."
-                                : "충전 제어를 사용하려면 상단에서 배터리 헬퍼를 설치하세요.")
+                                ? "설정의 앱 관리에서 연결과 이 Mac의 충전 제어 지원 여부를 확인하세요."
+                                : "설정 → 앱 관리 → 고급 관리에서 충전 제어를 다시 연결하세요.")
                     )
                     .frame(maxWidth: .infinity, minHeight: 320)
                 }

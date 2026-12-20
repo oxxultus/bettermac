@@ -63,12 +63,12 @@ struct CaffeineView: View {
                         if model.batteryHelperUpdateInProgress {
                             Text(model.batteryHelperUpdateStage)
                         } else if !model.lidTimerSupported {
-                            Text("덮개를 닫아도 유지하려면 배터리 헬퍼가 필요합니다.")
+                            Text("덮개를 닫은 상태에서 사용하려면 전원 제어를 허용하세요.")
                             if model.batteryHelperState == .requiresApproval {
                                 Button("시스템 설정에서 승인") { model.services.environment.openApprovalSettings() }
                             } else if model.services.environment.hasTeam {
                                 let installed = model.batteryHelperState == .enabled
-                                Button(installed ? "배터리 헬퍼 업데이트" : "배터리 헬퍼 설치") {
+                                Button(installed ? "전원 제어 업데이트" : "전원 제어 연결") {
                                     if installed { model.reinstallBatteryHelper() }
                                     else { model.installBatteryHelper() }
                                 }

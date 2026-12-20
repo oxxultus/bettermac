@@ -58,14 +58,14 @@ extension AppModel {
     }
 
     func setAllFansAutomatic() {
-        applyFanPreset(ratio: nil) { _ in }
+        applyFanPreset(ratio: nil, notifyOnSuccess: false) { _ in }
     }
 
     func setAllFans(ratio: Double) {
         applyFanPreset(ratio: ratio) { _ in }
     }
 
-    func applyFanTargets(_ targets: [Int: Int], completion: @escaping (Bool) -> Void) {
+    func applyFanTargets(_ targets: [Int: Int], notifyOnSuccess: Bool = true, completion: @escaping (Bool) -> Void) {
         guard fanFeatureRequested, !fanFeatureTransitioning, !fanPresetInFlight, fanWritesInFlight == 0,
               !fanHelperUpdateInProgress, !fanHelperUpdateAvailable else { completion(false); return }
         let targetFans = fans.filter { $0.controllable && targets[$0.id] != nil }
@@ -74,21 +74,21 @@ extension AppModel {
             let requested = targets[fan.id] ?? fan.currentRPM
             return FanCommand(index: fan.id, automatic: false, rpm: requested, minimum: fan.minimumRPM, maximum: fan.maximumRPM)
         }
-        sendFanBatch(requests, completion: completion)
+        sendFanBatch(requests, notifyOnSuccess: notifyOnSuccess, completion: completion)
     }
 
-    func applyFanPreset(ratio: Double?, completion: @escaping (Bool) -> Void) {
+    func applyFanPreset(ratio: Double?, notifyOnSuccess: Bool = true, completion: @escaping (Bool) -> Void) {
         guard fanFeatureRequested, !fanFeatureTransitioning, fanWritesInFlight == 0,
               !fanHelperUpdateInProgress, !fanHelperUpdateAvailable else { completion(false); return }
         if fanPresetInFlight {
             pendingFanPreset?.completion(false)
-            pendingFanPreset = (ratio, completion)
+            pendingFanPreset = (ratio, notifyOnSuccess, completion)
             return
         }
-        startFanPreset(ratio: ratio, completion: completion)
+        startFanPreset(ratio: ratio, notifyOnSuccess: notifyOnSuccess, completion: completion)
     }
 
-    private func startFanPreset(ratio: Double?, completion: @escaping (Bool) -> Void) {
+    private func startFanPreset(ratio: Double?, notifyOnSuccess: Bool, completion: @escaping (Bool) -> Void) {
         let targets = fans.filter(\.controllable)
         guard !targets.isEmpty else { completion(false); return }
         fanPresetInFlight = true
@@ -100,12 +100,12 @@ extension AppModel {
                         for fan in targets { self.fanManualModes[fan.id] = false }
                     }
                     self.fanAppliedTargets.removeAll()
-                    self.recordNotification(message, kind: success ? .success : .error)
+                    if !success || notifyOnSuccess { self.recordNotification(message, kind: success ? .success : .error) }
                     self.fanPresetInFlight = false
                     completion(success)
                     if let pending = self.pendingFanPreset {
                         self.pendingFanPreset = nil
-                        self.startFanPreset(ratio: pending.ratio, completion: pending.completion)
+                        self.startFanPreset(ratio: pending.ratio, notifyOnSuccess: pending.notifyOnSuccess, completion: pending.completion)
                     } else { self.refreshThermals() }
                 }
             }
@@ -114,10 +114,10 @@ extension AppModel {
         let requests = targets.map { fan in
             FanCommand(index: fan.id, ratio: ratio ?? 0, minimum: fan.minimumRPM, maximum: fan.maximumRPM)
         }
-        sendFanBatch(requests, completion: completion)
+        sendFanBatch(requests, notifyOnSuccess: notifyOnSuccess, completion: completion)
     }
 
-    private func sendFanBatch(_ requests: [FanCommand], completion: @escaping (Bool) -> Void) {
+    private func sendFanBatch(_ requests: [FanCommand], notifyOnSuccess: Bool, completion: @escaping (Bool) -> Void) {
         fanPresetInFlight = true
         refreshFanMonitorBurst(seconds: 35)
         services.fans.apply(requests) { [weak self] success, message in
@@ -130,13 +130,13 @@ extension AppModel {
                         self.fanAppliedTargets[request.index] = request.automatic ? nil : Double(request.targetRPM)
                     }
                 } else { self.fanAppliedTargets.removeAll() }
-                self.recordNotification(message, kind: success ? .success : .error)
+                if !success || notifyOnSuccess { self.recordNotification(message, kind: success ? .success : .error) }
                 self.fanPresetInFlight = false
                 self.refreshFanMonitorBurst(seconds: 8)
                 completion(success)
                 if let pending = self.pendingFanPreset {
                     self.pendingFanPreset = nil
-                    self.startFanPreset(ratio: pending.ratio, completion: pending.completion)
+                    self.startFanPreset(ratio: pending.ratio, notifyOnSuccess: pending.notifyOnSuccess, completion: pending.completion)
                 } else { self.refreshThermals() }
             }
         }

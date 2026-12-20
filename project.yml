@@ -73,8 +73,8 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         ENABLE_HARDENED_RUNTIME: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: 0.5.2
-        CURRENT_PROJECT_VERSION: 22
+        MARKETING_VERSION: 0.5.3
+        CURRENT_PROJECT_VERSION: 23
   BetterMac:
     type: application
     platform: macOS
@@ -113,8 +113,8 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
         CODE_SIGN_ENTITLEMENTS: BetterMac/BetterMac.entitlements
-        MARKETING_VERSION: 0.5.2
-        CURRENT_PROJECT_VERSION: 22
+        MARKETING_VERSION: 0.5.3
+        CURRENT_PROJECT_VERSION: 23
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BetterMac/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: BetterMac/BetterMac-Bridging-Header.h

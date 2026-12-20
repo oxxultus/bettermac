@@ -135,6 +135,7 @@ final class AppModel: ObservableObject {
     @Published var waitingForHelperApproval: Set<HelperKind> = []
     @Published var helpersToIntegrate: Set<HelperKind> = []
     var automaticHelperSetupPending = false
+    var automaticHelperSetupInProgress = false
     @Published var batteryHelperState: HelperState = .notInstalled
     @Published var batteryHelperResponsive = false
     @Published var batteryHelperControlAvailable = false
@@ -173,7 +174,7 @@ final class AppModel: ObservableObject {
         didSet { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: fanManualModes.map { (String($0.key), $0.value) }), forKey: "FanManualModes") }
     }
     @Published var fanPresetInFlight = false
-    var pendingFanPreset: (ratio: Double?, completion: (Bool) -> Void)?
+    var pendingFanPreset: (ratio: Double?, notifyOnSuccess: Bool, completion: (Bool) -> Void)?
     var restoredFanControlAfterLaunch = false
     var fanSnapshotFailureCount = 0
     var fanSnapshotInFlight = false

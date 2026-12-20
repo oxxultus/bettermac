@@ -37,88 +37,167 @@ struct HelperProgressView: View {
     }
 }
 
-struct InAppNotificationBanner: View {
-    let notification: AppNotification
-    let dismiss: () -> Void
+private struct NotificationSymbol: View {
+    let kind: AppNotification.Kind
 
-    private var color: Color {
-        switch notification.kind {
-        case .success: .green
-        case .warning: .orange
-        case .error: .red
+    private var appearance: (symbol: String, color: Color) {
+        switch kind {
+        case .success: ("checkmark.circle.fill", .green)
+        case .warning: ("exclamationmark.triangle.fill", .orange)
+        case .error: ("xmark.octagon.fill", .red)
         }
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: notification.kind == .success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.title2)
-                .foregroundStyle(color)
-                .frame(width: 42, height: 42)
-                .background(color.opacity(0.12), in: Circle())
-            VStack(alignment: .leading, spacing: 4) {
-                Text(notification.title)
-                    .font(.headline)
-                Text(notification.message)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+        Image(systemName: appearance.symbol)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(appearance.color)
+            .frame(width: 32, height: 32)
+            .background(appearance.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+            .accessibilityHidden(true)
+    }
+}
+
+private struct CloseNoticeButton: View {
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 26, height: 26)
+                .background(.primary.opacity(0.06), in: Circle())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+struct InAppNotificationBanner: View {
+    let notification: AppNotification
+    let open: () -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: open) {
+                HStack(spacing: 12) {
+                    NotificationSymbol(kind: notification.kind)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(notification.title).font(.headline)
+                        Text(notification.message).foregroundStyle(.secondary)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 12)
-            Button(action: dismiss) { Image(systemName: "xmark") }
-                .buttonStyle(.borderless)
-                .help("알림 닫기")
+            .buttonStyle(.plain)
+            .help("알림에서 전체 내용 보기")
+            .accessibilityHint("알림 목록에서 전체 내용을 봅니다.")
+            CloseNoticeButton(label: "알림 닫기", action: dismiss)
         }
-        .frame(width: 440, alignment: .leading)
-        .padding(18)
-        .background(.ultraThickMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.2), radius: 24, y: 10)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isModal)
+        .padding(12)
+        .frame(maxWidth: 420)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.primary.opacity(0.12)) }
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
     }
 }
 
 struct NotificationCenterView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @State private var attentionOnly = false
 
     var body: some View {
+        let attention = model.notifications.filter { $0.kind != .success }
+        let visible = attentionOnly ? attention : model.notifications
         VStack(spacing: 0) {
-            HStack {
-                Text("알림").font(.title3.weight(.semibold))
+            HStack(spacing: 8) {
+                Text("알림").font(.title2.weight(.semibold))
                 Spacer()
-                Button("모두 지우기") { model.clearNotifications() }
-                    .disabled(model.notifications.isEmpty)
-                Button("닫기") { dismiss() }
+                if !model.notifications.isEmpty {
+                    Button("모두 지우기") { model.clearNotifications() }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                }
+                CloseNoticeButton(label: "알림 목록 닫기") { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             .padding(16)
+            if !model.notifications.isEmpty {
+                Picker("알림 필터", selection: $attentionOnly) {
+                    Text("전체 \(model.notifications.count)").tag(false)
+                    Text("확인 필요 \(attention.count)").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(.horizontal, 16).padding(.bottom, 12)
+            }
             Divider()
-            Group {
-                if model.notifications.isEmpty {
-                    ContentUnavailableView("알림 없음", systemImage: "bell.slash", description: Text("기능 상태와 작업 결과가 여기에 표시됩니다."))
-                } else {
-                    List(model.notifications) { notification in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: notification.kind == .success ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                                .foregroundStyle(notification.kind == .success ? Color.green : notification.kind == .warning ? Color.orange : Color.red)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(notification.title).fontWeight(.medium)
-                                Text(notification.message).foregroundStyle(.secondary)
-                                Text(notification.date, style: .time).font(.caption2).foregroundStyle(.tertiary)
-                            }
+            if visible.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: attentionOnly ? "checkmark.circle" : "bell")
+                        .font(.system(size: 28, weight: .light)).foregroundStyle(.secondary)
+                    Text(attentionOnly ? "확인할 항목이 없습니다" : "아직 알림이 없습니다")
+                        .font(.headline)
+                    Text(attentionOnly ? "오류와 주의가 필요한 알림만 모아 봅니다." : "설정 변경 결과와 오류를 여기에서 확인할 수 있습니다.")
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(visible) { item in
+                            NotificationRow(item: item) { model.removeNotification(item.id) }
+                            if item.id != visible.last?.id { Divider().padding(.leading, 60) }
                         }
-                        .padding(.vertical, 4)
                     }
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: 520, height: 480)
+        .frame(width: 404, height: model.notifications.isEmpty ? 226 : 396)
+        .onChange(of: model.notifications.isEmpty) { _, empty in
+            if empty { attentionOnly = false }
+        }
+    }
+}
+
+private struct NotificationRow: View {
+    let item: AppNotification
+    let remove: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            NotificationSymbol(kind: item.kind)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    Text(item.title).font(.headline)
+                    Spacer()
+                    Text(item.date, format: Calendar.current.isDateInToday(item.date)
+                         ? .dateTime.hour().minute() : .dateTime.month().day().hour().minute())
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+                Text(item.message)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            Button(action: remove) {
+                Image(systemName: "xmark").font(.caption).foregroundStyle(.secondary)
+                    .frame(width: 22, height: 22).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("이 알림 지우기")
+            .accessibilityLabel("\(item.title) 알림 지우기")
+        }
+        .padding(.leading, 16).padding(.trailing, 10).padding(.vertical, 14)
     }
 }

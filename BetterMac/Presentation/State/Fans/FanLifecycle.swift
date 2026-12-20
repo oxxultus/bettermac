@@ -62,13 +62,11 @@ extension AppModel {
                                 if self.thermalSensors != snapshot.sensors { self.thermalSensors = snapshot.sensors }
                                 if snapshot.fans.isEmpty {
                                     self.fanDiagnostic = snapshot.fanDiagnostic
-                                    self.systemMessage = "팬 헬퍼 설치됨 · 팬 센서 응답을 기다리고 있습니다."
                                 } else {
                                     self.refreshThermals()
-                                    self.systemMessage = "팬 헬퍼 연결 확인 완료"
                                 }
                             } else {
-                                self.systemMessage = "Fan Helper 설치됨 · 팬 연결을 확인하세요."
+                                self.systemMessage = "팬 제어가 응답하지 않습니다. 설정의 앱 관리에서 연결을 확인하세요."
                             }
                         }
                     }

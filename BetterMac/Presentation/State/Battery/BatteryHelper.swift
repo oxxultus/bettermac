@@ -107,11 +107,11 @@ extension AppModel {
                             self.batteryHelperUpdateInProgress = false
                             self.syncLidTimer()
                             let resultMessage = controlAvailable
-                                ? "배터리 헬퍼 연결 확인 완료"
+                                ? "충전 제어 준비 완료"
                                 : (responsive
-                                   ? "Battery Helper 연결됨 · 현재 macOS 펌웨어에서 직접 SMC 제어를 사용할 수 없습니다."
-                                   : "Battery Helper 설치됨 · 연결을 확인하세요.")
-                            self.systemMessage = resultMessage
+                                   ? "이 Mac에서는 충전을 직접 제어할 수 없습니다."
+                                   : "충전 제어가 응답하지 않습니다. 설정의 앱 관리에서 연결을 확인하세요.")
+                            if !controlAvailable { self.recordNotification(resultMessage, kind: .warning) }
                             completion?(controlAvailable, resultMessage)
                             if controlAvailable && completion == nil { self.synchronizeBatteryPolicy() }
                         }

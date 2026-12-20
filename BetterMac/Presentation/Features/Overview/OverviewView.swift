@@ -79,8 +79,8 @@ struct OverviewView: View {
             return ("잠자기 방지", model.preventSleepStatus)
         case .turbine:
             if model.fanFeatureTransitioning { return ("팬 제어", "설정 변경 중") }
-            if model.fanHelperState != .enabled { return ("Fan Helper", model.fanHelperState.label) }
-            if model.fanHelperUpdateAvailable { return ("팬 헬퍼", "업데이트 필요") }
+            if model.fanHelperState != .enabled { return ("팬 제어", model.fanHelperState == .requiresApproval ? "승인 필요" : "연결 확인") }
+            if model.fanHelperUpdateAvailable { return ("팬 제어", "업데이트 필요") }
             if model.fanSnapshotFailureCount > 0 { return ("팬 센서", "응답 대기 중") }
             guard let rpm = model.fans.map(\.currentRPM).max() else { return ("팬 속도", "확인 중") }
             return (model.fans.count > 1 ? "팬 \(model.fans.count)개 중 최고 속도" : "팬 속도", "\(rpm.formatted()) RPM")

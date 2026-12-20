@@ -21,7 +21,7 @@ struct PageHeader: View {
                 ? "이 Mac에는 제어 가능한 팬이 없습니다."
                 : "온도 센서와 팬 속도를 안전 범위 안에서 관리합니다."
         case .network: "현재 연결 상태와 무선 기능을 확인합니다."
-        case .caffeine: "Mac의 잠자기를 원하는 시간까지 확실하게 미룹니다."
+        case .caffeine: "원하는 시간 동안 Mac이 잠자기에 들지 않도록 합니다."
         case .appSettings: "메뉴 막대와 앱 실행 방식을 설정합니다."
         }
     }
@@ -67,7 +67,7 @@ struct FeatureDisabledNotice: View {
             if canEnable {
                 Text("상단 스위치에서 기능을 다시 켜 주세요.")
             } else {
-                Text(feature == .battery ? "내장 배터리가 없는 Mac에서는 충전 관리가 필요하지 않습니다." : "팬이 없는 Mac에서는 팬 헬퍼를 설치할 필요가 없습니다.")
+                Text(feature == .battery ? "내장 배터리가 없는 Mac에서는 충전 관리가 필요하지 않습니다." : "이 Mac에는 제어할 팬이 없습니다.")
             }
         } actions: {
             if canEnable {

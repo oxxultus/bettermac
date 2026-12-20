@@ -38,20 +38,9 @@ struct SettingsView: View {
                 Divider()
 
                 HStack(spacing: 6) {
-                    Button {
+                    SidebarSettingsButton(isSelected: model.selectedFeature == .appSettings) {
                         model.selectedFeature = .appSettings
-                    } label: {
-                        Label(Feature.appSettings.title, systemImage: Feature.appSettings.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 10)
-                            .frame(height: 30)
-                            .background(
-                                model.selectedFeature == .appSettings ? Color.accentColor.opacity(0.16) : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 6)
-                            )
-                            .contentShape(Rectangle())
                     }
-                    .keyboardShortcut(",", modifiers: .command)
                     AppUpdateButton()
                 }
                 .padding(8)
@@ -66,24 +55,34 @@ struct SettingsView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    model.markNotificationsRead()
-                    showsNotifications = true
+                    showsNotifications.toggle()
                 } label: {
                     Image(systemName: model.unreadNotificationCount > 0 ? "bell.badge.fill" : "bell")
-                        .symbolRenderingMode(.hierarchical)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(model.unreadNotificationCount > 0 ? Color.accentColor : Color.primary, Color.primary)
                 }
                 .help("알림")
-                .accessibilityLabel("알림 \(model.unreadNotificationCount)개")
+                .accessibilityLabel(model.unreadNotificationCount > 0 ? "읽지 않은 알림 \(model.unreadNotificationCount)개" : "알림")
+                .popover(isPresented: $showsNotifications, arrowEdge: .bottom) {
+                    NotificationCenterView().environmentObject(model)
+                }
             }
         }
+        .onChange(of: showsNotifications) { _, showing in
+            if showing { model.markNotificationsRead() }
+        }
+        .onChange(of: model.activeNotification?.id) { _, id in
+            if showsNotifications && id != nil { model.markNotificationsRead() }
+        }
         .overlay(alignment: .top) {
-            if let notification = model.activeNotification {
-                InAppNotificationBanner(notification: notification) {
-                    model.dismissActiveNotification()
-                }
+            if !showsNotifications, let notification = model.activeNotification {
+                InAppNotificationBanner(notification: notification, open: {
+                    showsNotifications = true
+                }, dismiss: model.dismissActiveNotification)
+                .id(notification.id)
                 .padding(.top, 18)
                 .padding(.horizontal, 24)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: -6)))
                 .zIndex(100)
             }
         }
@@ -94,30 +93,48 @@ struct SettingsView: View {
         }, set: { _ in })) { (trial: DisplayPreview) in
             DisplayConfirmation(trial: trial).environmentObject(model)
         }
-        .sheet(isPresented: $showsNotifications) {
-            NotificationCenterView()
-                .environmentObject(model)
-        }
         .sheet(isPresented: Binding(
-            get: { model.helperBatchStage != nil }, set: { _ in }
+            get: { model.helperBatchStage != nil && !model.automaticHelperSetupInProgress }, set: { _ in }
         )) {
-            HelperProgressView(title: "헬퍼 관리", symbol: "shield.lefthalf.filled", stage: model.helperBatchStage ?? "")
+            HelperProgressView(title: "앱 관리", symbol: "shield.lefthalf.filled", stage: model.helperBatchStage ?? "")
                 .interactiveDismissDisabled()
         }
         .sheet(isPresented: Binding(
             get: { model.helperBatchStage == nil && model.batteryHelperUpdateInProgress },
             set: { _ in }
         )) {
-            HelperProgressView(title: "배터리 헬퍼 관리", symbol: "shield.lefthalf.filled", stage: model.batteryHelperUpdateStage)
+            HelperProgressView(title: "충전 제어 준비", symbol: "shield.lefthalf.filled", stage: model.batteryHelperUpdateStage)
                 .interactiveDismissDisabled()
         }
         .sheet(isPresented: Binding(
             get: { model.helperBatchStage == nil && model.fanHelperUpdateInProgress },
             set: { _ in }
         )) {
-            HelperProgressView(title: "팬 헬퍼 관리", symbol: "fan.fill", stage: model.fanHelperUpdateStage)
+            HelperProgressView(title: "팬 제어 준비", symbol: "fan.fill", stage: model.fanHelperUpdateStage)
                 .interactiveDismissDisabled()
         }
+    }
+}
+
+struct SidebarSettingsButton: View {
+    let isSelected: Bool
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Label(Feature.appSettings.title, systemImage: isSelected ? "gearshape.fill" : "gearshape")
+                .fontWeight(isSelected ? .semibold : .regular)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .frame(height: 32)
+                .contentShape(Rectangle())
+                .background(.primary.opacity(hovered ? 0.08 : 0), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .onHover { hovered = $0 }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .keyboardShortcut(",", modifiers: .command)
     }
 }
 
@@ -126,6 +143,7 @@ private struct DetailView: View {
     let feature: Feature
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPresented = false
+    @State private var showConnectionFailures = false
 
     private var isFeatureEnabled: Bool { model.isFeatureEnabled(feature) }
     private var isFeatureTransitioning: Bool {
@@ -151,11 +169,7 @@ private struct DetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 PageHeader(feature: feature)
                 if feature == .battery || feature == .turbine {
-                    HelperStatusRow(model: model, battery: feature == .battery)
-                    if feature == .turbine && model.fanHelperUpdateAvailable && !model.unsupportedFeatures.contains(feature) {
-                        Text("이전 헬퍼에서 센서 연결이 누적될 수 있어 조회를 일시 중단했습니다. 헬퍼 업데이트 후 자동으로 다시 시작합니다.")
-                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
+                    ControlNotice(model: model, battery: feature == .battery, showUnavailable: showConnectionFailures)
                 }
 
                 Group {
@@ -186,6 +200,14 @@ private struct DetailView: View {
             .padding(.trailing, 36)
             .opacity(isPresented ? 1 : 0)
             .offset(y: isPresented && !reduceMotion ? 0 : (reduceMotion ? 0 : 8))
+        }
+        .task(id: model.helperBatchStage) {
+            guard feature == .battery || feature == .turbine else { return }
+            showConnectionFailures = false
+            guard model.helperBatchStage == nil else { return }
+            // Give a new connection time to answer. Approval prompts are always immediate.
+            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            showConnectionFailures = true
         }
         .scrollIndicators(.visible)
         .background(Color(nsColor: .windowBackgroundColor))

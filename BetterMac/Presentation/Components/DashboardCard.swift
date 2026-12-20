@@ -11,8 +11,7 @@ struct DashboardCard<Content: View>: View {
     let actionDisabled: Bool
     let action: (() -> Void)?
     @ViewBuilder let content: Content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isHovering = false
+    @Environment(\.colorSchemeContrast) private var contrast
 
     init(title: String, symbol: String, minimumHeight: CGFloat = 220, isEnabled: Binding<Bool>? = nil, helpText: String? = nil, actionTitle: String? = nil, actionSymbol: String? = nil, actionDisabled: Bool = false, action: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -68,17 +67,10 @@ struct DashboardCard<Content: View>: View {
         }
         .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: .topLeading)
         .padding(16)
-        .background(Color(nsColor: .textBackgroundColor).opacity(0.72), in: RoundedRectangle(cornerRadius: 12))
+        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(isHovering ? Color.accentColor.opacity(0.38) : Color(nsColor: .separatorColor).opacity(0.9), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(isHovering ? 0.16 : 0.12), radius: isHovering ? 9 : 4, y: isHovering ? 4 : 2)
-        .scaleEffect(isHovering && !reduceMotion ? 1.002 : 1)
-        .onHover { hovering in
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.12)) {
-                isHovering = hovering
-            }
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(.primary.opacity(contrast == .increased ? 0.32 : 0.1))
         }
     }
 }

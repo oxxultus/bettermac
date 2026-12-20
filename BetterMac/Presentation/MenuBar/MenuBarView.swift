@@ -16,8 +16,6 @@ struct MenuBarView: View {
     private func span(_ item: MenuBarItem) -> Int {
         previewWidths[item.rawValue] ?? model.menuBarWidth(item)
     }
-    private var layout: SummaryPackedLayout { SummaryPackedLayout(spans: visibleItems.map(span)) }
-    private var popupWidth: CGFloat { max(340, CGFloat(layout.grid.columns) * 224 + 24) }
 
     private func endEditing() {
         isEditing = false
@@ -41,9 +39,12 @@ struct MenuBarView: View {
     }
 
     var body: some View {
+        let items = visibleItems
+        let layout = SummaryPackedLayout(spans: items.map(span))
+        let popupWidth = max(340, CGFloat(layout.grid.columns) * 224 + 24)
         VStack(spacing: 0) {
-            toolbar
-            if visibleItems.isEmpty {
+            toolbar(popupWidth: popupWidth)
+            if items.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "rectangle.grid.2x2").font(.largeTitle).foregroundStyle(.secondary)
                     Text("표시할 제어 항목이 없습니다").font(.headline)
@@ -55,14 +56,14 @@ struct MenuBarView: View {
                 let maxHeight = (NSScreen.main?.visibleFrame.height ?? 800) - 124
                 ScrollView {
                     layout {
-                        ForEach(visibleItems) { item in editableCard(item) }
+                        ForEach(items) { item in editableCard(item) }
                     }
                     .overlay(alignment: .bottomTrailing) {
                         if !isEditing, layout.hasTrailingSpace {
                             shortcuts.frame(width: layout.columnWidth(for: popupWidth - 28), height: layout.rowHeight)
                         }
                     }
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: visibleItems)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: items)
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: layout.grid.cells)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -82,7 +83,7 @@ struct MenuBarView: View {
             model.menuBarPresented = false
             endEditing()
         }
-        .onChange(of: visibleItems) { _, items in
+        .onChange(of: items) { _, items in
             if items.isEmpty { endEditing() }
         }
         .onKeyPress(.escape) {
@@ -98,7 +99,7 @@ struct MenuBarView: View {
             Text("바로가기").font(.caption.weight(.medium)).foregroundStyle(.secondary)
                 .padding(.leading, 8).padding(.bottom, 2)
             shortcut("전체 개요", "square.grid.2x2") { open(.overview) }
-            shortcut("헬퍼 관리", "shield.lefthalf.filled") { open(.appSettings) }
+            shortcut("앱 설정", "gearshape") { open(.appSettings) }
             shortcut("메뉴 막대 편집", "rectangle.3.group") { isEditing = true }
         }
         .padding(.horizontal, 10)
@@ -118,7 +119,7 @@ struct MenuBarView: View {
         }.buttonStyle(.plain)
     }
 
-    private var toolbar: some View {
+    private func toolbar(popupWidth: CGFloat) -> some View {
         HStack(spacing: 8) {
             if isEditing {
                 Text("메뉴 막대 편집").font(.headline)
@@ -147,23 +148,11 @@ struct MenuBarView: View {
             } else {
                 Button { open(.overview) } label: {
                     HStack(spacing: 9) {
-                        Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 34, height: 34)
+                        Image(nsImage: NSImage(named: "AppIcon") ?? NSApp.applicationIconImage).resizable().frame(width: 34, height: 34)
                         Text("BetterMac").font(.system(size: 17, weight: .bold, design: .rounded))
                     }.contentShape(Rectangle())
                 }
                 .help("BetterMac 개요 열기").accessibilityLabel("BetterMac 개요 열기")
-                if popupWidth > 440 {
-                    Button { open(.appSettings) } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: model.helperStatusSymbol)
-                            Text(model.helperSummary).lineLimit(1)
-                        }
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(model.helpersNeedAttention ? Color.orange : Color.secondary)
-                        .padding(.horizontal, 9).frame(height: 24)
-                        .background(.primary.opacity(0.055), in: Capsule())
-                    }.help("헬퍼 관리 열기")
-                }
                 Spacer(minLength: 2)
                 Button { isEditing = true } label: {
                     HStack(spacing: 5) {
@@ -348,6 +337,7 @@ private struct TurbineQuickControl: View {
     @State private var reveal = false
 
     var body: some View {
+        let currentMode = mode
         VStack(spacing: 7) {
             HStack(spacing: 6) {
                 SummaryHeading(item: .turbine, title: "팬 속도", color: .teal)
@@ -355,7 +345,7 @@ private struct TurbineQuickControl: View {
                 Button { showsPicker.toggle() } label: {
                     HStack(spacing: 5) {
                         if !compact { Image(systemName: "slider.horizontal.3") }
-                        Text(mode).lineLimit(1).truncationMode(.tail)
+                        Text(currentMode).lineLimit(1).truncationMode(.tail)
                         Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                     }
                     .font(.caption.weight(.medium))
@@ -365,7 +355,7 @@ private struct TurbineQuickControl: View {
                 .buttonStyle(.plain)
                 .disabled(!model.fanFeatureRequested || !model.fans.contains(where: \.controllable) || model.fanControlsBusy || model.fanHelperUpdateAvailable)
                 .help("터빈 프리셋 선택")
-                .accessibilityLabel("터빈 프리셋 선택").accessibilityValue(mode)
+                .accessibilityLabel("터빈 프리셋 선택").accessibilityValue(currentMode)
                 .popover(isPresented: $showsPicker, arrowEdge: .trailing) {
                     ScrollView { presetPicker }
                         .scrollBounceBehavior(.basedOnSize)
@@ -417,12 +407,10 @@ private struct TurbineQuickControl: View {
                 }
                 .lineLimit(1).monospacedDigit()
                 Capsule().fill(.primary.opacity(0.08)).frame(height: 4)
-                    .overlay(alignment: .leading) {
-                        GeometryReader { proxy in
-                            Capsule().fill(Color.teal)
-                                .frame(width: proxy.size.width * (reveal || reduceMotion ? ratio : 0))
-                                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: ratio)
-                        }
+                    .overlay {
+                        Capsule().fill(Color.teal)
+                            .scaleEffect(x: reveal || reduceMotion ? ratio : 0, anchor: .leading)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: ratio)
                     }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -433,8 +421,8 @@ private struct TurbineQuickControl: View {
 
     private var connectionStatus: String {
         if !model.services.environment.hasTeam { return "팀 서명 빌드 필요" }
-        if model.fanHelperState != .enabled { return "팬 헬퍼 설치 필요" }
-        if model.fanHelperUpdateAvailable { return "팬 헬퍼 업데이트 필요" }
+        if model.fanHelperState != .enabled { return "설정에서 팬 제어를 허용하세요" }
+        if model.fanHelperUpdateAvailable { return "팬 제어 업데이트 필요" }
         return model.fanSnapshotFailureCount > 0 || model.fanHelperResponsive ? "팬 센서 응답 대기 중" : "팬 연결 확인 중"
     }
 

@@ -17,25 +17,6 @@ extension AppModel {
 
     var needsApproval: Bool { !waitingForHelperApproval.isEmpty || supportedHelpers.contains { helperState($0) == .requiresApproval } }
     var helpersNeedUpdate: Bool { batteryHelperUpdateAvailable || fanHelperUpdateAvailable }
-    var helpersNeedAttention: Bool {
-        needsApproval || !helpersToIntegrate.isEmpty || helpersNeedUpdate || supportedHelpers.contains {
-            let requested = $0 == .battery ? batteryFeatureRequested : fanFeatureRequested
-            let responsive = $0 == .battery ? batteryHelperResponsive : fanHelperResponsive
-            return requested && (helperState($0) != .enabled || !responsive)
-        }
-    }
-    var helperStatusSymbol: String { helpersNeedAttention ? "exclamationmark.circle" : "checkmark.shield" }
-    var helperSummary: String {
-        if helperBatchStage != nil { return "헬퍼 관리 중" }
-        if needsApproval { return "헬퍼 승인 필요" }
-        if !helpersToIntegrate.isEmpty { return "헬퍼 통합 대기" }
-        if helpersNeedUpdate { return "헬퍼 업데이트" }
-        if helpersNeedAttention { return "헬퍼 확인" }
-        let connected = supportedHelpers.filter {
-            helperState($0) == .enabled && ($0 == .battery ? batteryHelperResponsive : fanHelperResponsive)
-        }
-        return connected.isEmpty ? "헬퍼 관리" : connected.map(\.title).joined(separator: " · ") + " 연결됨"
-    }
 
     func refreshHelperRegistration() {
         let registry = services.environment
@@ -73,18 +54,23 @@ extension AppModel {
             return plan.includes(action, automatic: automatic)
         }
         guard !targets.isEmpty || action == .remove else {
-            if !automatic { systemMessage = needsApproval ? "시스템 설정에서 BetterMac을 승인하세요." : "설치할 헬퍼가 없습니다." }
+            if !automatic {
+                if needsApproval { systemMessage = "시스템 설정에서 BetterMac을 승인하세요." }
+                else { recordNotification("모든 제어 기능이 최신 상태입니다.", kind: .success) }
+            }
             return
         }
         if action == .setup && targets.contains(where: registry.isLegacy) {
-            helperBatchStage = "내장 헬퍼 승인 확인 중"
+            automaticHelperSetupInProgress = automatic
+            helperBatchStage = "백그라운드 실행 승인 확인 중"
             Task {
+                defer { if helperBatchStage == nil { automaticHelperSetupInProgress = false } }
                 do {
                     let ready = try await services.helpers.prepare(targets)
                     helperBatchStage = nil
                     refreshHelperRegistration()
                     guard ready else {
-                        systemMessage = "시스템 설정에서 BetterMac을 승인하면 헬퍼 통합이 계속됩니다."
+                        systemMessage = "시스템 설정에서 BetterMac의 백그라운드 실행을 허용하세요."
                         if !automatic { registry.openApprovalSettings() }
                         return
                     }
@@ -113,6 +99,7 @@ extension AppModel {
             if !automatic { systemMessage = "방전·교정·덮개 보호가 끝난 뒤 설정에서 다시 시도하세요." }
             return
         }
+        automaticHelperSetupInProgress = automatic
         helperBatchStage = "시스템 제어 상태 확인 중"
         batteryHelperUpdateInProgress = battery
         fanHelperUpdateInProgress = fan
@@ -133,6 +120,7 @@ extension AppModel {
                 }
                 batteryHelperUpdateInProgress = false
                 fanHelperUpdateInProgress = false
+                automaticHelperSetupInProgress = false
                 helperBatchStage = nil
                 refresh(refreshDisplays: false)
                 if battery { probeBatteryHelper(synchronizeOnSuccess: true); syncLidTimer() }
@@ -186,7 +174,7 @@ extension AppModel {
                     NSApp.terminate(nil)
                 } else {
                     let waiting = targets.contains { registry.state(of: $0) == .requiresApproval }
-                    systemMessage = waiting ? "로그인 항목 및 확장 프로그램에서 BetterMac을 승인하세요." : "헬퍼 등록 후 연결 확인 중"
+                    if waiting { systemMessage = "로그인 항목 및 확장 프로그램에서 BetterMac을 승인하세요." }
                     if waiting && !automatic { services.environment.openApprovalSettings() }
                 }
             } catch {

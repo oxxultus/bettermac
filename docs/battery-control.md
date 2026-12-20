@@ -167,3 +167,9 @@ At 14:45, target 70% was reached: IOKit reported SOC 70, Amperage 0, IsCharging 
 
 - Installed 0.5.1 through Sparkle. All 86 bundle entries matched. The automatic path ran but stopped before registering. macOS reported no background-task management record for either .bundled service despite both plists being present. Existing jobs, 65% upper limit and adapter hold remained in place.
 - 0.5.2 distinguishes the first missing record from a missing manifest or executable. Signature and version checks still precede registration. Registration must return enabled or awaiting approval before any further action.
+
+## 0.5.2–0.5.3 · Bundled handoff observed (2026-12-20)
+
+- On the test Mac, launching the signed 0.5.2 build registered both bundled services. After approval, the two standalone jobs and their four files were gone. launchd reported the BetterMac parent bundle and relative LaunchServices executables, and the app recorded battery revision 9 and fan revision 14.
+- The app preference and saved policy both remained at 65%. macOS reported AC attached, 65%, not charging. The charge inhibit assertion belonged to the new battery process. Both fans returned live speeds near the saved 3,300 RPM target. No charge threshold or fan preset was changed for this check.
+- 0.5.3 changes presentation only for these controls. Normal connections and successful background restores stay quiet. Approval, unavailable control and failures remain visible. Advanced recovery is under Settings → App management → Advanced. This observation does not test a fresh account, forced discharge, closed-lid operation, uninstallation or other Mac models.

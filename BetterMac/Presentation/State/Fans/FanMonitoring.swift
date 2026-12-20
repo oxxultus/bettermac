@@ -54,7 +54,7 @@ extension AppModel {
                                     fan.controllable && self.fanManualModes[fan.id] == true ? self.fanTargets[fan.id].map { (fan.id, Int($0)) } : nil
                                 })
                                 if savedTargets.isEmpty { self.setAllFansAutomatic() }
-                                else { self.applyFanTargets(savedTargets) { _ in } }
+                                else { self.applyFanTargets(savedTargets, notifyOnSuccess: false) { _ in } }
                             }
                         }
                     } else {
@@ -159,6 +159,6 @@ extension AppModel {
                 targets[fan.id] = Int(target)
             }
         }
-        if !targets.isEmpty { applyFanTargets(targets) { _ in } }
+        if !targets.isEmpty { applyFanTargets(targets, notifyOnSuccess: false) { _ in } }
     }
 }

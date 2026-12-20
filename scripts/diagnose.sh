@@ -29,14 +29,16 @@ helper_status() {
             $1=="state" && !state {state=$3}
             $1=="pid" && !pid {pid=$3}
             $1=="program" && !program {program=$0}
+            $1=="parent" && $2=="bundle" && $3=="identifier" && $5=="com.bettermac.app" {owned=1}
             END {
                 mode="위치 미확인"
                 if (index(program,"/Library/PrivilegedHelperTools/")) mode="기존 설치"
-                if (index(program,".app/Contents/Library/LaunchServices/")) mode="앱 내장"
+                if (index(program,".app/Contents/Library/LaunchServices/") ||
+                    (owned && index(program,"program identifier = Contents/Library/LaunchServices/BetterMac"))) mode="앱 내장"
                 print mode, state, pid ? "PID " pid : "PID 없음"
             }'
     else
-        echo "등록 상태 미확인 · 설정 → 헬퍼 관리에서 승인 여부 확인"
+        echo "등록 상태 미확인 · 설정 → 앱 관리에서 승인 여부 확인"
     fi
 }
 if [[ $section == all || $section == app ]]; then

@@ -14,7 +14,6 @@ private struct SummarySurface: ViewModifier {
             .frame(height: 176)
             .background(scheme == .light ? Color.white : Color(nsColor: .controlBackgroundColor), in: shape)
             .overlay { shape.strokeBorder(Color.primary.opacity(contrast == .increased ? 0.34 : 0.12), lineWidth: 0.8) }
-            .shadow(color: .black.opacity(scheme == .light ? 0.045 : 0.16), radius: 3, y: 1)
     }
 }
 
@@ -56,30 +55,26 @@ struct SummarySpinningFan: View {
     let rpm: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var enabled
-    @State private var start = Date()
-    @State private var phase = 0.0
-    @State private var visible = false
-
-    private func rotation(_ speed: Int, at time: Date) -> Double {
-        guard speed > 0 else { return phase }
-        let duration = min(3, max(0.8, 3000 / Double(speed)))
-        return (phase + time.timeIntervalSince(start) * 360 / duration).truncatingRemainder(dividingBy: 360)
-    }
+    @State private var angle = 0.0
+    @State private var turnDuration = 1.0
 
     var body: some View {
-        let animate = visible && enabled && !reduceMotion && rpm > 0
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: !animate)) { context in
-            Image(systemName: "fan.fill").resizable().scaledToFit()
-                .rotationEffect(.degrees(animate ? rotation(rpm, at: context.date) : 0))
-        }
-        .onChange(of: rpm) { old, _ in
-            let now = Date()
-            phase = rotation(old, at: now)
-            start = now
-        }
-        .onAppear { start = Date(); visible = true }
-        .onDisappear { visible = false }
-        .accessibilityHidden(true)
+        let spinning = enabled && !reduceMotion && rpm > 0
+        Image(systemName: "fan.fill").resizable().scaledToFit()
+            .rotationEffect(.degrees(spinning ? angle : 0))
+            .onChange(of: rpm, initial: true) { _, speed in
+                turnDuration = min(3, max(0.8, 3000 / Double(max(1, speed))))
+            }
+            .task(id: spinning) {
+                guard spinning else { angle = 0; return }
+                // Sample RPM once per turn. SwiftUI interpolates rotation without a per-frame body update.
+                while !Task.isCancelled {
+                    let duration = turnDuration
+                    withAnimation(.linear(duration: duration)) { angle += 360 }
+                    do { try await Task.sleep(for: .seconds(duration)) } catch { return }
+                }
+            }
+            .accessibilityHidden(true)
     }
 }
 
@@ -106,7 +101,6 @@ struct SummaryDial: View {
     private var visibleFraction: Double { fraction * (editing || reduceMotion ? 1 : reveal) }
 
     var body: some View {
-        let angle = (135 + visibleFraction * 270) * .pi / 180
         let track = Circle().trim(from: 0, to: 0.75)
         ZStack {
             track.stroke(.primary.opacity(0.09), style: StrokeStyle(lineWidth: 7, lineCap: .round))
@@ -120,8 +114,8 @@ struct SummaryDial: View {
             Circle().fill(.white)
                 .frame(width: 12, height: 12)
                 .overlay { Circle().strokeBorder(color, lineWidth: 2.5) }
-                .shadow(color: .black.opacity(0.18), radius: 1.5, y: 1)
-                .offset(x: diameter / 2 * cos(angle), y: diameter / 2 * sin(angle))
+                .offset(x: diameter / 2)
+                .rotationEffect(.degrees(135 + visibleFraction * 270))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text("\(Int(shown.rounded()))").font(.system(size: diameter * 0.275, weight: .semibold, design: .rounded))
                 Text("%").font(.system(size: diameter * 0.14, weight: .medium, design: .rounded))
@@ -434,15 +428,18 @@ struct SummaryBatteryCard: View {
     }
 
     private var batteryScale: some View {
-        Canvas { context, size in
-            let segments = compact ? 14 : 32
+        let segments = compact ? 14 : 32
+        let filled = Int((Double(segments * model.batteryLevel) / 100).rounded())
+        let tint = color
+        let target = model.chargeLimit
+        return Canvas { context, size in
             let step = size.width / CGFloat(segments)
             for index in 0..<segments {
                 let rect = CGRect(x: CGFloat(index) * step, y: 3, width: max(1, step - 2), height: size.height - 6)
-                let charged = index < Int((Double(segments * model.batteryLevel) / 100).rounded())
-                context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(charged ? color : .secondary.opacity(0.18)))
+                let charged = index < filled
+                context.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(charged ? tint : .secondary.opacity(0.18)))
             }
-            let limit = min(size.width - 1, max(1, size.width * model.chargeLimit / 100))
+            let limit = min(size.width - 1, max(1, size.width * target / 100))
             context.fill(Path(roundedRect: CGRect(x: limit - 1, y: 0, width: 2, height: size.height), cornerRadius: 1),
                          with: .color(.primary))
         }
@@ -452,7 +449,7 @@ struct SummaryBatteryCard: View {
     }
 
     private var observation: String {
-        if model.batteryPolicyNeedsUpdate { return "헬퍼 업데이트 필요" }
+        if model.batteryPolicyNeedsUpdate { return "충전 제어 업데이트 필요" }
         if model.batteryPowerState == .automatic { return "목표 \(Int(model.chargeLimit))%에서 어댑터 복구" }
         switch model.batteryLimitObservation.state {
         case .systemGauging: return model.autoDischarge ? "macOS 잔량 보정 중 · 자동 방전 대기" : "macOS 잔량 보정 중 · 임시 목표 100%"

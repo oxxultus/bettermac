@@ -1,5 +1,37 @@
 import SwiftUI
 
+struct ControlNotice: View {
+    @ObservedObject var model: AppModel
+    let battery: Bool
+    var showUnavailable: Bool
+
+    var body: some View {
+        let requested = battery ? model.batteryFeatureRequested : model.fanFeatureRequested
+        let state = battery ? model.batteryHelperState : model.fanHelperState
+        let approval = state == .requiresApproval || model.waitingForHelperApproval.contains(battery ? .battery : .fan)
+        let update = battery ? model.batteryHelperUpdateAvailable : model.fanHelperUpdateAvailable
+        let unavailable = state != .enabled || (battery ? !model.batteryHelperResponsive : !model.fanHelperResponsive)
+        let monitoring = requested && !model.unsupportedFeatures.contains(battery ? .battery : .turbine) && !model.helperBusy
+        if monitoring && (approval || update || showUnavailable && unavailable) {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange).accessibilityHidden(true)
+                Text(approval ? "BetterMac의 백그라운드 실행을 허용하세요."
+                     : update ? "이 기능을 사용하려면 업데이트가 필요합니다."
+                     : "제어 상태를 확인할 수 없습니다. 앱 관리에서 연결을 확인하세요.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if approval {
+                    Button("시스템 설정에서 승인") { model.services.environment.openApprovalSettings() }
+                } else {
+                    Button("설정 열기") { model.selectedFeature = .appSettings }
+                }
+            }
+            .padding(12)
+            .background(.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+}
+
 struct HelperStatusRow: View {
     @ObservedObject var model: AppModel
     let battery: Bool

@@ -36,12 +36,12 @@
           <h1 id="headline">내 맥의 제어판을<br><span>원하는 자리에.</span></h1>
           <p>화면 상단의 눈을 클릭해 배터리와 팬을 확인하세요. 사진이나 문서를 끌어 놓으면 파일에 맞는 변환 도구가 열립니다.</p>
           <div class="actions">
-            <a class="primary" href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg">
+            <a class="primary" href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.2/BetterMac-0.7.2-arm64.dmg">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>DMG 다운로드
             </a>
             <a class="guide" href="#install">설치 방법 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           </div>
-          <small>v0.7.1 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
+          <small>v0.7.2 <span>·</span> Apple Silicon <span>·</span> macOS 14 이상 <span>·</span> Apple 공증 완료</small>
         </div>
         <figure aria-label="예시 데이터로 본 BetterMac 앱 화면">
           <div class="screens">
@@ -135,11 +135,11 @@
         <p class="lead">Developer ID로 서명하고 Apple 공증을 받은 설치 파일입니다. Xcode 없이 사용할 수 있습니다.</p>
         <p><strong>0.5.4 이하를 사용 중이라면</strong> 기존 앱을 종료하고 DMG로 한 번 교체하세요. 업데이트 주소가 바뀌어 0.5.5부터 앱에서 다음 버전을 받을 수 있습니다.</p>
         <div class="policy-links"><a href="privacy.html"><strong>개인정보 처리방침</strong></a><a href="terms.html">이용약관</a></div>
-        <a class="guide" href="https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.1">v0.7.1 릴리스 정보 <span aria-hidden="true">↗</span></a>
+        <a class="guide" href="https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.2">v0.7.2 릴리스 정보 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="steps">
         <ol class="install-list">
-          <li><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg">BetterMac 0.7.1 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
+          <li><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.2/BetterMac-0.7.2-arm64.dmg">BetterMac 0.7.2 DMG</a>를 다운로드하고 더블 클릭하세요.</li>
           <li>BetterMac을 응용 프로그램 폴더로 끌어 놓고, 기존 앱이 있으면 ‘대치’를 선택하세요.</li>
           <li>BetterMac을 처음 열면 기능별 설명을 읽고 사용할 기능을 선택한 후 ‘다음’과 ‘설정 완료’를 누르세요. 기존 사용자는 일반 설정에서 안내를 다시 볼 수 있습니다.</li>
         </ol>
@@ -176,6 +176,11 @@ bash scripts/build-mac.sh &amp;&amp; open .build/Build/Products/Release/BetterMa
           <summary>목록에 없는 HiDPI 크기도 사용할 수 있나요?</summary>
           <p>프리즘 → 네이티브 HiDPI에서 크기를 입력하세요. macOS 지원 모드는 가상 화면 없이 출력합니다. 패널 해상도 이내의 새 모드는 관리자 인증 후 등록을 요청할 수 있습니다. 같은 모델 전체에 적용되며 재연결 후에도 macOS가 지원하지 않을 수 있습니다. 가상 미러링은 직접 선택할 때만 별도 화면을 만듭니다.</p>
           <a href="https://github.com/oxxultus/ox-bettermac#hidpi">지원 조건과 복구 방법 ↗</a>
+        </details>
+        <details>
+          <summary>자동 방전 중에도 Mac을 잠자기 상태로 전환할 수 있나요?</summary>
+          <p>네. 0.7.2부터는 덮개를 닫고 외장 화면을 사용할 때도 Apple 메뉴에서 잠자기를 선택할 수 있습니다. 잠들면 자동 방전을 멈추고 충전 상한 설정은 유지합니다. 깨어나면 잔량을 다시 확인합니다.</p>
+          <p>어댑터 전환으로 Mac이 잠들면 덮개를 열 때까지 방전을 쉽니다. 별도로 덮개 잠자기 방지 타이머를 사용 중이면 먼저 타이머를 끄세요.</p>
         </details>
         <details>
           <summary>충전과 팬 제어도 사용하려면?</summary>

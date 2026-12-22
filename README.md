@@ -3,7 +3,7 @@
   <h1>BetterMac</h1>
   <p><strong>Mac의 충전 상한과 팬 속도를 노치에서 바로 조절하세요</strong><br>
   눈 모양 버튼을 누르면 빠른 제어가 열립니다. 사진이나 문서를 노치에 놓으면 파일에 맞는 변환 도구가 열립니다.</p>
-  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg"><strong>0.7.1 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
+  <p><a href="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.2/BetterMac-0.7.2-arm64.dmg"><strong>0.7.2 DMG 다운로드</strong></a> · <a href="https://oxxultus.github.io/ox-bettermac/">제품 소개</a> · <a href="#install">설치와 업데이트</a> · <a href="#compatibility">호환성</a> · <a href="https://github.com/oxxultus/ox-bettermac/issues">문제 제보</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/notch.png">
     <img src="docs/assets/notch-light.png" alt="노치 빠른 제어에서 배터리 상태 또는 잠자기 방지 타이머를 펼친 화면" width="660">
@@ -13,7 +13,7 @@
 
 **Apple Silicon · macOS 14 이상 · SwiftUI · 한국어**
 
-Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.1)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
+Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 체크섬](https://github.com/oxxultus/ox-bettermac/releases/tag/v0.7.2)을 제공합니다. 기본 기능은 Xcode나 관리자 권한 없이 사용할 수 있습니다.
 
 ## 개인정보와 이용약관
 
@@ -95,7 +95,7 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 **0.5.4 이하에서 업데이트할 때**는 기존 앱을 종료하고 아래 DMG로 한 번 교체하세요. 저장소 이전으로 업데이트 주소가 바뀌었습니다. 0.5.5부터는 앱에서 다음 버전을 받을 수 있습니다.
 
-1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.1/BetterMac-0.7.1-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
+1. [DMG](https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.2/BetterMac-0.7.2-arm64.dmg)를 열고 BetterMac을 **응용 프로그램** 폴더에 복사합니다. 이전 버전이 실행 중이면 먼저 종료합니다.
 2. 응용 프로그램에서 BetterMac을 엽니다. 처음 실행하면 설명을 읽고 사용할 기능을 고른 뒤 **다음 → 설정 완료**를 누르세요. 선택한 기능에 필요한 헬퍼 등록을 요청합니다. macOS가 요청하면 관리자 승인과 백그라운드 실행 허용을 완료하세요.
 3. 앱 사이드바 하단이나 **일반 설정 → 앱 업데이트**에서 **업데이트 확인**을 누릅니다. 새 버전이 있으면 같은 자리에 파란색 **다운로드** 버튼이 나타납니다. 다운로드 후 **설치 및 재실행**을 선택합니다. 앱이 다시 열리면 필요한 헬퍼 업데이트를 함께 시도합니다.
 
@@ -105,11 +105,11 @@ Developer ID로 서명하고 Apple 공증을 받은 [설치 파일과 SHA-256 �
 
 ### MacBook 덮개를 닫고 작업 계속하기
 
-**졸피뎀 → 화면을 닫아도 잠자기 방지**를 켜고 타이머를 시작합니다. 처음에는 꺼져 있습니다. 설치나 업데이트 안내가 보이면 배터리 헬퍼 8 이상을 승인하세요. 기존 충전 제한은 헬퍼 7에서도 작동합니다.
+**졸피뎀 → 화면을 닫아도 잠자기 방지**를 켜고 타이머를 시작합니다. 처음에는 꺼져 있습니다. 설치나 업데이트 안내가 보이면 배터리 헬퍼 8 이상을 승인하세요. 자동 방전은 배터리 헬퍼 10 이상에서 사용할 수 있습니다.
 
 - 타이머가 작동 중이면 토글 변경을 바로 반영합니다. 앱, 노치, 위젯에서 시작한 타이머에 같은 설정을 사용합니다.
 - **덮개를 닫아도 잠자기 방지 중** 표시를 확인하고 덮개를 닫으세요. 외장 화면을 연결할 필요는 없습니다. 전원이나 macOS 상태에 따라 잠들 수 있습니다.
-- 타이머가 끝나면 이 기능의 잠자기 방지 요청을 해제합니다. 토글 설정은 다음에도 유지됩니다. 클램쉘 자동 방전이 별도로 작동 중이면 해당 보호는 계속됩니다.
+- 타이머가 끝나면 이 기능의 잠자기 방지 요청을 해제합니다. 토글 설정은 다음에도 유지됩니다. 자동 방전은 이 설정을 켜지 않습니다.
 - 수동 잠자기도 제한될 수 있습니다. 통풍이 잘되는 곳에서 사용하고 가방에 넣기 전에 타이머를 끄세요.
 
 ### 직접 빌드하기
@@ -122,7 +122,7 @@ cd ox-bettermac
 bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 ```
 
-[0.7.1 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.7.1.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle, libwebp, Rust 의존성과 Skia를 받을 인터넷 연결이 필요합니다. 파일 도구는 별도의 Cargo 프로젝트로 빌드됩니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
+[0.7.2 소스 ZIP](https://github.com/oxxultus/ox-bettermac/archive/refs/tags/v0.7.2.zip)을 받았다면 압축을 푼 폴더에서 마지막 줄만 실행하세요. 첫 빌드에는 Sparkle, libwebp, Rust 의존성과 Skia를 받을 인터넷 연결이 필요합니다. 파일 도구는 별도의 Cargo 프로젝트로 빌드됩니다. Xcode에서는 `BetterMac.xcodeproj`를 열고 **BetterMac → My Mac**을 선택합니다.
 
 기본 빌드는 앱과 내장 헬퍼의 arm64 아키텍처, 로컬 서명을 검사합니다. 화면, 네트워크, 잠자기 방지, 배터리 정보부터 사용할 수 있습니다. 팀 서명이 없는 빌드에서는 관리자 헬퍼를 설치할 수 없습니다.
 
@@ -187,8 +187,9 @@ bash scripts/build-mac.sh && open .build/Build/Products/Release/BetterMac.app
 - 충전 제한과 자동 방전을 켜고 어댑터를 연결한 상태에서 상한을 초과해 실제로 방전되면 보라색으로 표시합니다. 이 표시는 전력 흐름을 나타내며 차단 성공 여부는 따로 확인합니다.
 - 배터리 상한은 30~100% 범위에서 설정하며 80% 미만은 명시적으로 허용해야 합니다. macOS와 펌웨어에 따라 적용되지 않을 수 있습니다. 충전 보류와 어댑터 차단은 별개입니다.
 - [macOS 잔량 보정](https://support.apple.com/ko-kr/102338) 중에는 설정한 상한을 넘어 100%까지 충전될 수 있습니다. 자동 방전을 켜면 보정 상태가 남아 있어도 배터리가 완충을 보고하고 충전 중지가 10초 이상 확인된 뒤 상한으로 한 번 복귀합니다.
-- **볼트 → 상한 초과 시 자동 방전**은 상한을 넘을 때 어댑터 공급을 일시 차단하고 상한에서 복구합니다. 앱을 실행해 두세요. 0.3.6 이상에서는 배터리 헬퍼 7 이상이 필요합니다.
-- **클램쉘에서도 자동 방전**은 외장 화면이 활성화된 동안 화면 및 시스템 잠자기를 먼저 제한합니다. 덮개를 닫기 전부터 수동 잠자기도 제한될 수 있습니다. 덮개가 닫힌 상태에서 화면이 사라지거나 앱과의 통신이 끊기면 헬퍼가 어댑터 전원과 잠자기 설정을 복구합니다. 도크나 모니터에 따라 전환 중 화면이 꺼질 수 있습니다.
+- **볼트 → 상한 초과 시 자동 방전**은 상한을 넘을 때 어댑터 공급을 일시 차단하고 상한에서 복구합니다. 앱을 실행해 두세요. 0.7.2부터는 배터리 헬퍼 10 이상이 필요합니다.
+- **클램쉘에서도 자동 방전**을 켜면 덮개를 닫고 외장 화면을 사용할 때도 상한을 넘으면 방전합니다. 자동 방전은 수동 잠자기를 막지 않습니다.
+- 잠들 때는 어댑터 입력을 복구하고 충전 상한 설정은 유지합니다. 깨어나면 잔량과 연결 상태를 다시 확인합니다. 전원 전환으로 Mac이 잠들면 반복해서 잠드는 일을 막기 위해 덮개를 열 때까지 방전을 쉽니다.
 - 설정 전송 성공만으로 실제 충전 중지·재개를 판단하지 마세요. 온도 보호, 재충전 하한, 교정, 강제 방전은 기종별 검증이 필요한 실험 기능입니다. [배터리 제어 조사 기록](docs/battery-control.md)
 - 비공개 macOS API와 기기별 SMC 인터페이스를 사용하는 기능은 OS 업데이트 후 달라질 수 있습니다. Intel Mac은 이 배포의 대상에 포함되지 않습니다.
 

@@ -145,7 +145,7 @@ extension AppModel {
         }
 
         if let upper = batteryLimitObservation.target, autoDischarge, batteryProtection, !calibrationMode,
-           chargeEnforcementAvailable, !batteryPolicyNeedsUpdate, !batteryHelperUpdateInProgress {
+           chargeEnforcementAvailable, !dischargeNeedsUpdate, !batteryHelperUpdateInProgress {
             let request = dischargeCycle.request(gauging: systemGauging, level: battery.level, upper: upper,
                                                  pluggedIn: battery.adapterPresent, valid: battery.hasChargingTelemetry,
                                                  full: battery.fullyCharged, charging: battery.isCharging,

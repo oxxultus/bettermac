@@ -62,19 +62,46 @@ import Foundation
             try protection.expireTimers(now: start + .seconds(24))
             precondition(!value && writes == [true, false, true, false])
         }
-        try test("timer and adapter protection release independently in either order") {
-            var value = false
-            let protection = ClosedLidProtection(ClamshellSleepLease(url: directory.appendingPathComponent("shared"), read: { value }, write: { value = $0 }))
-            let id = UUID()
-            try protection.setDischarge(true)
-            try protection.renewTimer(for: id, seconds: 15)
-            try protection.setDischarge(false)
-            precondition(value)
-            try protection.setDischarge(true)
-            try protection.renewTimer(for: id, seconds: 0)
-            precondition(value)
-            try protection.setDischarge(false)
-            precondition(!value)
+        test("manual sleep cancels inflow cut, ignores late renewals and requires a fresh wake request") {
+            let policy = BatteryPolicy(enabled: true, upperLimit: 65, lowerLimit: 60, autoDischarge: true,
+                                       clamshellDischarge: true, sailingMode: true)
+            var session = DischargeSession()
+            func allowed(_ level: Int) -> Bool {
+                session.allowsCut(requested: policy.requestsAdapterCut(level: level), policy: policy,
+                                  lidClosed: true, observingPower: true)
+            }
+            precondition(session.renew(active: true, externalDisplay: true) && allowed(79))
+            session.willSleep(lidClosed: true, reason: "Software Sleep", cuttingInput: true)
+            precondition(!session.renew(active: true, externalDisplay: true) && !allowed(79))
+            precondition(policy.sailingHold(level: 79, wasHolding: false))
+            session.didWake()
+            precondition(!allowed(79))
+            precondition(session.renew(active: true, externalDisplay: true) && allowed(79))
+            precondition(!allowed(65) && policy.sailingHold(level: 65, wasHolding: true))
+        }
+        test("lid-triggered sleep during a cut cannot repeat on wake until the lid opens") {
+            let policy = BatteryPolicy(enabled: true, autoDischarge: true, clamshellDischarge: true)
+            var session = DischargeSession()
+            func allowed(_ lid: Bool?, observing: Bool = true) -> Bool {
+                session.allowsCut(requested: true, policy: policy, lidClosed: lid, observingPower: observing)
+            }
+            precondition(session.renew(active: true, externalDisplay: true))
+            precondition(!allowed(true, observing: false) && allowed(true))
+            session.willSleep(lidClosed: true, reason: "Clamshell Sleep", cuttingInput: true)
+            session.didWake()
+            precondition(session.renew(active: true, externalDisplay: true))
+            precondition(!allowed(true) && !allowed(nil) && allowed(false) && allowed(true))
+            session.willSleep(lidClosed: nil, reason: nil, cuttingInput: true)
+            precondition(session.waitingForOpenLid)
+        }
+        test("calibration cannot bypass sleep or missing power notifications") {
+            let policy = BatteryPolicy(enabled: true, calibrationMode: true, clamshellDischarge: true)
+            var session = DischargeSession()
+            session.willSleep(lidClosed: false, reason: "Software Sleep", cuttingInput: true)
+            precondition(!session.allowsCut(requested: true, policy: policy, lidClosed: false, observingPower: true))
+            session.didWake()
+            precondition(!session.allowsCut(requested: true, policy: policy, lidClosed: false, observingPower: false))
+            precondition(session.allowsCut(requested: true, policy: policy, lidClosed: false, observingPower: true))
         }
         try test("disconnect only cancels the matching client and shutdown drops all timers") {
             var value = false
@@ -88,7 +115,7 @@ import Foundation
             precondition(!value)
             try protection.renewTimer(for: current, seconds: 15)
             protection.clearTimers()
-            try protection.setDischarge(false)
+            try protection.expireTimers()
             precondition(!value)
         }
         try test("reject invalid durations and unverified holds, then restore a pre-existing hold") {

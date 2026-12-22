@@ -83,7 +83,7 @@ struct BatteryView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text("클램쉘에서도 자동 방전")
                                         .font(.subheadline.weight(.semibold))
-                                    Text("외장 화면이 연결돼 있으면 잠자기 방지를 먼저 확인한 뒤 방전합니다. \(Int(model.chargeLimit))%에 도달하면 어댑터로 돌아갑니다.")
+                                    Text("덮개를 닫고 외장 화면을 사용할 때도 상한을 넘으면 방전합니다.")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -96,16 +96,17 @@ struct BatteryView: View {
                             Toggle("클램쉘에서도 자동 방전", isOn: $model.clamshellDischarge)
                                 .labelsHidden()
                                 .toggleStyle(.switch)
-                                .disabled(model.batteryPolicyNeedsUpdate || !model.autoDischarge)
+                                .disabled(model.dischargeNeedsUpdate || !model.autoDischarge)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        if model.batteryPolicyNeedsUpdate {
-                            Text("이 옵션을 사용하려면 Battery Helper를 업데이트하세요.").font(.caption)
-                        } else if model.autoDischarge && model.clamshellDischarge {
-                            Text("외장 화면 보호 중에는 수동 잠자기도 일시 제한됩니다. 화면을 분리하거나 앱을 종료하면 보호를 해제합니다.")
-                                .font(.caption).foregroundStyle(.orange)
+                        if model.dischargeNeedsUpdate {
+                            Text("자동 방전을 사용하려면 일반 설정에서 배터리 헬퍼를 업데이트하세요.").font(.caption)
+                        } else if model.autoDischarge {
+                            Label("잠들면 방전을 멈추고 충전 상한을 유지합니다. 깨어나면 다시 잔량을 확인합니다.", systemImage: "moon")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        if model.batteryHelperDiagnostic.contains("클램쉘") || model.batteryHelperDiagnostic.contains("외장 화면 잠자기") {
+                        if model.batteryHelperDiagnostic.contains("클램쉘") || model.batteryHelperDiagnostic.contains("잠자기") {
                             let message = model.batteryHelperDiagnostic
                             Label(message.hasPrefix("클램쉘 방전 대기") ? "클램쉘 보호를 위해 어댑터 차단 대기 중" : message,
                                   systemImage: "laptopcomputer")
@@ -115,7 +116,7 @@ struct BatteryView: View {
                         }
                     }
                 }
-                .disabled(!model.batteryProtection || model.calibrationMode || model.batteryPolicyNeedsUpdate)
+                .disabled(!model.batteryProtection || model.calibrationMode || model.dischargeNeedsUpdate)
 
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 300), spacing: 16, alignment: .top)],

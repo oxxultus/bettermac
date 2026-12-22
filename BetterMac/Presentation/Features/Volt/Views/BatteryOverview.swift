@@ -75,7 +75,7 @@ struct BatteryOverview: View {
             }
             if model.autoDischarge && model.batteryPowerState != .automatic && model.batteryLimitObservation.state == .systemGauging {
                 Text(model.clamshellDischarge
-                     ? "완충과 충전 중지가 확인되면 덮개를 닫아도 외장 화면을 보호하면서 상한까지 방전합니다."
+                     ? "완충과 충전 중지가 확인되면 상한까지 방전합니다. Mac이 잠들면 방전을 멈춥니다."
                      : "완충과 충전 중지가 확인되면 덮개가 열린 상태에서 상한까지 방전합니다.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

@@ -1,8 +1,9 @@
 import SwiftUI
 
 extension AppModel {
-    // Revision 7 still supports every charge and discharge command.
     var batteryPolicyNeedsUpdate: Bool { batteryHelperState == .enabled && batteryHelperRevision < 7 }
+    // Keep charge limits available during handoff. Older helpers block manual sleep during discharge.
+    var dischargeNeedsUpdate: Bool { batteryHelperState == .enabled && batteryHelperRevision < 10 }
 
     func probeBatteryHelper(synchronizeOnSuccess: Bool = false) {
         guard MacHardware.current.hasInternalBattery, services.environment.hasTeam, !batteryHelperUpdateInProgress else { return }

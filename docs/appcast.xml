@@ -7,8 +7,8 @@
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
       <title>BetterMac 0.7.4</title>
-      <description><![CDATA[macOS가 충전 보류 요청을 만료시킨 뒤 ‘전원 요청 해제 실패’가 반복되는 문제를 수정했습니다. 저장한 충전 상한과 팬 설정은 유지됩니다. 배터리 헬퍼 11은 앱에 포함되며, macOS가 요청하면 BetterMac의 백그라운드 실행을 허용하세요.]]></description>
-      <pubDate>Sat, 26 Dec 2026 01:36:45 +0000</pubDate>
+      <description><![CDATA[macOS가 충전 보류 요청을 만료시킨 뒤 전원 요청 해제 오류가 반복되는 문제를 수정했습니다. 충전 상한과 팬 설정은 유지됩니다. 업데이트 후 충전 상한이 보이지 않으면 일반 설정 → 앱 관리 → 고급 관리에서 배터리 헬퍼를 확인하세요. ‘설치 필요’일 때만 ‘내장 헬퍼 연결’을 누르고 ‘연결됨’으로 바뀌는지 확인하세요.]]></description>
+      <pubDate>Sat, 26 Dec 2026 01:41:07 +0000</pubDate>
       <sparkle:version>35</sparkle:version>
       <sparkle:shortVersionString>0.7.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
@@ -18,6 +18,6 @@
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: zFwTbQEtKZa731+k7qHjUUKnnVNv3MZg0YKKjFaYZGTK/7zfG9fJzvMCGvhKa2MZMRWhHbsUNgzd1/Fnf9kSDw==
-length: 1332
+edSignature: syyi3A0+d//qac5239pQ8X0S2vE9/Q8Z0QyAM/kBCqppLfFmk+xvwRmrPQRE/q4f60sk177sSdWN6GcBMpqWCQ==
+length: 1460
 -->

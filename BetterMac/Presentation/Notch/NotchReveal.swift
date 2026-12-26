@@ -4,15 +4,17 @@ struct NotchReveal: View, Animatable {
     var visibleHeight: CGFloat
     let radius: CGFloat
 
-    var animatableData: CGFloat {
-        get { visibleHeight }
-        set { visibleHeight = newValue }
+    var visibleWidth: CGFloat = 0
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { .init(visibleHeight, visibleWidth) }
+        set { visibleHeight = newValue.first; visibleWidth = newValue.second }
     }
 
     var body: some View {
         // The panel resizes immediately. Interpolate height once and never animate the mask's center.
         UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
-            .frame(height: visibleHeight)
+            .frame(width: visibleWidth > 0 ? visibleWidth : nil, height: visibleHeight)
             .transaction { $0.animation = nil }
     }
 }

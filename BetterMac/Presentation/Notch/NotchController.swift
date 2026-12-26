@@ -6,13 +6,23 @@ final class NotchController: ObservableObject {
     enum Mode { case resting, glance, tools, drop }
     @Published private(set) var mode = Mode.resting
     let eyes = EyePosition()
+    enum Fold { case details, controls }
+    @Published private(set) var folding: Fold?
+    var tileHeight: CGFloat { topInset + 192 + CGFloat(grid.rows - 1) * 116 }
+    var visibleHeight: CGFloat {
+        switch folding {
+        case .controls: tileHeight
+        case .details: toolsHeight - detailHeight
+        case nil: toolsHeight
+        }
+    }
     @Published private(set) var toolsHeight: CGFloat = 0
     @Published private(set) var topInset: CGFloat = 0
     @Published private(set) var retracting = false
     @Published var pinned = false
     @Published private(set) var dragLabel = ""
     @Published private(set) var selected: Feature? {
-        didSet { if oldValue != selected { detailHeight = 0; measuredHeight = 0 } }
+        didSet { if oldValue != selected { folding = nil; detailHeight = 0; measuredHeight = 0 } }
     }
     @Published private(set) var detailHeight: CGFloat = 0
     private var measuredHeight: CGFloat = 0
@@ -84,6 +94,31 @@ final class NotchController: ObservableObject {
         reposition()
     }
 
+    // Keep the panel at its current size until the mask finishes folding.
+    func pressTile(_ feature: Feature) {
+        if feature != selected || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            toggle(feature)
+        } else {
+            folding = folding == .controls ? nil : .controls
+        }
+    }
+
+    func pressDisclosure() {
+        if !expanded || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            setExpanded(!expanded)
+        } else {
+            folding = folding == .details ? nil : .details
+        }
+    }
+
+    func finishFold() {
+        switch folding {
+        case .controls: if let selected { toggle(selected) }
+        case .details: setExpanded(false)
+        case nil: break
+        }
+    }
+
     func toggle(_ feature: Feature) {
         guard mode == .tools, model.isFeatureEnabled(feature) else { return }
         dismissal?.cancel()
@@ -94,6 +129,7 @@ final class NotchController: ObservableObject {
 
     func setExpanded(_ open: Bool) {
         guard mode == .tools, selected != nil, expanded != open else { return }
+        folding = nil
         measuredHeight = open ? 48 : 0
         reposition()
     }
@@ -126,6 +162,7 @@ final class NotchController: ObservableObject {
         dismissal?.cancel()
         guard layersVisible else { return }
         if retracting { retracting = false }
+        if folding != nil { folding = nil }
         if next == .resting { selected = nil; pinned = false }
         mode = next
         reposition()
@@ -164,7 +201,7 @@ final class NotchController: ObservableObject {
         case .tools:
             width = grid.width
             let extra: CGFloat = selected == .conversion ? (model.conversion.message == nil ? 176 : 220) : 176
-            let base = inset + 192 + CGFloat(grid.rows - 1) * 116 + (selected == nil ? 0 : 22 + extra)
+            let base = tileHeight + (selected == nil ? 0 : 22 + extra)
             let room = max(64, screen.frame.maxY - screen.visibleFrame.minY - base - 12)
             let target = min(measuredHeight, room)
             if target != detailHeight { detailHeight = target }
@@ -194,6 +231,7 @@ final class NotchController: ObservableObject {
     }
 
     func exited() {
+        guard !retracting else { return }
         dismissal?.cancel()
         guard canRetract else { return }
         dismissal = Task { [weak self] in
@@ -205,6 +243,20 @@ final class NotchController: ObservableObject {
                 guard !Task.isCancelled, self.canRetract, self.retracting else { return }
             }
             self.show(.resting)
+        }
+    }
+
+    func dismissTools() {
+        guard mode == .tools, selected == nil, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            close()
+            return
+        }
+        dismissal?.cancel()
+        retracting = true
+        dismissal = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(175)) } catch { return }
+            guard let self, self.retracting else { return }
+            self.close()
         }
     }
 

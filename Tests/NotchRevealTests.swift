@@ -18,6 +18,15 @@ private struct TestPanel: View {
 @main
 struct NotchRevealTests {
     @MainActor static func main() async throws {
+        precondition(NotchMotion.delay(for: 0) == 0 && NotchMotion.delay(for: 1) == 0.03)
+        precondition(NotchMotion.delay(for: 99) == 0.15)
+        precondition(NotchMotion.resistance(0) == 0)
+        precondition(NotchMotion.resistance(-30) == -NotchMotion.resistance(30))
+        precondition(NotchMotion.resistance(30) < NotchMotion.resistance(3000) && NotchMotion.resistance(3000) < 9)
+        precondition(NotchMotion.shouldClose(CGSize(width: 2, height: -33)))
+        precondition(!NotchMotion.shouldClose(CGSize(width: 0, height: -32)))
+        precondition(!NotchMotion.shouldClose(CGSize(width: 90, height: -40)))
+        precondition(!NotchMotion.shouldClose(CGSize(width: 0, height: 90)))
         _ = NSApplication.shared
         let size = PanelSize()
         let host = NSHostingView(rootView: TestPanel(size: size))

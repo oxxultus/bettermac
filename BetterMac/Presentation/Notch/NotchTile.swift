@@ -41,27 +41,39 @@ struct NotchTile: View {
 
     var body: some View {
         let info = reading
-        let tint = scheme.notchTint(info.tint)
-        let color = info.lit ? tint : Color.secondary
-        let shape = RoundedRectangle(cornerRadius: 18)
-        VStack(spacing: 9) {
-            Image(systemName: info.symbol).font(.title2).foregroundStyle(color)
-                .shadow(color: info.lit ? info.tint.opacity(0.34) : .clear, radius: 6)
-                .frame(height: 24)
-            Text(feature.quickTitle).font(.callout)
-            Text(info.value).font(.caption.weight(.medium)).foregroundStyle(color).lineLimit(1)
-                .truncationMode(.middle).padding(.horizontal, 4).help(info.value)
+        let color = info.lit ? scheme.notchTint(info.tint) : Color.secondary
+        let accent = scheme.notchTint(look.tint)
+        let shape = RoundedRectangle(cornerRadius: 17, style: .continuous)
+        let neutral = scheme == .light ? Color.white : Color(rgb: 0x15171D)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 4) {
+                color
+                    .frame(width: 31, height: 31)
+                    .mask { Image(systemName: info.symbol).font(.system(size: 16, weight: .medium)) }
+                    .background(info.lit ? info.tint.opacity(0.13) : Color.primary.opacity(0.06),
+                                in: RoundedRectangle(cornerRadius: 10))
+                Spacer(minLength: 0)
+                Circle().fill(info.lit ? color : .clear)
+                    .overlay { Circle().strokeBorder(color.opacity(0.75), lineWidth: 1) }
+                    .frame(width: 7, height: 7)
+                    .padding(.top, 2)
+            }
+            Spacer(minLength: 5)
+            Text(feature.quickTitle)
+                .font(.system(size: 13, weight: .semibold))
+                .lineLimit(1)
+            Text(info.value)
+                .font(.system(size: 11, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .lineLimit(1).truncationMode(.middle)
+                .padding(.top, 5).help(info.value)
         }
+        .padding(12)
         .frame(maxWidth: .infinity).frame(height: 106)
-        .background(info.lit ? info.tint.opacity(scheme == .light ? 0.065 : 0.105) : Color.primary.opacity(0.045), in: shape)
-        .overlay { shape.strokeBorder(selected ? scheme.notchTint(look.tint) : Color.primary.opacity(0.11), lineWidth: selected ? 2 : 1) }
-        .overlay(alignment: .topTrailing) {
-            Circle().fill(info.lit ? tint : .clear)
-                .overlay { Circle().strokeBorder(color.opacity(0.65), lineWidth: 1) }
-                .frame(width: 7, height: 7)
-                .shadow(color: info.lit ? info.tint.opacity(0.72) : .clear, radius: 4)
-                .padding(11)
-        }
+        .background(accent.opacity(selected ? 0.105 : 0), in: shape)
+        .background(neutral, in: shape)
+        .overlay { shape.strokeBorder(selected ? accent : Color.primary.opacity(0.10)) }
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(feature.quickTitle), \(info.value)")

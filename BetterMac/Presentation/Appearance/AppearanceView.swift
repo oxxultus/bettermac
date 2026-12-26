@@ -10,23 +10,55 @@ struct RobotEyes: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let happy = expression == .happy
+        let height: CGFloat = switch expression {
+        case .awake: 1.95
+        case .drop: 1
+        case .busy: 0.3
+        case .happy: 0.36
+        }
         HStack(spacing: size * 1.45) {
             ForEach(0..<2) { i in
-                if expression == .happy {
-                    Circle().trim(from: 0.5, to: 1).stroke(Color.primary, style: StrokeStyle(lineWidth: size * 0.34, lineCap: .round))
-                        .frame(width: size * 1.25, height: size * 1.25).offset(y: size * 0.34)
-                } else {
-                    Capsule().fill(LinearGradient(colors: [.primary, .primary, tint], startPoint: .top, endPoint: .bottom))
-                        .frame(width: size, height: size * (expression == .busy ? 0.28 : expression == .drop ? 1 : 1.95))
-                        .offset(y: expression == .awake && !reduceMotion ? (i == 0 ? 2 : -2) : 0)
-                }
+                EyeShape(height: height, arch: happy ? 1 : 0)
+                    .fill(LinearGradient(colors: [.primary, .primary, tint], startPoint: .top, endPoint: .bottom))
+                    .frame(width: size, height: size * 1.95)
+                    .offset(y: expression == .awake && !reduceMotion ? (i == 0 ? 2 : -2) : 0)
             }
         }
+        .animation(reduceMotion ? nil : .spring(duration: 0.26, bounce: 0.14), value: expression)
         .frame(height: size * 2.25)
         .shadow(color: tint.opacity(scheme == .light ? 0.2 : 0.8), radius: size * 0.4)
         .shadow(color: tint.opacity(scheme == .light ? 0.12 : 0.45), radius: size)
         .offset(reduceMotion ? .zero : offset)
         .accessibilityHidden(true)
+    }
+}
+
+// A continuous outline keeps both eyes in place as the drop target becomes a progress or success face.
+private struct EyeShape: Shape {
+    var height: CGFloat
+    var arch: CGFloat
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { .init(height, arch) }
+        set { height = newValue.first; arch = newValue.second }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let h = max(0.1, height) * rect.width
+        let r = min(h, rect.width) / 2
+        let rise = max(0, arch) * rect.width * 0.54
+        let top = rect.midY - h / 2 + rise / 2
+        let bottom = top + h
+        return Path { p in
+            p.move(to: CGPoint(x: r, y: top))
+            p.addQuadCurve(to: CGPoint(x: rect.width - r, y: top), control: CGPoint(x: rect.midX, y: top - 2 * rise))
+            p.addArc(center: CGPoint(x: rect.width - r, y: top + r), radius: r, startAngle: .degrees(-90), endAngle: .zero, clockwise: false)
+            p.addArc(center: CGPoint(x: rect.width - r, y: bottom - r), radius: r, startAngle: .zero, endAngle: .degrees(90), clockwise: false)
+            p.addQuadCurve(to: CGPoint(x: r, y: bottom), control: CGPoint(x: rect.midX, y: bottom - 2 * rise))
+            p.addArc(center: CGPoint(x: r, y: bottom - r), radius: r, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+            p.addArc(center: CGPoint(x: r, y: top + r), radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+            p.closeSubpath()
+        }
     }
 }
 
@@ -185,6 +217,7 @@ struct AppearanceView: View {
 }
 
 private struct QuickAccessEditor: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var look: MacLook
     @EnvironmentObject private var model: AppModel
 
@@ -231,7 +264,9 @@ private struct QuickAccessEditor: View {
                     }
                 }
             }
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(reduceMotion ? nil : NotchMotion.settle, value: visible)
     }
 
     private func moveButton(_ feature: Feature, by offset: Int, visible: [Feature]) -> some View {

@@ -7,6 +7,8 @@ struct NotchView: View {
     @ObservedObject var conversion: FileConversion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var systemScheme
+    @Namespace private var selection
+    @State private var waitingForTools = false
     private var scheme: ColorScheme { look.mode.scheme ?? systemScheme }
     private var tint: Color { scheme.notchTint(look.tint) }
 
@@ -28,6 +30,16 @@ struct NotchView: View {
             .environmentObject(controller)
             .environment(\.colorScheme, scheme)
             .accentColor(tint).tint(tint)
+            .task(id: controller.folding) {
+                guard controller.folding != nil else { return }
+                if !reduceMotion {
+                    do { try await Task.sleep(for: .milliseconds(175)) } catch { return }
+                }
+                controller.finishFold()
+            }
+            .onChange(of: controller.mode, initial: true) { _, mode in
+                waitingForTools = mode != .tools
+            }
     }
 
     private var quickPanel: some View {
@@ -44,6 +56,7 @@ struct NotchView: View {
                     if let selected = controller.selected {
                         VStack(spacing: 0) {
                             controls(selected)
+                                .allowsHitTesting(controller.folding != .controls)
                             NotchDisclosure(feature: selected, conversion: conversion)
                         }
                         .id(selected)
@@ -62,6 +75,11 @@ struct NotchView: View {
         .padding(.bottom, tools ? (controller.selected == nil ? 29 : 9) : (resting ? 0 : 17))
         .frame(maxWidth: .infinity, alignment: .top)
         .background(scheme.notchSurface)
+        .overlay(alignment: .bottom) {
+            if tools && controller.selected == nil {
+                NotchGrip { controller.dismissTools() }
+            }
+        }
         .overlay {
             if scheme == .light {
                 UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius)
@@ -77,8 +95,11 @@ struct NotchView: View {
         }
         .mask(alignment: .top) {
             if tools {
-                NotchReveal(visibleHeight: controller.toolsHeight, radius: radius)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: controller.toolsHeight)
+                let opening = waitingForTools && !reduceMotion
+                NotchReveal(visibleHeight: opening ? controller.topInset + 54 : controller.visibleHeight,
+                            radius: radius, visibleWidth: opening ? 300 : controller.grid.width)
+                    .animation(reduceMotion ? nil : NotchMotion.reveal, value: controller.visibleHeight)
+                    .animation(reduceMotion ? nil : NotchMotion.reveal, value: opening)
             } else { Rectangle() }
         }
     }
@@ -103,7 +124,7 @@ struct NotchView: View {
                     action(controller.pinned ? "pin.fill" : "pin", controller.pinned ? "고정 해제" : "노치 고정") {
                         controller.pinned.toggle()
                     }
-                    action("xmark", "노치 접기") { controller.close() }
+                    action("xmark", "노치 접기") { controller.dismissTools() }
                 }
             } else if controller.mode == .glance {
                 HStack {
@@ -136,8 +157,9 @@ struct NotchView: View {
             } else {
                 ForEach(0..<grid.rows, id: \.self) { row in
                     GridRow {
-                        ForEach(grid.features.dropFirst(row * grid.columns).prefix(grid.columns)) { feature in
-                            tile(feature)
+                        let range = grid.features.indices.dropFirst(row * grid.columns).prefix(grid.columns)
+                        ForEach(range.map { ($0, grid.features[$0]) }, id: \.1) { index, feature in
+                            tile(feature, index: index)
                         }
                     }
                 }
@@ -145,13 +167,27 @@ struct NotchView: View {
         }.zIndex(1)
     }
 
-    private func tile(_ feature: Feature) -> some View {
-        let active = controller.selected == feature
-        return Button { controller.toggle(feature) } label: {
+    private func tile(_ feature: Feature, index: Int) -> some View {
+        let active = controller.selected == feature && controller.folding != .controls
+        let waiting = waitingForTools && !reduceMotion
+        return Button { controller.pressTile(feature) } label: {
             NotchTile(feature: feature, conversion: conversion, selected: active)
-        }.buttonStyle(NotchTileStyle())
-            .accessibilityHint(active ? "조작 패널 접기" : "조작 패널 펼치기")
-            .accessibilityAddTraits(active ? .isSelected : [])
+        }
+        .buttonStyle(NotchTileStyle())
+        .overlay(alignment: .bottom) {
+            if active {
+                Capsule().fill(tint).frame(width: 34, height: 3)
+                    .matchedGeometryEffect(id: "selected-tool", in: selection)
+                    .offset(y: 6)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(reduceMotion ? nil : NotchMotion.settle, value: active)
+        .offset(y: waiting ? -9 : 0)
+        .opacity(waiting ? 0 : 1)
+        .animation(waiting || reduceMotion ? nil : NotchMotion.reveal.delay(NotchMotion.delay(for: index)), value: waiting)
+        .accessibilityHint(active ? "조작 패널 접기" : "조작 패널 펼치기")
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     @ViewBuilder private func controls(_ feature: Feature) -> some View {
@@ -177,13 +213,21 @@ struct NotchView: View {
 }
 
 private struct NotchTileStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Color.accentColor.opacity(hovering ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 18))
-            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.accentColor.opacity(hovering ? 0.46 : 0)) }
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .overlay {
+                RoundedRectangle(cornerRadius: 17).fill(Color.accentColor.opacity(hovering ? 0.08 : 0))
+                    .allowsHitTesting(false)
+            }
+            .offset(y: hovering && !reduceMotion ? -1.5 : 0)
+            .animation(reduceMotion ? nil : NotchMotion.hover, value: hovering)
+            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.955 : 1)
+            .animation(reduceMotion ? nil : (configuration.isPressed ? .easeOut(duration: 0.07)
+                : .spring(duration: 0.32, bounce: 0.36)), value: configuration.isPressed)
             .onHover { hovering = $0 }
     }
 }

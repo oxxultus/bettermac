@@ -13,7 +13,7 @@ struct SummaryTimerCard: View {
                 Text(model.preventSleep ? "켜짐" : "꺼짐").font(.caption.weight(.medium))
                     .foregroundStyle(model.preventSleep ? Color.indigo : .secondary)
             }
-            Button { controller.setExpanded(!controller.expanded) } label: {
+            Button { controller.pressDisclosure() } label: {
                 VStack(spacing: 0) {
                     Group {
                         if !model.preventSleep { clock(seconds: 0) }
@@ -38,7 +38,7 @@ struct SummaryTimerCard: View {
                     quickAction("30분") { model.startPreventSleep(minutes: 30) }
                     quickAction("1시간") { model.startPreventSleep(minutes: 60) }
                 }
-                quickAction(model.preventSleep ? "시간 변경" : "설정", symbol: "slider.horizontal.3") { controller.setExpanded(!controller.expanded) }
+                quickAction(model.preventSleep ? "시간 변경" : "설정", symbol: "slider.horizontal.3") { controller.pressDisclosure() }
             }
         }
         .summarySurface()

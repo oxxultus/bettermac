@@ -8,7 +8,7 @@ enum WindowTone: String, CaseIterable {
 }
 
 extension ColorScheme {
-    var notchSurface: Color { self == .dark ? Color(rgb: 0x040406) : Color(rgb: 0xF7F8FA) }
+    var notchSurface: Color { self == .dark ? Color(rgb: 0x07080B) : Color(rgb: 0xF7F8FA) }
 
     func notchTint(_ accent: Color) -> Color {
         guard self == .light, let ink = NSColor(accent).blended(withFraction: 0.38, of: .black) else { return accent }

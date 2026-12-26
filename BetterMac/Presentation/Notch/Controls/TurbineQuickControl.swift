@@ -20,11 +20,11 @@ struct TurbineQuickControl: View {
             HStack(spacing: 6) {
                 SummaryHeading(feature: .turbine, title: "팬 속도", color: .teal)
                 Spacer(minLength: 2)
-                Button { controller.setExpanded(!controller.expanded) } label: {
+                Button { controller.pressDisclosure() } label: {
                     HStack(spacing: 5) {
                         if !compact { Image(systemName: "slider.horizontal.3") }
                         Text(currentMode).lineLimit(1).truncationMode(.tail)
-                        Image(systemName: controller.expanded ? "chevron.up" : "chevron.down").font(.caption2.weight(.semibold))
+                        NotchChevron(open: controller.expanded && controller.folding == nil)
                     }
                     .font(.caption.weight(.medium))
                     .padding(.horizontal, 9).frame(height: 23)

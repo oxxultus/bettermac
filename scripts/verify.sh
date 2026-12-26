@@ -14,7 +14,7 @@ xcrun swiftc -module-cache-path .build/swift-module-cache \
   -o .build/checks/quick-access-tests
 .build/checks/quick-access-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache -target arm64-apple-macos14.0 \
-  BetterMac/Presentation/Notch/NotchReveal.swift Tests/NotchRevealTests.swift -o .build/checks/notch-reveal-tests
+  BetterMac/Presentation/Notch/NotchReveal.swift BetterMac/Presentation/Notch/NotchMotion.swift Tests/NotchRevealTests.swift -o .build/checks/notch-reveal-tests
 .build/checks/notch-reveal-tests
 xcrun swiftc -module-cache-path .build/swift-module-cache \
   Modules/Sources/BetterMacDomain/Battery/BatteryLimitObservation.swift Tests/BatteryLimitObservationTests.swift \

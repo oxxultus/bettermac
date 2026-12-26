@@ -2,6 +2,18 @@ import SwiftUI
 
 struct OverviewView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.colorScheme) private var scheme
+
+    private func iconColor(_ feature: Feature) -> Color {
+        let color: Color = switch feature {
+        case .turbine: .teal
+        case .caffeine: scheme == .light ? .indigo : Color(rgb: 0xA9A0FF)
+        case .display: .orange
+        case .network: .green
+        default: Color.accentColor
+        }
+        return scheme.notchTint(color)
+    }
 
     var body: some View {
         let features = Feature.configurable.filter(model.isFeatureEnabled)
@@ -11,12 +23,17 @@ struct OverviewView: View {
                 OverviewLink(feature: .battery) {
                     HStack(spacing: 20) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Label("볼트 · 배터리", systemImage: "battery.75percent")
-                                .font(.headline)
+                            Label {
+                                Text("볼트 · 배터리")
+                            } icon: {
+                                Image(systemName: "battery.75percent").foregroundStyle(Color.accentColor)
+                            }.font(.headline)
                             Text(model.batteryState == "알 수 없음" ? "—" : "\(model.batteryLevel)%")
-                                .font(.system(size: 36, weight: .semibold, design: .rounded))
+                                .font(.system(size: 42, weight: .semibold, design: .rounded))
                                 .monospacedDigit()
                             HStack(spacing: 8) {
+                                Circle().fill(scheme.notchTint(model.batteryPowerState.color))
+                                    .frame(width: 7, height: 7).accessibilityHidden(true)
                                 Text(model.batteryFeatureTransitioning ? "설정 변경 중" :
                                      model.batteryPowerState != .automatic && model.batteryLimitObservation.state == .systemGauging ? "잔량 보정 중" : model.batteryPowerStatus)
                                     .help(model.batteryPowerHelp)
@@ -33,21 +50,22 @@ struct OverviewView: View {
                                            limit: model.batteryProtection && model.chargeEnforcementAvailable ? Int(model.chargeLimit) : nil)
                     }
                 }
-                .background(Color.accentColor.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
+                .background(Color.accentColor.opacity(0.095), in: RoundedRectangle(cornerRadius: 18))
+                .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.accentColor.opacity(0.16)) }
             }
 
             if !rows.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(rows) { feature in
-                        if feature != rows.first { Divider().padding(.leading, 62) }
+                        if feature != rows.first { Divider().padding(.leading, 66).padding(.trailing, 18) }
                         let status = status(for: feature)
                         OverviewLink(feature: feature) {
                             HStack(spacing: 12) {
                                 Image(systemName: feature.symbol)
                                     .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 32, height: 32)
-                                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                                    .foregroundStyle(iconColor(feature))
+                                    .frame(width: 36, height: 36)
+                                    .background(iconColor(feature).opacity(0.12), in: RoundedRectangle(cornerRadius: 11))
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(feature.title).font(.headline)
                                     Text(status.detail).font(.subheadline).foregroundStyle(.secondary)
@@ -62,8 +80,8 @@ struct OverviewView: View {
                         }
                     }
                 }
-                .background(Color(nsColor: .textBackgroundColor).opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
-                .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.separator, lineWidth: 0.5) }
+                .background(scheme == .dark ? Color(rgb: 0x191B22) : .white, in: RoundedRectangle(cornerRadius: 17))
+                .overlay { RoundedRectangle(cornerRadius: 17).strokeBorder(.primary.opacity(0.1)) }
             }
 
             if features.isEmpty {
@@ -108,6 +126,7 @@ struct OverviewView: View {
 
 private struct OverviewLink<Content: View>: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
     let feature: Feature
     @ViewBuilder let content: Content
@@ -119,12 +138,18 @@ private struct OverviewLink<Content: View>: View {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(hovering ? Color.accentColor : .secondary)
+                    .offset(x: hovering && !reduceMotion ? 3 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hovering)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 18)
-            .padding(.vertical, feature == .battery ? 18 : 11)
+            .padding(.vertical, feature == .battery ? 20 : 13)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.accentColor.opacity(hovering ? 0.09 : 0), in: RoundedRectangle(cornerRadius: 12))
+            .background {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color.accentColor.opacity(hovering ? 0.075 : 0))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hovering)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

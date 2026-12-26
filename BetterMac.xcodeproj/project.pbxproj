@@ -69,6 +69,7 @@
 		76382DEE93F6C4013BC5F549 /* BetterMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27986A46E9A87EDDD6C2966 /* BetterMacApp.swift */; };
 		7A48690BD693BA9F4BB1721F /* HelperTrust.swift in Sources */ = {isa = PBXBuildFile; fileRef = B791EA8E8AC20C5CE2453664 /* HelperTrust.swift */; };
 		7AFA462BE436E658718054FA /* PageHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DB6C6B6CF6CAA4FFD473B49 /* PageHeader.swift */; };
+		7B4A4B2DA569CD6A3D74BF88 /* NotchMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A1D0ACB4CC01502E9771A3 /* NotchMotion.swift */; };
 		7BA302808C8C1C9B1B17453D /* BatteryHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639F845FFC7BF7336AE361EE /* BatteryHelperProtocol.swift */; };
 		7D5E635F7AA1BD26A17FBE26 /* com.bettermac.fan-helper-v8.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3F088766360298372D5C5142 /* com.bettermac.fan-helper-v8.plist */; };
 		7FBC0E25F91AC46AA132ECFE /* BatteryMonitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E474EAF742879E2E0EA3B92 /* BatteryMonitoring.swift */; };
@@ -235,6 +236,7 @@
 		444AA790465DE16FBA47AB22 /* AppearanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceView.swift; sourceTree = "<group>"; };
 		44EA5BC85840EF8035A77364 /* BetterMacWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterMacWidget.swift; sourceTree = "<group>"; };
 		4564564A16E2C2C470233C33 /* HelperReply.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperReply.swift; sourceTree = "<group>"; };
+		45A1D0ACB4CC01502E9771A3 /* NotchMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMotion.swift; sourceTree = "<group>"; };
 		46CE2FDD2858571684794B7B /* MacHardware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHardware.swift; sourceTree = "<group>"; };
 		48BDE497C073B4FFAC4253AC /* MacNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNetwork.swift; sourceTree = "<group>"; };
 		4A19BA092F1D461EF3A83765 /* StoredSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredSettings.swift; sourceTree = "<group>"; };
@@ -835,6 +837,7 @@
 			children = (
 				821A6DECB80C573BFB5FE918 /* EyePosition.swift */,
 				D9384940EA88C7223E7EFB2D /* NotchController.swift */,
+				45A1D0ACB4CC01502E9771A3 /* NotchMotion.swift */,
 				F70A548F22930460D9AFBE1E /* NotchReveal.swift */,
 				41C81FC65B5E2221E5222973 /* NotchTile.swift */,
 				62889AF576A65E4EC07819F9 /* NotchView.swift */,
@@ -1268,6 +1271,7 @@
 				4C801648E1E22AA26340C3A3 /* NetworkView.swift in Sources */,
 				74A86E774A12CC1E811DD712 /* NotchController.swift in Sources */,
 				C31A4263B35A010E2E932220 /* NotchDisclosure.swift in Sources */,
+				7B4A4B2DA569CD6A3D74BF88 /* NotchMotion.swift in Sources */,
 				E43B14B0C1C43B785538D775 /* NotchReveal.swift in Sources */,
 				832EF1168A6D450F5ED9AC1C /* NotchTile.swift in Sources */,
 				FE3D05705F47D8AD693BE8BD /* NotchView.swift in Sources */,
@@ -1368,7 +1372,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -1376,7 +1380,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.2;
+				MARKETING_VERSION = 0.7.3;
 				OTHER_LDFLAGS = "$(inherited) \"$(SRCROOT)/.build/rust/libbettermac_core.a\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
@@ -1412,7 +1416,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMac/BetterMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BetterMac/Info.plist;
@@ -1420,7 +1424,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.2;
+				MARKETING_VERSION = 0.7.3;
 				OTHER_LDFLAGS = "$(inherited) \"$(SRCROOT)/.build/rust/libbettermac_core.a\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app;
 				PRODUCT_NAME = BetterMac;
@@ -1492,7 +1496,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1500,7 +1504,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.2;
+				MARKETING_VERSION = 0.7.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;
@@ -1557,7 +1561,7 @@
 				CODE_SIGN_ENTITLEMENTS = BetterMacWidget/BetterMacWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 33;
+				CURRENT_PROJECT_VERSION = 34;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = BetterMacWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1565,7 +1569,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 0.7.2;
+				MARKETING_VERSION = 0.7.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bettermac.app.widget;
 				PRODUCT_NAME = BetterMacWidget;
 				SDKROOT = macosx;

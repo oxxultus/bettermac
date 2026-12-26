@@ -12,7 +12,7 @@ private struct SummarySurface: ViewModifier {
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity)
             .frame(height: 176)
-            .background(scheme == .light ? Color.white : Color(rgb: 0x202126), in: shape)
+            .background(scheme == .light ? Color.white : Color(rgb: 0x191C23), in: shape)
             .overlay { shape.strokeBorder(Color.primary.opacity(contrast == .increased ? 0.34 : 0.12), lineWidth: 0.8) }
     }
 }
@@ -339,7 +339,7 @@ struct SummaryBrightnessCard: View {
         .frame(maxWidth: .infinity, minHeight: 24, alignment: compact ? .center : .leading)
         .contentShape(Rectangle())
         if canSelect {
-            Button { controller.setExpanded(!controller.expanded) } label: { label }
+            Button { controller.pressDisclosure() } label: { label }
             .buttonStyle(.plain)
             .controlSize(.small)
             .frame(minHeight: 23).padding(.horizontal, 8)

@@ -24,12 +24,11 @@ struct NotchDisclosure: View {
         VStack(spacing: 0) {
             Button {
                 hoverTask?.cancel()
-                controller.setExpanded(!controller.expanded)
+                controller.pressDisclosure()
             } label: {
                 HStack(spacing: 6) {
                     Text(title).font(.callout.weight(.medium))
-                    Image(systemName: "chevron.down").font(.caption.bold())
-                        .rotationEffect(.degrees(controller.expanded ? 180 : 0))
+                    NotchChevron(open: controller.expanded && controller.folding == nil)
                 }
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity).frame(height: 32)
@@ -58,6 +57,7 @@ struct NotchDisclosure: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(height: controller.detailHeight)
+                .allowsHitTesting(controller.folding == nil)
                 .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 16))
                 .transition(.identity)
             }

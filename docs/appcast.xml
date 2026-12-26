@@ -6,18 +6,18 @@
     <description>BetterMac for Apple Silicon</description>
     <sparkle:bundleIdentifier>com.bettermac.app</sparkle:bundleIdentifier>
     <item>
-      <title>BetterMac 0.7.3</title>
-      <description><![CDATA[노치와 개요 화면을 새로 디자인했습니다. 선택한 카드 아래로 조작부가 펼쳐지고, 카드를 바꾸면 선택 표시도 따라갑니다. 카드를 접은 뒤 아래 손잡이를 클릭하거나 위로 밀어 노치를 닫으세요. macOS 동작 줄이기를 켜면 이동 효과 없이 전환합니다.]]></description>
-      <pubDate>Sat, 26 Dec 2026 01:22:59 +0000</pubDate>
-      <sparkle:version>34</sparkle:version>
-      <sparkle:shortVersionString>0.7.3</sparkle:shortVersionString>
+      <title>BetterMac 0.7.4</title>
+      <description><![CDATA[macOS가 충전 보류 요청을 만료시킨 뒤 ‘전원 요청 해제 실패’가 반복되는 문제를 수정했습니다. 저장한 충전 상한과 팬 설정은 유지됩니다. 배터리 헬퍼 11은 앱에 포함되며, macOS가 요청하면 BetterMac의 백그라운드 실행을 허용하세요.]]></description>
+      <pubDate>Sat, 26 Dec 2026 01:36:45 +0000</pubDate>
+      <sparkle:version>35</sparkle:version>
+      <sparkle:shortVersionString>0.7.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.3/BetterMac-0.7.3-arm64.dmg"
-                 sparkle:edSignature="bddj/iehkvdNCOvhGuzedoRyUslj6avS/6f4TrBv/DnbadfJ29m6jcZ8y0MqR8KolketI89K8JeftvGnb8WRAQ==" length="44420707" type="application/octet-stream"/>
+      <enclosure url="https://github.com/oxxultus/ox-bettermac/releases/download/v0.7.4/BetterMac-0.7.4-arm64.dmg"
+                 sparkle:edSignature="uQ0sTFkYWF1s/qj9C5xIi3eo7EjEw1VBKMUZrRb8g9ezIzrcbrB7d2qteg5f3XhdQU7Px72Yput7woms3gayDw==" length="44419104" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: bai59Gpv5lhtqsHSXGbu9pCLoeqxBBp+mJ/W6AKdJDvMbw6BfFLzHWkRU6yNVn5hfd5plv7dLBju5BwGN6RfCA==
-length: 1353
+edSignature: zFwTbQEtKZa731+k7qHjUUKnnVNv3MZg0YKKjFaYZGTK/7zfG9fJzvMCGvhKa2MZMRWhHbsUNgzd1/Fnf9kSDw==
+length: 1332
 -->

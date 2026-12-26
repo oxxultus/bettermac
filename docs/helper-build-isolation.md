@@ -4,6 +4,8 @@ Each helper compiles its own XPC protocol and `Shared/HelperTrust.swift`. The ap
 
 ## App-bundled services (0.5.1)
 
+Battery revision 11 recovers expired charge holds. The XPC contract and fan revision 14 stay unchanged. A failed release keeps its ID for retry unless the ID was already removed. The app uses the bundled revision to update an older service when no active operation blocks handoff.
+
 Battery revision 10 handles system sleep and wake without changing the XPC contract. Automatic discharge requires revision 10. Charge limits remain available with revisions 7–9 during handoff.
 
 Battery revision 9 and fan revision 14 include the same [handoff guard](../Shared/BundledHelper.swift). Increment the affected helper build number when changing the executable, its XPC protocol or trust checks. Preserve the wire format across app updates.

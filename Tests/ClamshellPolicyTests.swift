@@ -1,4 +1,6 @@
 import Foundation
+import IOKit
+import IOKit.pwr_mgt
 
 // Run with swiftc BetterMacBatteryHelper/{BatteryPolicy,SMCController}.swift
 // Tests/ClamshellPolicyTests.swift -o /tmp/bettermac-clamshell-tests
@@ -13,6 +15,71 @@ import Foundation
         }
         func expectFailure(_ body: () throws -> Void) {
             do { try body(); fatalError("Expected failure") } catch {}
+        }
+        try test("renew, replace an expired charge hold once and forget a timed-out hold on OFF") {
+            var created: IOPMAssertionID = 0
+            var expired = false
+            var released: [IOPMAssertionID] = []
+            let hold = TimedPowerAssertion(type: "ChargeInhibit", name: "test", calls: .init(
+                create: { properties, id in
+                    let values = properties as NSDictionary
+                    precondition(values[kIOPMAssertionTimeoutKey] as? Int == 60)
+                    precondition(values[kIOPMAssertionTimeoutActionKey] as? String == kIOPMAssertionTimeoutActionRelease)
+                    created += 1
+                    id = created
+                    expired = false
+                    return kIOReturnSuccess
+                },
+                renew: { id, timeout in
+                    precondition(id == created && (timeout as NSNumber).intValue == 60)
+                    return expired ? kIOReturnBadArgument : kIOReturnSuccess
+                },
+                release: { id in
+                    released.append(id)
+                    return expired ? kIOReturnBadArgument : kIOReturnSuccess
+                },
+                exists: { _ in !expired }
+            ))
+            try hold.setHeld(true)
+            try hold.setHeld(true)
+            precondition(created == 1 && released.isEmpty)
+            expired = true
+            try hold.setHeld(true)
+            try hold.setHeld(true)
+            precondition(created == 2 && released == [1])
+            expired = true
+            try hold.setHeld(false)
+            try hold.setHeld(false)
+            precondition(created == 2 && released == [1, 2])
+        }
+        try test("retain live IDs on release errors and retry a rejected replacement without reusing the stale ID") {
+            var attempts = 0
+            var live = true
+            var result = kIOReturnBadArgument
+            var released: [IOPMAssertionID] = []
+            let hold = TimedPowerAssertion(type: "ChargeInhibit", name: "test", calls: .init(
+                create: { _, id in
+                    attempts += 1
+                    if attempts == 2 { return kIOReturnNotPrivileged }
+                    id = IOPMAssertionID(attempts)
+                    return kIOReturnSuccess
+                },
+                renew: { _, _ in kIOReturnBadArgument },
+                release: { released.append($0); return result },
+                exists: { _ in live }
+            ))
+            try hold.setHeld(true)
+            expectFailure { try hold.setHeld(true) }
+            live = false
+            result = kIOReturnNotPrivileged
+            expectFailure { try hold.setHeld(false) }
+            precondition(attempts == 1 && released == [1, 1])
+            result = kIOReturnNotFound
+            expectFailure { try hold.setHeld(true) }
+            try hold.setHeld(true)
+            result = kIOReturnSuccess
+            try hold.setHeld(false)
+            precondition(attempts == 3 && released == [1, 1, 1, 3])
         }
         try test("legacy policy migrates with clamshell discharge OFF") {
             let json = #"{"enabled":true,"upperLimit":75,"lowerLimit":70,"temperatureLimit":35,"autoDischarge":false,"calibrationMode":false}"#

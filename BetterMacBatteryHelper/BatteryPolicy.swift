@@ -104,40 +104,60 @@ struct DischargeSession {
 }
 
 final class TimedPowerAssertion {
-    let type: String
-    let name: String
+    struct Calls {
+        let create: (CFDictionary, inout IOPMAssertionID) -> IOReturn
+        let renew: (IOPMAssertionID, CFNumber) -> IOReturn
+        let release: (IOPMAssertionID) -> IOReturn
+        let exists: (IOPMAssertionID) -> Bool
 
-    init(type: String, name: String) {
-        self.type = type
-        self.name = name
+        static let system = Calls(
+            create: { IOPMAssertionCreateWithProperties($0, &$1) },
+            renew: { IOPMAssertionSetProperty($0, kIOPMAssertionTimeoutKey as CFString, $1) },
+            release: IOPMAssertionRelease,
+            exists: { IOPMAssertionCopyProperties($0)?.takeRetainedValue() != nil }
+        )
     }
+
+    struct ReleaseFailure: LocalizedError {
+        let result: IOReturn
+        var errorDescription: String? { "전원 요청 해제 실패: \(result)" }
+    }
+
+    private let type: String
+    private let name: String
+    private let calls: Calls
+    private let timeout = 60
     private var assertion: IOPMAssertionID?
 
+    init(type: String, name: String, calls: Calls = .system) {
+        self.type = type
+        self.name = name
+        self.calls = calls
+    }
+
     func setHeld(_ held: Bool) throws {
-        if !held {
-            if let id = assertion {
-                let result = IOPMAssertionRelease(id)
-                guard result == kIOReturnSuccess || result == kIOReturnNotFound else {
-                    throw ClamshellSleepLease.failure("전원 요청 해제 실패: \(result)")
-                }
-                assertion = nil
-            }
-            return
-        }
         if let id = assertion {
-            let result = IOPMAssertionSetProperty(id, kIOPMAssertionTimeoutKey as CFString, 60 as CFNumber)
-            if result == kIOReturnSuccess { return }
-            try setHeld(false)
+            if held && calls.renew(id, timeout as CFNumber) == kIOReturnSuccess { return }
+            let result = calls.release(id)
+            // TimeoutActionRelease can retire the ID while the helper is asleep.
+            // Keep ownership on a real release failure so the next tick can retry.
+            let expired = result == kIOReturnBadArgument && !calls.exists(id)
+            guard result == kIOReturnSuccess || result == kIOReturnNotFound || expired else {
+                throw ReleaseFailure(result: result)
+            }
+            assertion = nil
         }
+        guard held else { return }
+
         let properties: [String: Any] = [
             kIOPMAssertionTypeKey: type,
             kIOPMAssertionNameKey: name,
             kIOPMAssertionLevelKey: kIOPMAssertionLevelOn,
-            kIOPMAssertionTimeoutKey: 60,
+            kIOPMAssertionTimeoutKey: timeout,
             kIOPMAssertionTimeoutActionKey: kIOPMAssertionTimeoutActionRelease
         ]
         var id: IOPMAssertionID = 0
-        let result = IOPMAssertionCreateWithProperties(properties as CFDictionary, &id)
+        let result = calls.create(properties as CFDictionary, &id)
         guard result == kIOReturnSuccess else {
             throw ClamshellSleepLease.failure("전원 요청 실패: \(result)")
         }
@@ -358,8 +378,10 @@ final class BatteryPolicyController {
             var failureMessage = "클램쉘/충전 제어 오류: \(error.localizedDescription)"
             do { try setDischarging(false) }
             catch { failureMessage += " · 복구 대기: \(error.localizedDescription)" }
-            do { try chargeHold.setHeld(false) }
-            catch { failureMessage += " · 전원 요청 해제 실패: \(error.localizedDescription)" }
+            if !(error is TimedPowerAssertion.ReleaseFailure) {
+                do { try chargeHold.setHeld(false) }
+                catch { failureMessage += " · \(error.localizedDescription)" }
+            }
             statusMessage = failureMessage
             throw error
         }
